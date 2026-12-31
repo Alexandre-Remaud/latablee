@@ -65,7 +65,7 @@ export default function Layout() {
   return (
     <>
       <div className="min-h-screen flex flex-col">
-        <header className="bg-white border-b border-gray-100">
+        <header className="print:hidden bg-white border-b border-gray-100">
           <div className="max-w-5xl mx-auto px-4 sm:px-6 py-3 lg:py-5 flex items-center justify-between gap-4">
             {/* Logo */}
             <Link
@@ -511,11 +511,11 @@ export default function Layout() {
           )}
         </header>
 
-        <main className="flex-1 py-8 px-4 sm:px-6">
+        <main className="flex-1 py-8 px-4 sm:px-6 print:p-0">
           <Outlet />
         </main>
 
-        <footer className="mt-auto py-10 border-t border-gray-100">
+        <footer className="print:hidden mt-auto py-10 border-t border-gray-100">
           <div className="max-w-5xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-3">
             <span className="font-display text-sm text-gray-500 italic">
               La tablée de Carole

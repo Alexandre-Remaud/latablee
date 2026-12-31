@@ -1,7 +1,7 @@
 # Impression & Export PDF
 
 ## Statut
-todo
+done
 
 ## Description
 Vue optimisée pour l'impression et export PDF des recettes. Permet aux utilisateurs d'imprimer une recette ou de la télécharger en PDF avec une mise en page propre, sans éléments d'interface (navigation, footer, boutons).
@@ -16,6 +16,8 @@ Vue optimisée pour l'impression et export PDF des recettes. Permet aux utilisat
 - La vue impression contient uniquement : titre, image (si présente), ingrédients, étapes, temps de préparation/cuisson, portions, difficulté.
 - Pas de header, footer, boutons, publicités dans la vue impression.
 - Le PDF reprend le même contenu que la vue impression.
+- Les portions et les unités choisies sur la page sont reprises.
+- Si la photo ne peut pas être chargée, le PDF est généré sans elle et l'utilisateur est prévenu.
 - L'export PDF est généré côté client (pas de charge serveur supplémentaire).
 - La mise en page est optimisée pour le format A4.
 
@@ -36,7 +38,7 @@ Aucun nouvel endpoint. Tout est géré côté frontend.
 
 ### Bouton Export PDF
 - Icône PDF à côté du bouton imprimer
-- Au clic : génère un PDF côté client (via html2pdf.js ou react-pdf)
+- Au clic : génère un PDF côté client (via jsPDF, chargé à la demande)
 - Téléchargement automatique : `recette-{titre-slug}.pdf`
 
 ### Vue impression (CSS)
@@ -48,12 +50,12 @@ Aucun nouvel endpoint. Tout est géré côté frontend.
 
 ## Critères d'acceptance
 
-- [ ] Un bouton "Imprimer" est présent sur la page détail.
-- [ ] L'impression n'inclut que le contenu de la recette (pas d'UI).
-- [ ] Les étapes ne sont pas coupées entre deux pages.
-- [ ] Un bouton "Export PDF" génère un fichier téléchargeable.
-- [ ] Le PDF contient titre, image, ingrédients et étapes lisibles.
-- [ ] Le nom du fichier PDF contient le titre de la recette.
+- [x] Un bouton "Imprimer" est présent sur la page détail.
+- [x] L'impression n'inclut que le contenu de la recette (pas d'UI).
+- [x] Les étapes ne sont pas coupées entre deux pages.
+- [x] Un bouton "Export PDF" génère un fichier téléchargeable.
+- [x] Le PDF contient titre, image, ingrédients et étapes lisibles.
+- [x] Le nom du fichier PDF contient le titre de la recette.
 
 ## Dépendances
 
