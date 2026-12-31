@@ -54,7 +54,11 @@ export default function RecipeBadges({
           <button
             key={tag}
             type="button"
-            onClick={() => onTagClick(tag)}
+            onClick={(e) => {
+              // Badges can sit inside a card link
+              e.preventDefault()
+              onTagClick(tag)
+            }}
             className="text-xs px-2.5 py-1 bg-blue-50 text-blue-600 rounded-full hover:bg-blue-100 transition-colors"
           >
             {tag}

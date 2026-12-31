@@ -75,6 +75,22 @@ describe("RecipesController", () => {
   })
 
   describe("findAll", () => {
+    it("should normalize the tags query param, repeated or comma-separated", async () => {
+      await controller.findAll(undefined, undefined, undefined, undefined, [
+        "Rapide,végétarien",
+        " RAPIDE "
+      ])
+
+      expect(mockRecipesService.findAll).toHaveBeenCalledWith(
+        undefined,
+        undefined,
+        0,
+        20,
+        undefined,
+        ["rapide", "végétarien"]
+      )
+    })
+
     it("should call service.findAll with defaults when no params", async () => {
       mockRecipesService.findAll.mockResolvedValue(paginatedResult)
 

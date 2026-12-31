@@ -1,4 +1,5 @@
-import { useState, useRef, useCallback } from "react"
+import { useState, useRef } from "react"
+import { MAX_TAG_LENGTH, MIN_TAG_LENGTH, normalizeTag } from "./normalizeTag"
 
 type Props = {
   value: string[]
@@ -23,23 +24,17 @@ export default function TagInput({
     )
     .slice(0, 8)
 
-  const addTag = useCallback(
-    (tag: string) => {
-      const trimmed = tag.trim()
-      if (!trimmed || value.includes(trimmed) || value.length >= maxTags) return
-      onChange([...value, trimmed])
-      setInput("")
-      setOpen(false)
-    },
-    [value, onChange, maxTags]
-  )
+  function addTag(rawTag: string) {
+    const tag = normalizeTag(rawTag)
+    if (tag.length < MIN_TAG_LENGTH || value.length >= maxTags) return
+    if (!value.includes(tag)) onChange([...value, tag])
+    setInput("")
+    setOpen(false)
+  }
 
-  const removeTag = useCallback(
-    (tag: string) => {
-      onChange(value.filter((t) => t !== tag))
-    },
-    [value, onChange]
-  )
+  function removeTag(tag: string) {
+    onChange(value.filter((t) => t !== tag))
+  }
 
   function handleKeyDown(e: React.KeyboardEvent<HTMLInputElement>) {
     if (e.key === "Enter" || e.key === ",") {
@@ -82,7 +77,12 @@ export default function TagInput({
             }}
             onKeyDown={handleKeyDown}
             onFocus={() => setOpen(true)}
-            onBlur={() => setTimeout(() => setOpen(false), 150)}
+            onBlur={() => {
+              addTag(input)
+              setOpen(false)
+            }}
+            maxLength={MAX_TAG_LENGTH}
+            aria-label="Ajouter un tag"
             className="flex-1 min-w-[120px] outline-none bg-transparent text-sm"
             placeholder={value.length === 0 ? "Ajouter un tag..." : ""}
           />
@@ -95,7 +95,10 @@ export default function TagInput({
               <button
                 type="button"
                 className="w-full text-left px-3 py-2 text-sm hover:bg-warm-50 text-gray-700"
-                onMouseDown={() => addTag(s)}
+                onMouseDown={(e) => {
+                  e.preventDefault()
+                  addTag(s)
+                }}
               >
                 {s}
               </button>

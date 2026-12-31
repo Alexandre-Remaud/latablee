@@ -24,7 +24,7 @@ export default function Recipes() {
   const { category, search, tags: tagsParam } = Route.useSearch()
   const navigate = useNavigate()
   const selectedTags = tagsParam ? tagsParam.split(",").filter(Boolean) : []
-  const { data: popularTagsData = [] } = usePopularTags()
+  const { data: popularTagsData } = usePopularTags()
   const [recipes, setRecipes] = useState<Recipe[]>([])
   const [total, setTotal] = useState(0)
   const [skip, setSkip] = useState(0)
@@ -108,14 +108,6 @@ export default function Recipes() {
     }
   }
 
-  if (loading) {
-    return (
-      <div className="max-w-5xl mx-auto text-center py-12 text-gray-500">
-        Chargement des recettes...
-      </div>
-    )
-  }
-
   if (error) {
     return (
       <div className="max-w-5xl mx-auto text-center py-12 text-red-500">
@@ -124,15 +116,20 @@ export default function Recipes() {
     )
   }
 
-  if (recipes.length === 0) {
+  const isFiltered = Boolean(search || category || selectedTags.length)
+  const visibleTags = [
+    ...new Set([...selectedTags, ...popularTagsData.map(({ name }) => name)])
+  ]
+
+  function renderEmptyState() {
     return (
-      <div className="max-w-5xl mx-auto text-center py-12">
+      <div className="text-center py-12">
         <p className="text-gray-500 mb-4">
-          {search
-            ? `Aucune recette trouvée pour "${search}".`
+          {isFiltered
+            ? "Aucune recette ne correspond à cette recherche."
             : "Aucune recette pour le moment."}
         </p>
-        {!search && (
+        {!isFiltered && (
           <Link
             to="/recipes/add"
             className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-medium text-white bg-warm-600 rounded-xl hover:bg-warm-700 transition-colors"
@@ -155,13 +152,14 @@ export default function Recipes() {
         </h1>
       </div>
 
-      {popularTagsData.length > 0 && (
+      {visibleTags.length > 0 && (
         <div className="flex flex-wrap gap-2 mb-5">
-          {popularTagsData.map(({ name }) => (
+          {visibleTags.map((name) => (
             <button
               key={name}
               type="button"
               onClick={() => handleTagClick(name)}
+              aria-pressed={selectedTags.includes(name)}
               className={`text-sm px-3 py-1 rounded-full border transition-colors ${
                 selectedTags.includes(name)
                   ? "bg-warm-600 text-white border-warm-600"
@@ -173,6 +171,14 @@ export default function Recipes() {
           ))}
         </div>
       )}
+
+      {loading && (
+        <p className="text-center py-12 text-gray-500">
+          Chargement des recettes...
+        </p>
+      )}
+
+      {!loading && recipes.length === 0 && renderEmptyState()}
 
       <ul className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
         {recipes.map((recipe) => (

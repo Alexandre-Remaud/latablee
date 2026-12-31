@@ -80,4 +80,10 @@ describe("toCreateRecipePayload", () => {
     expect(result.steps[0]).not.toHaveProperty("temperatureUnit")
     expect(result.steps[0]).not.toHaveProperty("note")
   })
+
+  it("should send an empty tag list so that an edit can clear them", () => {
+    expect(toCreateRecipePayload({ ...baseFormData, tags: [] }).tags).toEqual(
+      []
+    )
+  })
 })

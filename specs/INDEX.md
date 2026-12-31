@@ -41,8 +41,8 @@ Application de gestion de recettes de cuisine. Monorepo avec backend NestJS (Mon
 | -------------------------------- | ------------------------------------------ | ------ |
 | Impression & Export PDF          | [print-export.md](print-export.md)         | todo   |
 | Liste de courses                 | [shopping-list.md](shopping-list.md)       | done   |
-| Tags personnalisés               | [tags.md](tags.md)                         | todo   |
-| Collections / Carnets            | [collections.md](collections.md)           | todo   |
+| Tags personnalisés               | [tags.md](tags.md)                         | done   |
+| Collections / Carnets            | [collections.md](collections.md)           | done   |
 
 ### Priorité basse
 

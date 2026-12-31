@@ -11,6 +11,7 @@ import { Recipe } from "./entities/recipe.entity"
 import { UploadService } from "../upload/upload.service"
 import { FavoritesService } from "../favorites/favorites.service"
 import { ReviewsService } from "../reviews/reviews.service"
+import { normalizeTags } from "../tags/normalize-tags"
 
 const ALLOWED_UPDATE_FIELDS = [
   "title",
@@ -56,20 +57,10 @@ export class RecipesService {
     return sanitized
   }
 
-  private normalizeTags(tags: string[]): string[] {
-    return tags
-      .map((t) => t.toLowerCase().trim())
-      .filter((t) => t.length >= 2 && t.length <= 30)
-      .slice(0, 10)
-  }
-
   async create(createRecipeDto: CreateRecipeDto, userId: string) {
-    const tags = createRecipeDto.tags
-      ? this.normalizeTags(createRecipeDto.tags)
-      : []
     return this.recipeModel.create({
       ...createRecipeDto,
-      tags,
+      tags: normalizeTags(createRecipeDto.tags ?? []),
       userId: new Types.ObjectId(userId)
     })
   }
@@ -137,7 +128,7 @@ export class RecipesService {
     this.validateObjectId(id)
     const sanitized = this.sanitizeUpdateDto(updateRecipeDto)
     if (sanitized.tags !== undefined) {
-      sanitized.tags = this.normalizeTags(sanitized.tags)
+      sanitized.tags = normalizeTags(sanitized.tags ?? [])
     }
     const recipe = await this.recipeModel.findById(id).exec()
     if (!recipe) {

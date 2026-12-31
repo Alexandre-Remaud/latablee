@@ -1,5 +1,5 @@
-import { describe, it, expect } from "vitest"
-import { render, screen } from "@testing-library/react"
+import { describe, it, expect, vi } from "vitest"
+import { fireEvent, render, screen } from "@testing-library/react"
 import RecipeBadges from "./RecipeBadges"
 
 describe("RecipeBadges", () => {
@@ -125,5 +125,21 @@ describe("RecipeBadges", () => {
     )
 
     expect(container.firstElementChild).toHaveClass("mt-4")
+  })
+
+  it("should call onTagClick without following the surrounding link", () => {
+    const onTagClick = vi.fn()
+    render(
+      <a href="/recipes/1">
+        <RecipeBadges recipe={{ tags: ["rapide"] }} onTagClick={onTagClick} />
+      </a>
+    )
+
+    const followed = fireEvent.click(
+      screen.getByRole("button", { name: "rapide" })
+    )
+
+    expect(onTagClick).toHaveBeenCalledWith("rapide")
+    expect(followed).toBe(false)
   })
 })

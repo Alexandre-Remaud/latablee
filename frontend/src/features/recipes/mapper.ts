@@ -36,7 +36,7 @@ function toCreateRecipePayload(formData: RecipeFormData): CreateRecipeContract {
     ...(formData.difficulty && { difficulty: formData.difficulty }),
     ...(formData.category?.length && { category: formData.category }),
     ...(formData.prepTime && { prepTime: formData.prepTime }),
-    ...(formData.tags?.length && { tags: formData.tags })
+    tags: formData.tags ?? []
   }
 }
 

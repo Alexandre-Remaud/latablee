@@ -74,4 +74,22 @@ describe("TagInput", () => {
     expect(screen.getByText("végétalien")).toBeInTheDocument()
     expect(screen.queryByText("rapide")).not.toBeInTheDocument()
   })
+
+  it("should keep the typed tag when leaving the field", () => {
+    const onChange = vi.fn()
+    render(<TagInput value={[]} onChange={onChange} />)
+    const input = screen.getByRole("textbox")
+    fireEvent.change(input, { target: { value: " Rapide " } })
+    fireEvent.blur(input)
+    expect(onChange).toHaveBeenCalledWith(["rapide"])
+  })
+
+  it("should not add a tag shorter than 2 characters", () => {
+    const onChange = vi.fn()
+    render(<TagInput value={[]} onChange={onChange} />)
+    const input = screen.getByRole("textbox")
+    fireEvent.change(input, { target: { value: "a" } })
+    fireEvent.keyDown(input, { key: "Enter" })
+    expect(onChange).not.toHaveBeenCalled()
+  })
 })

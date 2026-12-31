@@ -8,11 +8,11 @@ export class TagsService {
   constructor(@InjectModel(Recipe.name) private recipeModel: Model<Recipe>) {}
 
   async findAll(limit = 20): Promise<{ name: string; count: number }[]> {
-    const safeLimit = Math.min(Math.max(1, limit), 100)
+    const safeLimit = Math.min(Math.max(1, limit || 20), 100)
     return this.recipeModel.aggregate([
       { $unwind: "$tags" },
       { $group: { _id: "$tags", count: { $sum: 1 } } },
-      { $sort: { count: -1 } },
+      { $sort: { count: -1, _id: 1 } },
       { $limit: safeLimit },
       { $project: { _id: 0, name: "$_id", count: 1 } }
     ])

@@ -34,7 +34,7 @@ export default function Form({ recipeId }: FormProps) {
     name: "image"
   })
 
-  const { data: allTags = [] } = useTags()
+  const { data: allTags } = useTags()
   const tagSuggestions = allTags.map((t) => t.name)
 
   if (isLoading) {

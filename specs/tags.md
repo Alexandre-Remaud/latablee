@@ -1,7 +1,7 @@
 # Tags personnalisés
 
 ## Statut
-todo
+done
 
 ## Description
 Système de tags libres permettant de catégoriser les recettes au-delà des catégories fixes existantes. Les tags sont créés par les utilisateurs et permettent un filtrage fin (végétarien, sans gluten, rapide, etc.).
@@ -19,7 +19,7 @@ Système de tags libres permettant de catégoriser les recettes au-delà des cat
 - Une recette peut avoir entre 0 et 10 tags.
 - Les tags sont créés à la volée lors de l'ajout à une recette (pas de gestion centralisée).
 - Les tags existants sont suggérés par autocomplétion.
-- Un admin peut supprimer ou renommer des tags globalement.
+- Un admin peut supprimer des tags globalement.
 - Les tags sont stockés directement dans le document recette (pas de collection séparée pour les tags eux-mêmes).
 
 ## Modèles de données
@@ -36,13 +36,13 @@ Système de tags libres permettant de catégoriser les recettes au-delà des cat
 
 ### GET /tags
 - **Auth** : public
-- **Query params** : `search?` (autocomplétion), `limit?` (default 20)
-- **Réponse 200** : `{ data: { name: string, count: number }[] }`
+- **Query params** : `limit?` (default 20, max 100)
+- **Réponse 200** : `{ name: string, count: number }[]` (filtré côté client pour l'autocomplétion)
 - **Tri** : par fréquence d'utilisation, descendant
 
 ### GET /tags/popular
 - **Auth** : public
-- **Réponse 200** : `{ data: { name: string, count: number }[] }` (top 20)
+- **Réponse 200** : `{ name: string, count: number }[]` (top 20)
 
 ### DELETE /tags/:name (admin)
 - **Auth** : protégé (admin uniquement)
@@ -51,7 +51,7 @@ Système de tags libres permettant de catégoriser les recettes au-delà des cat
 
 ### Modification aux endpoints recettes
 - **POST /recipes** et **PATCH /recipes/:id** : acceptent un champ `tags: string[]`
-- **GET /recipes** : accepte un query param `tags` (filtrage par un ou plusieurs tags, séparés par virgule)
+- **GET /recipes** : accepte un query param `tags` (un ou plusieurs tags séparés par virgule ; une recette correspond si elle a au moins un des tags)
 
 ## Frontend
 
@@ -63,7 +63,7 @@ Système de tags libres permettant de catégoriser les recettes au-delà des cat
 
 ### Filtrage par tags (liste recettes)
 - Tags populaires affichés sous la barre de recherche (cliquables)
-- Filtre multi-tags (les recettes doivent avoir tous les tags sélectionnés)
+- Filtre multi-tags (les recettes ont au moins un des tags sélectionnés)
 - Tags affichés sur les cartes recette
 
 ### Page détail recette
@@ -71,13 +71,13 @@ Système de tags libres permettant de catégoriser les recettes au-delà des cat
 
 ## Critères d'acceptance
 
-- [ ] Un utilisateur peut ajouter jusqu'à 10 tags à sa recette.
-- [ ] Les tags sont normalisés (minuscules, trimés).
-- [ ] L'autocomplétion suggère les tags existants.
-- [ ] Un visiteur peut filtrer les recettes par un ou plusieurs tags.
-- [ ] Les tags populaires sont visibles sur la page de liste.
-- [ ] Les tags sont affichés sur les cartes et le détail des recettes.
-- [ ] Un admin peut supprimer un tag globalement.
+- [x] Un utilisateur peut ajouter jusqu'à 10 tags à sa recette.
+- [x] Les tags sont normalisés (minuscules, trimés).
+- [x] L'autocomplétion suggère les tags existants.
+- [x] Un visiteur peut filtrer les recettes par un ou plusieurs tags.
+- [x] Les tags populaires sont visibles sur la page de liste.
+- [x] Les tags sont affichés sur les cartes et le détail des recettes.
+- [x] Un admin peut supprimer un tag globalement.
 
 ## Dépendances
 

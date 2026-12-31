@@ -1,6 +1,5 @@
 import { Test, TestingModule } from "@nestjs/testing"
 import { getModelToken } from "@nestjs/mongoose"
-import type { PipelineStage } from "mongoose"
 import { TagsService } from "./tags.service"
 import { Recipe } from "../recipes/entities/recipe.entity"
 
@@ -40,7 +39,7 @@ describe("TagsService", () => {
       expect(mockRecipeModel.aggregate).toHaveBeenCalledWith([
         { $unwind: "$tags" },
         { $group: { _id: "$tags", count: { $sum: 1 } } },
-        { $sort: { count: -1 } },
+        { $sort: { count: -1, _id: 1 } },
         { $limit: 20 },
         { $project: { _id: 0, name: "$_id", count: 1 } }
       ])
@@ -52,13 +51,9 @@ describe("TagsService", () => {
 
       await service.findAll(200)
 
-      const pipeline = (
-        mockRecipeModel.aggregate.mock.calls as unknown as [PipelineStage[]][]
-      )[0][0]
-      const limitStage = pipeline.find((s: PipelineStage) => "$limit" in s) as
-        | { $limit: number }
-        | undefined
-      expect(limitStage?.$limit).toBe(100)
+      expect(mockRecipeModel.aggregate).toHaveBeenCalledWith(
+        expect.arrayContaining([{ $limit: 100 }])
+      )
     })
   })
 
@@ -68,13 +63,9 @@ describe("TagsService", () => {
 
       await service.findPopular()
 
-      const pipeline = (
-        mockRecipeModel.aggregate.mock.calls as unknown as [PipelineStage[]][]
-      )[0][0]
-      const limitStage = pipeline.find((s: PipelineStage) => "$limit" in s) as
-        | { $limit: number }
-        | undefined
-      expect(limitStage?.$limit).toBe(20)
+      expect(mockRecipeModel.aggregate).toHaveBeenCalledWith(
+        expect.arrayContaining([{ $limit: 20 }])
+      )
     })
   })
 
