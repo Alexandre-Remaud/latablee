@@ -148,6 +148,34 @@ describe("recipeService.updateRecipe", () => {
     expect(body.steps[0].order).toBe(1)
   })
 
+  it("should clear the image fields only when the image was removed", async () => {
+    vi.spyOn(globalThis, "fetch").mockImplementation(
+      async () => new Response(JSON.stringify(mockRecipe), { status: 200 })
+    )
+    const formData = {
+      title: "Tarte aux pommes",
+      description: "Une tarte classique",
+      image: null,
+      category: "dessert" as const,
+      servings: 4,
+      prepTime: 30,
+      difficulty: "easy" as const,
+      ingredients: [
+        { id: "ing-1", name: "Pommes", quantity: 4, unit: "pièces" }
+      ],
+      steps: [{ id: "step-1", order: 1, instruction: "Éplucher les pommes" }]
+    }
+
+    await recipeService.updateRecipe("abc123", formData)
+    await recipeService.updateRecipe("abc123", formData, true)
+
+    const [kept, removed] = vi
+      .mocked(fetch)
+      .mock.calls.map(([, options]) => JSON.parse(options!.body as string))
+    expect(kept).not.toHaveProperty("imageUrl")
+    expect(removed).toMatchObject({ imageUrl: null, imagePublicId: null })
+  })
+
   it("should return the updated recipe", async () => {
     vi.spyOn(globalThis, "fetch").mockResolvedValue(
       new Response(JSON.stringify(mockRecipe), { status: 200 })

@@ -16,6 +16,7 @@ export default function ImageUpload({ value, onChange }: ImageUploadProps) {
   const [isDragging, setIsDragging] = useState(false)
   const [preview, setPreview] = useState<string | null>(null)
   const inputRef = useRef<HTMLInputElement>(null)
+  const unsavedImageId = useRef<string | null>(null)
 
   const isUploading = progress !== null
 
@@ -42,6 +43,7 @@ export default function ImageUpload({ value, onChange }: ImageUploadProps) {
 
       try {
         const result = await uploadService.uploadImage(file, setProgress)
+        unsavedImageId.current = result.publicId
         onChange(result)
         toast.success("Image uploadée !")
       } catch (err) {
@@ -59,6 +61,13 @@ export default function ImageUpload({ value, onChange }: ImageUploadProps) {
 
   const handleDelete = useCallback(async () => {
     if (!value) return
+
+    // A saved image is only deleted by the server once the form is submitted
+    if (value.publicId !== unsavedImageId.current) {
+      onChange(null)
+      setPreview(null)
+      return
+    }
 
     try {
       await uploadService.deleteImage(value.publicId)

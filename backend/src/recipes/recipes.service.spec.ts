@@ -51,7 +51,7 @@ const mockRecipeModel = {
 const mockUploadService = {
   upload: jest.fn(),
   delete: jest.fn(),
-  deleteByPublicId: jest.fn()
+  deleteOwnedImage: jest.fn()
 }
 
 const mockFavoritesService = {
@@ -279,6 +279,38 @@ describe("RecipesService", () => {
       expect(result).toMatchObject({ title: "Tarte revisitée" })
     })
 
+    it.each([
+      ["removed", null, 1],
+      ["replaced", "new-uuid", 1],
+      ["unchanged", "old-uuid", 0]
+    ])(
+      "should clean up the previous image when it is %s",
+      async (_case, imagePublicId, deletions) => {
+        mockRecipeModel.findById.mockReturnValue({
+          exec: jest.fn().mockResolvedValue({
+            ...mockRecipe,
+            userId: "owner-id",
+            imagePublicId: "old-uuid",
+            save: jest.fn()
+          })
+        })
+
+        await service.update(VALID_ID, {
+          imagePublicId
+        } as unknown as UpdateRecipeDto)
+
+        expect(mockUploadService.deleteOwnedImage).toHaveBeenCalledTimes(
+          deletions
+        )
+        if (deletions) {
+          expect(mockUploadService.deleteOwnedImage).toHaveBeenCalledWith(
+            "old-uuid",
+            "owner-id"
+          )
+        }
+      }
+    )
+
     it("should throw NotFoundException if recipe not found", async () => {
       mockRecipeModel.findById.mockReturnValue({
         exec: jest.fn().mockResolvedValue(null)
@@ -313,17 +345,22 @@ describe("RecipesService", () => {
     })
 
     it("should delete associated image when recipe has imagePublicId", async () => {
-      const recipeWithImage = { ...mockRecipe, imagePublicId: "some-uuid" }
+      const recipeWithImage = {
+        ...mockRecipe,
+        userId: "owner-id",
+        imagePublicId: "some-uuid"
+      }
       mockRecipeModel.findByIdAndDelete.mockReturnValue({
         exec: jest.fn().mockResolvedValue(recipeWithImage)
       })
-      mockUploadService.deleteByPublicId.mockResolvedValue(undefined)
+      mockUploadService.deleteOwnedImage.mockResolvedValue(undefined)
       mockFavoritesService.deleteByRecipeId.mockResolvedValue(undefined)
 
       await service.remove(VALID_ID)
 
-      expect(mockUploadService.deleteByPublicId).toHaveBeenCalledWith(
-        "some-uuid"
+      expect(mockUploadService.deleteOwnedImage).toHaveBeenCalledWith(
+        "some-uuid",
+        "owner-id"
       )
     })
 
@@ -335,7 +372,7 @@ describe("RecipesService", () => {
 
       await service.remove(VALID_ID)
 
-      expect(mockUploadService.deleteByPublicId).not.toHaveBeenCalled()
+      expect(mockUploadService.deleteOwnedImage).not.toHaveBeenCalled()
     })
 
     it("should throw NotFoundException if recipe not found", async () => {
