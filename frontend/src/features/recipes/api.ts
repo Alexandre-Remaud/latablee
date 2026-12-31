@@ -36,8 +36,16 @@ export const recipeService = {
     })
   },
 
-  async updateRecipe(id: string, data: RecipeFormData) {
-    const payload = toCreateRecipePayload(data)
+  async updateRecipe(id: string, data: RecipeFormData, removeImage = false) {
+    const payload = {
+      ...toCreateRecipePayload(data),
+      ...(removeImage && {
+        imageUrl: null,
+        imageThumbnailUrl: null,
+        imageMediumUrl: null,
+        imagePublicId: null
+      })
+    }
     return apiFetch<Recipe>(`${API_URL}/recipes/${id}`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },

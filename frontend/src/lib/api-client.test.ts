@@ -134,3 +134,60 @@ describe("apiFetch", () => {
     vi.useRealTimers()
   })
 })
+
+describe("session renewal", () => {
+  const json = (body: unknown, status = 200) =>
+    new Response(JSON.stringify(body), { status })
+
+  function mockApi(renewalStatus: number) {
+    let renewed = false
+    return vi.spyOn(globalThis, "fetch").mockImplementation(async (input) => {
+      if (String(input).endsWith("/auth/refresh")) {
+        renewed = renewalStatus === 200
+        return json({}, renewalStatus)
+      }
+      return renewed ? json({ ok: true }) : json({ message: "Expired" }, 401)
+    })
+  }
+
+  const renewals = () =>
+    vi
+      .mocked(fetch)
+      .mock.calls.filter(([url]) => String(url).endsWith("/auth/refresh"))
+
+  beforeEach(() => {
+    vi.restoreAllMocks()
+  })
+
+  it("should renew the session and replay the request on 401", async () => {
+    mockApi(200)
+
+    await expect(apiFetch("/api/test")).resolves.toEqual({ ok: true })
+  })
+
+  it("should renew only once for simultaneous requests", async () => {
+    mockApi(200)
+
+    await Promise.all([apiFetch("/api/a"), apiFetch("/api/b")])
+
+    expect(renewals()).toHaveLength(1)
+  })
+
+  it("should throw the original error when the renewal fails", async () => {
+    mockApi(401)
+
+    await expect(apiFetch("/api/test")).rejects.toMatchObject({
+      message: "Expired",
+      status: 401
+    })
+  })
+
+  it("should not renew the session on a failed login", async () => {
+    mockApi(200)
+
+    await expect(
+      apiFetch("http://localhost:5000/auth/login")
+    ).rejects.toMatchObject({ status: 401 })
+    expect(renewals()).toHaveLength(0)
+  })
+})

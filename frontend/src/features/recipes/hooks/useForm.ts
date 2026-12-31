@@ -14,6 +14,7 @@ export function useRecipeForm(recipeId?: string) {
   const navigate = useNavigate()
   const isEditMode = Boolean(recipeId)
   const [isLoading, setIsLoading] = useState(isEditMode)
+  const [hadImage, setHadImage] = useState(false)
 
   const form = useForm<RecipeFormData>({
     resolver: zodResolver(recipeFormSchema),
@@ -36,7 +37,9 @@ export function useRecipeForm(recipeId?: string) {
     recipeService
       .getRecipe(recipeId)
       .then((recipe) => {
-        form.reset(recipeToFormData(recipe))
+        const formData = recipeToFormData(recipe)
+        setHadImage(Boolean(formData.image))
+        form.reset(formData)
       })
       .catch((err) => {
         toast.error(
@@ -59,7 +62,11 @@ export function useRecipeForm(recipeId?: string) {
   const onSubmit = form.handleSubmit(async (data) => {
     try {
       if (recipeId) {
-        await recipeService.updateRecipe(recipeId, data)
+        await recipeService.updateRecipe(
+          recipeId,
+          data,
+          hadImage && !data.image
+        )
         toast.success("Recette modifiée !")
         navigate({ to: "/recipes/$id", params: { id: recipeId } })
       } else {
