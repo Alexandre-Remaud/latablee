@@ -90,10 +90,10 @@ function buildRecipes(userIds: Types.ObjectId[]) {
       ingredients: [
         { name: "Lardons fumés", quantity: 200, unit: "g" },
         { name: "Crème fraîche épaisse", quantity: 200, unit: "ml" },
-        { name: "Œufs", quantity: 3, unit: "pièce(s)" },
+        { name: "Œufs", quantity: 3, unit: "pcs" },
         { name: "Gruyère râpé", quantity: 100, unit: "g" },
-        { name: "Pâte brisée", quantity: 1, unit: "pièce(s)" },
-        { name: "Noix de muscade", quantity: 1, unit: "pincée" }
+        { name: "Pâte brisée", quantity: 1, unit: "pcs" },
+        { name: "Noix de muscade", quantity: 1, unit: "pinch" }
       ],
       tags: ["classique", "fromage", "tarte salée", "lardons"],
       steps: [
@@ -138,8 +138,8 @@ function buildRecipes(userIds: Types.ObjectId[]) {
         { name: "Pommes Golden", quantity: 1.2, unit: "kg" },
         { name: "Beurre doux", quantity: 80, unit: "g" },
         { name: "Sucre en poudre", quantity: 150, unit: "g" },
-        { name: "Pâte feuilletée", quantity: 1, unit: "pièce(s)" },
-        { name: "Cannelle moulue", quantity: 1, unit: "cc" }
+        { name: "Pâte feuilletée", quantity: 1, unit: "pcs" },
+        { name: "Cannelle moulue", quantity: 1, unit: "tsp" }
       ],
       tags: ["classique", "pomme", "caramel", "tarte"],
       steps: [
@@ -185,10 +185,10 @@ function buildRecipes(userIds: Types.ObjectId[]) {
       ratingsCount: 0,
       ingredients: [
         { name: "Crème liquide entière", quantity: 500, unit: "ml" },
-        { name: "Jaunes d'œufs", quantity: 5, unit: "pièce(s)" },
+        { name: "Jaunes d'œufs", quantity: 5, unit: "pcs" },
         { name: "Sucre en poudre", quantity: 80, unit: "g" },
-        { name: "Sucre roux", quantity: 4, unit: "cs" },
-        { name: "Gousse de vanille", quantity: 1, unit: "pièce(s)" }
+        { name: "Sucre roux", quantity: 4, unit: "tbsp" },
+        { name: "Gousse de vanille", quantity: 1, unit: "pcs" }
       ],
       tags: ["classique", "vanille", "crème"],
       steps: [
@@ -240,10 +240,10 @@ function buildRecipes(userIds: Types.ObjectId[]) {
       ingredients: [
         { name: "Oignons jaunes", quantity: 800, unit: "g" },
         { name: "Beurre doux", quantity: 40, unit: "g" },
-        { name: "Farine T45", quantity: 2, unit: "cs" },
+        { name: "Farine T45", quantity: 2, unit: "tbsp" },
         { name: "Vin blanc sec", quantity: 15, unit: "cl" },
         { name: "Bouillon de bœuf", quantity: 1, unit: "l" },
-        { name: "Pain de campagne", quantity: 4, unit: "pièce(s)" },
+        { name: "Pain de campagne", quantity: 4, unit: "pcs" },
         { name: "Gruyère râpé", quantity: 80, unit: "g" }
       ],
       tags: ["hiver", "fromage", "réconfortant", "soupe"],
@@ -290,11 +290,11 @@ function buildRecipes(userIds: Types.ObjectId[]) {
       averageRating: 0,
       ratingsCount: 0,
       ingredients: [
-        { name: "Huile d'olive extra vierge", quantity: 6, unit: "cs" },
-        { name: "Vinaigre de vin rouge", quantity: 2, unit: "cs" },
-        { name: "Moutarde de Dijon", quantity: 1, unit: "cc" },
-        { name: "Sel fin", quantity: 1, unit: "pincée" },
-        { name: "Poivre noir moulu", quantity: 1, unit: "pincée" }
+        { name: "Huile d'olive extra vierge", quantity: 6, unit: "tbsp" },
+        { name: "Vinaigre de vin rouge", quantity: 2, unit: "tbsp" },
+        { name: "Moutarde de Dijon", quantity: 1, unit: "tsp" },
+        { name: "Sel fin", quantity: 1, unit: "pinch" },
+        { name: "Poivre noir moulu", quantity: 1, unit: "pinch" }
       ],
       tags: ["rapide", "végétarien", "sauce", "sans cuisson"],
       steps: [
@@ -339,12 +339,12 @@ function buildRecipes(userIds: Types.ObjectId[]) {
       ingredients: [
         { name: "Aubergines", quantity: 500, unit: "g" },
         { name: "Courgettes", quantity: 400, unit: "g" },
-        { name: "Poivrons rouges", quantity: 2, unit: "pièce(s)" },
+        { name: "Poivrons rouges", quantity: 2, unit: "pcs" },
         { name: "Tomates mûres", quantity: 600, unit: "g" },
         { name: "Oignons", quantity: 200, unit: "g" },
-        { name: "Huile d'olive", quantity: 8, unit: "cs" },
-        { name: "Herbes de Provence", quantity: 1, unit: "cs" },
-        { name: "Sel fin", quantity: 1, unit: "pincée" }
+        { name: "Huile d'olive", quantity: 8, unit: "tbsp" },
+        { name: "Herbes de Provence", quantity: 1, unit: "tbsp" },
+        { name: "Sel fin", quantity: 1, unit: "pinch" }
       ],
       tags: ["végétarien", "provençal", "été", "légumes"],
       steps: [
@@ -388,10 +388,10 @@ function buildRecipes(userIds: Types.ObjectId[]) {
       ingredients: [
         { name: "Olives noires dénoyautées", quantity: 200, unit: "g" },
         { name: "Câpres", quantity: 30, unit: "g" },
-        { name: "Filets d'anchois à l'huile", quantity: 4, unit: "pièce(s)" },
-        { name: "Gousses d'ail", quantity: 2, unit: "pièce(s)" },
-        { name: "Huile d'olive", quantity: 5, unit: "cs" },
-        { name: "Jus de citron", quantity: 1, unit: "cs" }
+        { name: "Filets d'anchois à l'huile", quantity: 4, unit: "pcs" },
+        { name: "Gousses d'ail", quantity: 2, unit: "pcs" },
+        { name: "Huile d'olive", quantity: 5, unit: "tbsp" },
+        { name: "Jus de citron", quantity: 1, unit: "tbsp" }
       ],
       tags: ["végétarien", "provençal", "apéro", "sans cuisson"],
       steps: [
@@ -439,9 +439,9 @@ function buildRecipes(userIds: Types.ObjectId[]) {
         { name: "Crevettes entières", quantity: 300, unit: "g" },
         { name: "Moules", quantity: 500, unit: "g" },
         { name: "Tomates", quantity: 400, unit: "g" },
-        { name: "Safran", quantity: 1, unit: "pincée" },
+        { name: "Safran", quantity: 1, unit: "pinch" },
         { name: "Fumet de poisson", quantity: 1.5, unit: "l" },
-        { name: "Fenouil", quantity: 1, unit: "pièce(s)" },
+        { name: "Fenouil", quantity: 1, unit: "pcs" },
         { name: "Pastis", quantity: 5, unit: "cl" }
       ],
       tags: ["poisson", "provençal", "fruits de mer"],
@@ -498,9 +498,9 @@ function buildRecipes(userIds: Types.ObjectId[]) {
         { name: "Crème fraîche épaisse", quantity: 300, unit: "ml" },
         { name: "Lait entier", quantity: 200, unit: "ml" },
         { name: "Gruyère râpé", quantity: 80, unit: "g" },
-        { name: "Gousses d'ail", quantity: 2, unit: "pièce(s)" },
+        { name: "Gousses d'ail", quantity: 2, unit: "pcs" },
         { name: "Beurre", quantity: 20, unit: "g" },
-        { name: "Noix de muscade", quantity: 1, unit: "pincée" }
+        { name: "Noix de muscade", quantity: 1, unit: "pinch" }
       ],
       tags: ["réconfortant", "fromage", "hiver", "gratin"],
       steps: [
@@ -553,11 +553,11 @@ function buildRecipes(userIds: Types.ObjectId[]) {
       averageRating: 0,
       ratingsCount: 0,
       ingredients: [
-        { name: "Citrons jaunes", quantity: 6, unit: "pièce(s)" },
+        { name: "Citrons jaunes", quantity: 6, unit: "pcs" },
         { name: "Sucre en poudre", quantity: 200, unit: "g" },
         { name: "Eau plate", quantity: 1, unit: "l" },
         { name: "Eau gazeuse", quantity: 500, unit: "ml" },
-        { name: "Feuilles de menthe fraîche", quantity: 20, unit: "pièce(s)" }
+        { name: "Feuilles de menthe fraîche", quantity: 20, unit: "pcs" }
       ],
       tags: ["végétarien", "été", "boisson", "sans cuisson"],
       steps: [
@@ -611,9 +611,9 @@ function buildRecipes(userIds: Types.ObjectId[]) {
         { name: "Oignons grelots", quantity: 200, unit: "g" },
         { name: "Champignons de Paris", quantity: 300, unit: "g" },
         { name: "Vin rouge de Bourgogne", quantity: 750, unit: "ml" },
-        { name: "Bouquet garni", quantity: 1, unit: "pièce(s)" },
+        { name: "Bouquet garni", quantity: 1, unit: "pcs" },
         { name: "Beurre", quantity: 40, unit: "g" },
-        { name: "Farine T45", quantity: 2, unit: "cs" }
+        { name: "Farine T45", quantity: 2, unit: "tbsp" }
       ],
       tags: ["classique", "hiver", "mijoté", "bœuf"],
       steps: [
@@ -665,13 +665,13 @@ function buildRecipes(userIds: Types.ObjectId[]) {
       averageRating: 0,
       ratingsCount: 0,
       ingredients: [
-        { name: "Tranches de brioche rassis", quantity: 4, unit: "pièce(s)" },
-        { name: "Œufs", quantity: 2, unit: "pièce(s)" },
+        { name: "Tranches de brioche rassis", quantity: 4, unit: "pcs" },
+        { name: "Œufs", quantity: 2, unit: "pcs" },
         { name: "Lait entier", quantity: 15, unit: "cl" },
-        { name: "Sucre vanillé", quantity: 1, unit: "cs" },
+        { name: "Sucre vanillé", quantity: 1, unit: "tbsp" },
         { name: "Beurre", quantity: 30, unit: "g" },
-        { name: "Cannelle moulue", quantity: 1, unit: "cc" },
-        { name: "Sucre glace", quantity: 2, unit: "cs" }
+        { name: "Cannelle moulue", quantity: 1, unit: "tsp" },
+        { name: "Sucre glace", quantity: 2, unit: "tbsp" }
       ],
       tags: ["classique", "rapide", "sucré", "brioche"],
       steps: [
@@ -723,9 +723,9 @@ function buildRecipes(userIds: Types.ObjectId[]) {
           unit: "ml"
         },
         { name: "Oignons", quantity: 400, unit: "g" },
-        { name: "Pain d'épices", quantity: 4, unit: "pièce(s)" },
-        { name: "Moutarde forte", quantity: 2, unit: "cs" },
-        { name: "Branches de thym", quantity: 3, unit: "pièce(s)" },
+        { name: "Pain d'épices", quantity: 4, unit: "pcs" },
+        { name: "Moutarde forte", quantity: 2, unit: "tbsp" },
+        { name: "Branches de thym", quantity: 3, unit: "pcs" },
         { name: "Beurre", quantity: 30, unit: "g" }
       ],
       tags: ["bière", "mijoté", "bœuf", "hiver"],
@@ -772,13 +772,13 @@ function buildRecipes(userIds: Types.ObjectId[]) {
       averageRating: 0,
       ratingsCount: 0,
       ingredients: [
-        { name: "Thon à l'huile (boîte)", quantity: 2, unit: "pièce(s)" },
+        { name: "Thon à l'huile (boîte)", quantity: 2, unit: "pcs" },
         { name: "Tomates cerises", quantity: 200, unit: "g" },
-        { name: "Œufs durs", quantity: 4, unit: "pièce(s)" },
+        { name: "Œufs durs", quantity: 4, unit: "pcs" },
         { name: "Haricots verts fins", quantity: 200, unit: "g" },
         { name: "Olives niçoises", quantity: 80, unit: "g" },
-        { name: "Filets d'anchois", quantity: 8, unit: "pièce(s)" },
-        { name: "Huile d'olive", quantity: 4, unit: "cs" }
+        { name: "Filets d'anchois", quantity: 8, unit: "pcs" },
+        { name: "Huile d'olive", quantity: 4, unit: "tbsp" }
       ],
       tags: ["été", "provençal", "thon", "sans cuisson"],
       steps: [
@@ -823,9 +823,9 @@ function buildRecipes(userIds: Types.ObjectId[]) {
         { name: "Beurre doux", quantity: 50, unit: "g" },
         { name: "Farine T45", quantity: 50, unit: "g" },
         { name: "Lait entier", quantity: 500, unit: "ml" },
-        { name: "Sel fin", quantity: 1, unit: "pincée" },
-        { name: "Poivre blanc", quantity: 1, unit: "pincée" },
-        { name: "Noix de muscade râpée", quantity: 1, unit: "pincée" }
+        { name: "Sel fin", quantity: 1, unit: "pinch" },
+        { name: "Poivre blanc", quantity: 1, unit: "pinch" },
+        { name: "Noix de muscade râpée", quantity: 1, unit: "pinch" }
       ],
       tags: ["classique", "rapide", "sauce", "végétarien"],
       steps: [
@@ -874,12 +874,12 @@ function buildRecipes(userIds: Types.ObjectId[]) {
       ingredients: [
         { name: "Riz complet", quantity: 160, unit: "g" },
         { name: "Pois chiches cuits", quantity: 150, unit: "g" },
-        { name: "Avocat mûr", quantity: 1, unit: "pièce(s)" },
+        { name: "Avocat mûr", quantity: 1, unit: "pcs" },
         { name: "Épinards frais", quantity: 80, unit: "g" },
         { name: "Carottes râpées", quantity: 100, unit: "g" },
-        { name: "Tahini (purée de sésame)", quantity: 2, unit: "cs" },
-        { name: "Jus de citron", quantity: 2, unit: "cs" },
-        { name: "Graines de sésame", quantity: 1, unit: "cs" }
+        { name: "Tahini (purée de sésame)", quantity: 2, unit: "tbsp" },
+        { name: "Jus de citron", quantity: 2, unit: "tbsp" },
+        { name: "Graines de sésame", quantity: 1, unit: "tbsp" }
       ],
       tags: ["végétarien", "healthy", "été", "coloré"],
       steps: [
@@ -924,11 +924,11 @@ function buildRecipes(userIds: Types.ObjectId[]) {
       ratingsCount: 0,
       ingredients: [
         { name: "Épinards frais", quantity: 60, unit: "g" },
-        { name: "Banane congelée", quantity: 1, unit: "pièce(s)" },
+        { name: "Banane congelée", quantity: 1, unit: "pcs" },
         { name: "Lait d'amande non sucré", quantity: 250, unit: "ml" },
-        { name: "Pomme verte", quantity: 1, unit: "pièce(s)" },
+        { name: "Pomme verte", quantity: 1, unit: "pcs" },
         { name: "Gingembre frais râpé", quantity: 5, unit: "g" },
-        { name: "Jus de citron", quantity: 1, unit: "cs" }
+        { name: "Jus de citron", quantity: 1, unit: "tbsp" }
       ],
       tags: ["vegan", "healthy", "rapide", "sans cuisson"],
       steps: [
@@ -970,13 +970,13 @@ function buildRecipes(userIds: Types.ObjectId[]) {
       ratingsCount: 0,
       ingredients: [
         { name: "Pois chiches cuits (boîte)", quantity: 400, unit: "g" },
-        { name: "Tahini", quantity: 4, unit: "cs" },
-        { name: "Jus de citron frais", quantity: 3, unit: "cs" },
-        { name: "Gousses d'ail", quantity: 2, unit: "pièce(s)" },
-        { name: "Huile d'olive", quantity: 4, unit: "cs" },
-        { name: "Cumin moulu", quantity: 1, unit: "cc" },
-        { name: "Sel fin", quantity: 1, unit: "pincée" },
-        { name: "Paprika fumé", quantity: 1, unit: "pincée" }
+        { name: "Tahini", quantity: 4, unit: "tbsp" },
+        { name: "Jus de citron frais", quantity: 3, unit: "tbsp" },
+        { name: "Gousses d'ail", quantity: 2, unit: "pcs" },
+        { name: "Huile d'olive", quantity: 4, unit: "tbsp" },
+        { name: "Cumin moulu", quantity: 1, unit: "tsp" },
+        { name: "Sel fin", quantity: 1, unit: "pinch" },
+        { name: "Paprika fumé", quantity: 1, unit: "pinch" }
       ],
       tags: ["vegan", "apéro", "sans cuisson", "healthy"],
       steps: [
@@ -1022,12 +1022,12 @@ function buildRecipes(userIds: Types.ObjectId[]) {
       ingredients: [
         { name: "Semoule fine", quantity: 200, unit: "g" },
         { name: "Tomates mûres", quantity: 300, unit: "g" },
-        { name: "Botte de persil plat", quantity: 1, unit: "pièce(s)" },
-        { name: "Botte de menthe fraîche", quantity: 1, unit: "pièce(s)" },
+        { name: "Botte de persil plat", quantity: 1, unit: "pcs" },
+        { name: "Botte de menthe fraîche", quantity: 1, unit: "pcs" },
         { name: "Concombre", quantity: 200, unit: "g" },
-        { name: "Jus de citron frais", quantity: 6, unit: "cs" },
-        { name: "Huile d'olive", quantity: 4, unit: "cs" },
-        { name: "Sel fin", quantity: 1, unit: "pincée" }
+        { name: "Jus de citron frais", quantity: 6, unit: "tbsp" },
+        { name: "Huile d'olive", quantity: 4, unit: "tbsp" },
+        { name: "Sel fin", quantity: 1, unit: "pinch" }
       ],
       tags: ["vegan", "été", "sans cuisson", "healthy"],
       steps: [
@@ -1071,7 +1071,7 @@ function buildRecipes(userIds: Types.ObjectId[]) {
       ingredients: [
         { name: "Noix de cajou (trempées 8h)", quantity: 300, unit: "g" },
         { name: "Lait de coco entier", quantity: 200, unit: "ml" },
-        { name: "Jus de citron frais", quantity: 6, unit: "cs" },
+        { name: "Jus de citron frais", quantity: 6, unit: "tbsp" },
         { name: "Sirop d'agave", quantity: 80, unit: "ml" },
         { name: "Biscuits type spéculoos", quantity: 200, unit: "g" },
         { name: "Huile de coco fondue", quantity: 60, unit: "ml" },
@@ -1121,11 +1121,11 @@ function buildRecipes(userIds: Types.ObjectId[]) {
         { name: "Lentilles corail", quantity: 200, unit: "g" },
         { name: "Lait de coco", quantity: 200, unit: "ml" },
         { name: "Bouillon de légumes", quantity: 800, unit: "ml" },
-        { name: "Oignon", quantity: 1, unit: "pièce(s)" },
-        { name: "Curcuma moulu", quantity: 1, unit: "cc" },
-        { name: "Curry en poudre", quantity: 1, unit: "cs" },
+        { name: "Oignon", quantity: 1, unit: "pcs" },
+        { name: "Curcuma moulu", quantity: 1, unit: "tsp" },
+        { name: "Curry en poudre", quantity: 1, unit: "tbsp" },
         { name: "Gingembre frais râpé", quantity: 10, unit: "g" },
-        { name: "Huile d'olive", quantity: 2, unit: "cs" }
+        { name: "Huile d'olive", quantity: 2, unit: "tbsp" }
       ],
       tags: ["vegan", "épicé", "hiver", "healthy"],
       steps: [
@@ -1172,13 +1172,13 @@ function buildRecipes(userIds: Types.ObjectId[]) {
       averageRating: 0,
       ratingsCount: 0,
       ingredients: [
-        { name: "Œufs", quantity: 2, unit: "pièce(s)" },
+        { name: "Œufs", quantity: 2, unit: "pcs" },
         { name: "Sucre en poudre", quantity: 100, unit: "g" },
         { name: "Farine T45", quantity: 120, unit: "g" },
         { name: "Beurre doux fondu", quantity: 100, unit: "g" },
-        { name: "Levure chimique", quantity: 1, unit: "cc" },
-        { name: "Zeste de citron", quantity: 1, unit: "pièce(s)" },
-        { name: "Extrait de vanille", quantity: 1, unit: "cc" }
+        { name: "Levure chimique", quantity: 1, unit: "tsp" },
+        { name: "Zeste de citron", quantity: 1, unit: "pcs" },
+        { name: "Extrait de vanille", quantity: 1, unit: "tsp" }
       ],
       tags: ["classique", "citron", "goûter", "sucré"],
       steps: [
@@ -1225,10 +1225,10 @@ function buildRecipes(userIds: Types.ObjectId[]) {
       ratingsCount: 0,
       ingredients: [
         { name: "Basilic frais (grandes feuilles)", quantity: 50, unit: "g" },
-        { name: "Gousses d'ail", quantity: 3, unit: "pièce(s)" },
-        { name: "Huile d'olive extra vierge", quantity: 8, unit: "cs" },
+        { name: "Gousses d'ail", quantity: 3, unit: "pcs" },
+        { name: "Huile d'olive extra vierge", quantity: 8, unit: "tbsp" },
         { name: "Parmesan râpé", quantity: 30, unit: "g" },
-        { name: "Sel fin", quantity: 1, unit: "pincée" }
+        { name: "Sel fin", quantity: 1, unit: "pinch" }
       ],
       tags: ["végétarien", "provençal", "sans cuisson", "herbes"],
       steps: [
@@ -1272,12 +1272,12 @@ function buildRecipes(userIds: Types.ObjectId[]) {
       ingredients: [
         { name: "Palette de porc demi-sel", quantity: 800, unit: "g" },
         { name: "Saucisses fumées", quantity: 300, unit: "g" },
-        { name: "Chou vert frisé", quantity: 1, unit: "pièce(s)" },
+        { name: "Chou vert frisé", quantity: 1, unit: "pcs" },
         { name: "Pommes de terre", quantity: 600, unit: "g" },
-        { name: "Carottes", quantity: 3, unit: "pièce(s)" },
-        { name: "Poireaux", quantity: 2, unit: "pièce(s)" },
-        { name: "Navet", quantity: 1, unit: "pièce(s)" },
-        { name: "Bouquet garni", quantity: 1, unit: "pièce(s)" }
+        { name: "Carottes", quantity: 3, unit: "pcs" },
+        { name: "Poireaux", quantity: 2, unit: "pcs" },
+        { name: "Navet", quantity: 1, unit: "pcs" },
+        { name: "Bouquet garni", quantity: 1, unit: "pcs" }
       ],
       tags: ["hiver", "mijoté", "réconfortant", "porc"],
       steps: [
@@ -1333,11 +1333,11 @@ function buildRecipes(userIds: Types.ObjectId[]) {
         { name: "Épinards frais", quantity: 150, unit: "g" },
         { name: "Lait de coco entier", quantity: 400, unit: "ml" },
         { name: "Tomates concassées (boîte)", quantity: 400, unit: "g" },
-        { name: "Oignon", quantity: 1, unit: "pièce(s)" },
-        { name: "Gousses d'ail", quantity: 3, unit: "pièce(s)" },
-        { name: "Pâte de curry rouge", quantity: 2, unit: "cs" },
+        { name: "Oignon", quantity: 1, unit: "pcs" },
+        { name: "Gousses d'ail", quantity: 3, unit: "pcs" },
+        { name: "Pâte de curry rouge", quantity: 2, unit: "tbsp" },
         { name: "Gingembre frais râpé", quantity: 10, unit: "g" },
-        { name: "Huile de coco", quantity: 1, unit: "cs" }
+        { name: "Huile de coco", quantity: 1, unit: "tbsp" }
       ],
       tags: ["vegan", "épicé", "healthy", "curry"],
       steps: [
@@ -1866,7 +1866,7 @@ function buildShoppingLists(
         { name: "Beurre doux", quantity: 250, unit: "g", checked: true },
         { name: "Oignons jaunes", quantity: 1, unit: "kg", checked: false },
         { name: "Farine T45", quantity: 500, unit: "g", checked: false },
-        { name: "Œufs", quantity: 12, unit: "pièce(s)", checked: true },
+        { name: "Œufs", quantity: 12, unit: "pcs", checked: true },
         { name: "Crème fraîche", quantity: 20, unit: "cl", checked: false }
       ],
       recipeIds: [recipeIds[0], recipeIds[3]],
@@ -1899,8 +1899,8 @@ function buildShoppingLists(
       userId: sophieId,
       name: "Liste provençale",
       items: [
-        { name: "Aubergines", quantity: 3, unit: "pièce(s)", checked: false },
-        { name: "Courgettes", quantity: 4, unit: "pièce(s)", checked: false },
+        { name: "Aubergines", quantity: 3, unit: "pcs", checked: false },
+        { name: "Courgettes", quantity: 4, unit: "pcs", checked: false },
         { name: "Tomates mûres", quantity: 1, unit: "kg", checked: false },
         { name: "Herbes de Provence", quantity: 50, unit: "g", checked: true },
         { name: "Huile d'olive", quantity: 500, unit: "ml", checked: true }
@@ -1922,10 +1922,10 @@ function buildShoppingLists(
         {
           name: "Boîtes d'anchois",
           quantity: 2,
-          unit: "pièce(s)",
+          unit: "pcs",
           checked: true
         },
-        { name: "Pain baguette", quantity: 2, unit: "pièce(s)", checked: false }
+        { name: "Pain baguette", quantity: 2, unit: "pcs", checked: false }
       ],
       recipeIds: [],
       servingsOverrides: []
@@ -1938,7 +1938,7 @@ function buildShoppingLists(
         { name: "Bœuf à braiser", quantity: 1.5, unit: "kg", checked: true },
         { name: "Bière brune", quantity: 1, unit: "l", checked: false },
         { name: "Oignons", quantity: 500, unit: "g", checked: false },
-        { name: "Pain d'épices", quantity: 1, unit: "pièce(s)", checked: false }
+        { name: "Pain d'épices", quantity: 1, unit: "pcs", checked: false }
       ],
       recipeIds: [recipeIds[12]],
       servingsOverrides: [{ recipeId: recipeIds[12], servings: 6 }]
@@ -1950,15 +1950,15 @@ function buildShoppingLists(
         {
           name: "Brioche tranchée",
           quantity: 1,
-          unit: "pièce(s)",
+          unit: "pcs",
           checked: false
         },
-        { name: "Œufs", quantity: 6, unit: "pièce(s)", checked: false },
+        { name: "Œufs", quantity: 6, unit: "pcs", checked: false },
         { name: "Lait entier", quantity: 500, unit: "ml", checked: true },
         {
           name: "Cannelle moulue",
           quantity: 1,
-          unit: "pincée",
+          unit: "pinch",
           checked: false
         },
         { name: "Beurre doux", quantity: 100, unit: "g", checked: false }
@@ -1974,10 +1974,10 @@ function buildShoppingLists(
         {
           name: "Pois chiches cuits (boîte)",
           quantity: 2,
-          unit: "pièce(s)",
+          unit: "pcs",
           checked: false
         },
-        { name: "Avocats mûrs", quantity: 3, unit: "pièce(s)", checked: false },
+        { name: "Avocats mûrs", quantity: 3, unit: "pcs", checked: false },
         { name: "Épinards frais", quantity: 200, unit: "g", checked: true },
         { name: "Tahini", quantity: 200, unit: "g", checked: true },
         { name: "Riz complet", quantity: 500, unit: "g", checked: false }
@@ -1989,14 +1989,14 @@ function buildShoppingLists(
       userId: emmaId,
       name: "Smoothies et jus de la semaine",
       items: [
-        { name: "Bananes", quantity: 5, unit: "pièce(s)", checked: false },
+        { name: "Bananes", quantity: 5, unit: "pcs", checked: false },
         { name: "Épinards frais", quantity: 200, unit: "g", checked: false },
         { name: "Lait d'amande", quantity: 1, unit: "l", checked: true },
         { name: "Gingembre frais", quantity: 50, unit: "g", checked: false },
         {
           name: "Citrons jaunes",
           quantity: 4,
-          unit: "pièce(s)",
+          unit: "pcs",
           checked: false
         }
       ],

@@ -5,8 +5,8 @@ export const INGREDIENT_UNITS = [
   { value: "cl", label: "cl" },
   { value: "l", label: "l" },
   { value: "pcs", label: "pièce(s)" },
-  { value: "tbsp", label: "cuillère à soupe" },
-  { value: "tsp", label: "cuillère à café" },
+  { value: "tbsp", label: "c. à soupe" },
+  { value: "tsp", label: "c. à café" },
   { value: "pinch", label: "pincée" },
   { value: "slice", label: "tranche(s)" },
   { value: "clove", label: "gousse(s)" }

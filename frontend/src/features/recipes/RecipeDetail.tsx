@@ -2,7 +2,9 @@ import { useEffect, useMemo, useState } from "react"
 import { Link, useParams, useNavigate } from "@tanstack/react-router"
 import toast from "react-hot-toast"
 import { recipeService } from "@recipes/api"
-import { getUnitLabel } from "@recipes/constants/labels"
+import { DEFAULT_SERVINGS } from "@recipes/quantity"
+import IngredientList from "@recipes/IngredientList"
+import ServingsSelector from "@recipes/ServingsSelector"
 import RecipeBadges from "@recipes/RecipeBadges"
 import ConfirmDialog from "@/components/ConfirmDialog"
 import type { Recipe } from "@recipes/contract"
@@ -24,6 +26,7 @@ export default function RecipeDetail() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [showDeleteDialog, setShowDeleteDialog] = useState(false)
+  const [chosenServings, setChosenServings] = useState<number | null>(null)
   const { user } = useAuth()
 
   const isOwner = user && recipe && recipe.userId === user._id
@@ -32,7 +35,10 @@ export default function RecipeDetail() {
   useEffect(() => {
     recipeService
       .getRecipe(id)
-      .then(setRecipe)
+      .then((loaded) => {
+        setRecipe(loaded)
+        setChosenServings(null)
+      })
       .catch((err) => setError(err.message))
       .finally(() => setLoading(false))
   }, [id])
@@ -72,6 +78,8 @@ export default function RecipeDetail() {
 
   if (!recipe) return null
 
+  const originalServings = recipe.servings ?? DEFAULT_SERVINGS
+  const servings = chosenServings ?? originalServings
   const sortedSteps = [...recipe.steps].sort((a, b) => a.order - b.order)
 
   return (
@@ -166,6 +174,7 @@ export default function RecipeDetail() {
               title: recipe.title,
               servings: recipe.servings
             }}
+            initialServings={servings}
           />
           <AddToCollectionButton
             recipe={{ _id: recipe._id, title: recipe.title }}
@@ -202,14 +211,19 @@ export default function RecipeDetail() {
         <h2 className="font-display text-lg font-semibold text-gray-800 mb-3">
           Ingrédients
         </h2>
-        <ul className="space-y-1.5">
-          {recipe.ingredients.map((ing, i) => (
-            <li key={i} className="text-sm text-gray-700">
-              <span className="font-medium">{ing.quantity}</span>{" "}
-              {getUnitLabel(ing.unit)} — {ing.name}
-            </li>
-          ))}
-        </ul>
+        <div className="mb-4">
+          <ServingsSelector
+            servings={servings}
+            originalServings={originalServings}
+            onChange={setChosenServings}
+          />
+        </div>
+        <IngredientList
+          key={recipe._id}
+          ingredients={recipe.ingredients}
+          servings={servings}
+          originalServings={originalServings}
+        />
       </section>
 
       <section>

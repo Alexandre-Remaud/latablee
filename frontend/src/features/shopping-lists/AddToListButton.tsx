@@ -5,9 +5,10 @@ import AddToListModal from "./AddToListModal"
 
 interface Props {
   recipe: { _id: string; title: string; servings?: number }
+  initialServings?: number
 }
 
-export default function AddToListButton({ recipe }: Props) {
+export default function AddToListButton({ recipe, initialServings }: Props) {
   const { user } = useAuth()
   const navigate = useNavigate()
   const [modalOpen, setModalOpen] = useState(false)
@@ -50,7 +51,11 @@ export default function AddToListButton({ recipe }: Props) {
       </button>
 
       {modalOpen && (
-        <AddToListModal recipe={recipe} onClose={() => setModalOpen(false)} />
+        <AddToListModal
+          recipe={recipe}
+          initialServings={initialServings}
+          onClose={() => setModalOpen(false)}
+        />
       )}
     </>
   )
