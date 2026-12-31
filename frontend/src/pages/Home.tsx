@@ -68,9 +68,7 @@ export default function Home() {
           Collection de recettes
         </p>
         <h1 className="font-display text-5xl sm:text-6xl font-bold text-gray-800 mb-4 leading-tight">
-          La tablée
-          <br />
-          <span className="italic font-display text-warm-600">de Carole</span>
+          La <span className="italic font-display text-warm-600">tablée</span>
         </h1>
         <p className="text-gray-400 max-w-xs mx-auto text-sm tracking-wide">
           Retrouvez toutes vos recettes au même endroit.

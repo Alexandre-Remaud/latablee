@@ -92,7 +92,7 @@ export default function Layout() {
                 </svg>
               </span>
               <span className="font-display text-lg font-bold text-gray-800 leading-tight">
-                La tablée de Carole
+                La tablée
               </span>
             </Link>
 
@@ -564,7 +564,7 @@ export default function Layout() {
         <footer className="print:hidden mt-auto py-10 border-t border-gray-100">
           <div className="max-w-5xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-3">
             <span className="font-display text-sm text-gray-500 italic">
-              La tablée de Carole
+              La tablée
             </span>
             <span className="text-xs text-gray-300 tracking-wide">
               Vos recettes, simplement.
