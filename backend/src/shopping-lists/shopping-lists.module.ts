@@ -16,6 +16,7 @@ import { Recipe, RecipeSchema } from "../recipes/entities/recipe.entity"
     ])
   ],
   controllers: [ShoppingListsController],
-  providers: [ShoppingListsService]
+  providers: [ShoppingListsService],
+  exports: [ShoppingListsService]
 })
 export class ShoppingListsModule {}

@@ -1,7 +1,7 @@
 # Planning de repas
 
 ## Statut
-todo
+done
 
 ## Description
 Calendrier hebdomadaire permettant aux utilisateurs de planifier leurs repas en assignant des recettes à des créneaux (petit-déjeuner, déjeuner, dîner). Génération automatique d'une liste de courses à partir du planning.
@@ -24,6 +24,8 @@ Calendrier hebdomadaire permettant aux utilisateurs de planifier leurs repas en 
 - La génération de liste de courses agrège tous les ingrédients du planning de la semaine.
 - Un utilisateur ne peut voir/modifier que son propre planning.
 - Les plannings sont persistés (pas perdus au refresh).
+- Une recette supprimée disparaît du planning.
+- Une recette planifiée plusieurs fois compte pour toutes ses portions dans la liste de courses.
 
 ## Modèles de données
 
@@ -75,7 +77,7 @@ Calendrier hebdomadaire permettant aux utilisateurs de planifier leurs repas en 
   - Bouton "+" pour ajouter une recette (modal de recherche/favoris)
   - Bouton "x" pour retirer une recette
   - Portions ajustables
-- Drag & drop pour déplacer une recette entre créneaux
+- Drag & drop pour déplacer une recette entre créneaux, ou choix du jour et du repas en cliquant sur la recette (mobile, clavier)
 - Bouton "Générer la liste de courses" pour toute la semaine
 - Vue responsive : sur mobile, affichage jour par jour
 
@@ -87,15 +89,15 @@ Calendrier hebdomadaire permettant aux utilisateurs de planifier leurs repas en 
 
 ## Critères d'acceptance
 
-- [ ] Un utilisateur peut voir son planning hebdomadaire.
-- [ ] Un utilisateur peut naviguer entre les semaines.
-- [ ] Un utilisateur peut ajouter une recette à un créneau (jour + repas).
-- [ ] Un utilisateur peut retirer une recette d'un créneau.
-- [ ] Un utilisateur peut déplacer une recette par drag & drop.
-- [ ] Les portions sont ajustables par créneau.
-- [ ] Un utilisateur peut générer une liste de courses depuis le planning.
-- [ ] Le planning est persisté et restauré au rechargement.
-- [ ] L'affichage est responsive (mobile = vue jour par jour).
+- [x] Un utilisateur peut voir son planning hebdomadaire.
+- [x] Un utilisateur peut naviguer entre les semaines.
+- [x] Un utilisateur peut ajouter une recette à un créneau (jour + repas).
+- [x] Un utilisateur peut retirer une recette d'un créneau.
+- [x] Un utilisateur peut déplacer une recette par drag & drop.
+- [x] Les portions sont ajustables par créneau.
+- [x] Un utilisateur peut générer une liste de courses depuis le planning.
+- [x] Le planning est persisté et restauré au rechargement.
+- [x] L'affichage est responsive (mobile = vue jour par jour).
 
 ## Dépendances
 
