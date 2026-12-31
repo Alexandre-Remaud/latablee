@@ -213,6 +213,26 @@ export default function Layout() {
                         </svg>
                       </Link>
                       <Link
+                        to="/meal-plan"
+                        className="shrink-0 p-2 text-gray-500 hover:text-warm-600 border border-gray-200 hover:border-warm-300 rounded-xl transition-colors"
+                        aria-label="Mon planning de repas"
+                        title="Mon planning de repas"
+                      >
+                        <svg
+                          width="18"
+                          height="18"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth="2"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                        >
+                          <rect x="3" y="4" width="18" height="18" rx="2" />
+                          <path d="M16 2v4M8 2v4M3 10h18" />
+                        </svg>
+                      </Link>
+                      <Link
                         to="/shopping-lists"
                         className="shrink-0 p-2 text-gray-500 hover:text-warm-600 border border-gray-200 hover:border-warm-300 rounded-xl transition-colors"
                         aria-label="Mes listes de courses"
@@ -467,6 +487,13 @@ export default function Layout() {
                           className="px-4 py-2.5 text-sm font-medium text-gray-700 bg-gray-50 rounded-xl hover:bg-gray-100 transition-colors text-center"
                         >
                           Collections
+                        </Link>
+                        <Link
+                          to="/meal-plan"
+                          onClick={closeAll}
+                          className="px-4 py-2.5 text-sm font-medium text-gray-700 bg-gray-50 rounded-xl hover:bg-gray-100 transition-colors text-center"
+                        >
+                          Planning de repas
                         </Link>
                         <Link
                           to="/shopping-lists"

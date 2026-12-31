@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as SplatRouteImport } from './routes/$'
 import { Route as LoginRouteImport } from './routes/login'
+import { Route as MealPlanRouteImport } from './routes/meal-plan'
 import { Route as ProfileRouteImport } from './routes/profile'
 import { Route as RegisterRouteImport } from './routes/register'
 import { Route as CollectionsIndexRouteImport } from './routes/collections/index'
@@ -38,6 +39,11 @@ const SplatRoute = SplatRouteImport.update({
 const LoginRoute = LoginRouteImport.update({
   id: '/login',
   path: '/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MealPlanRoute = MealPlanRouteImport.update({
+  id: '/meal-plan',
+  path: '/meal-plan',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ProfileRoute = ProfileRouteImport.update({
@@ -105,6 +111,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/$': typeof SplatRoute
   '/login': typeof LoginRoute
+  '/meal-plan': typeof MealPlanRoute
   '/profile': typeof ProfileRoute
   '/register': typeof RegisterRoute
   '/collections/$collectionId': typeof CollectionsCollectionIdRoute
@@ -122,6 +129,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/$': typeof SplatRoute
   '/login': typeof LoginRoute
+  '/meal-plan': typeof MealPlanRoute
   '/profile': typeof ProfileRoute
   '/register': typeof RegisterRoute
   '/collections/$collectionId': typeof CollectionsCollectionIdRoute
@@ -140,6 +148,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/$': typeof SplatRoute
   '/login': typeof LoginRoute
+  '/meal-plan': typeof MealPlanRoute
   '/profile': typeof ProfileRoute
   '/register': typeof RegisterRoute
   '/collections/$collectionId': typeof CollectionsCollectionIdRoute
@@ -159,6 +168,7 @@ export interface FileRouteTypes {
     | '/'
     | '/$'
     | '/login'
+    | '/meal-plan'
     | '/profile'
     | '/register'
     | '/collections/$collectionId'
@@ -176,6 +186,7 @@ export interface FileRouteTypes {
     | '/'
     | '/$'
     | '/login'
+    | '/meal-plan'
     | '/profile'
     | '/register'
     | '/collections/$collectionId'
@@ -193,6 +204,7 @@ export interface FileRouteTypes {
     | '/'
     | '/$'
     | '/login'
+    | '/meal-plan'
     | '/profile'
     | '/register'
     | '/collections/$collectionId'
@@ -211,6 +223,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   SplatRoute: typeof SplatRoute
   LoginRoute: typeof LoginRoute
+  MealPlanRoute: typeof MealPlanRoute
   ProfileRoute: typeof ProfileRoute
   RegisterRoute: typeof RegisterRoute
   CollectionsCollectionIdRoute: typeof CollectionsCollectionIdRoute
@@ -246,6 +259,13 @@ declare module '@tanstack/react-router' {
       path: '/login'
       fullPath: '/login'
       preLoaderRoute: typeof LoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/meal-plan': {
+      id: '/meal-plan'
+      path: '/meal-plan'
+      fullPath: '/meal-plan'
+      preLoaderRoute: typeof MealPlanRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/profile': {
@@ -339,6 +359,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   SplatRoute: SplatRoute,
   LoginRoute: LoginRoute,
+  MealPlanRoute: MealPlanRoute,
   ProfileRoute: ProfileRoute,
   RegisterRoute: RegisterRoute,
   CollectionsCollectionIdRoute: CollectionsCollectionIdRoute,

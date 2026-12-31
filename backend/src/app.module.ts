@@ -12,6 +12,7 @@ import { ReviewsModule } from "./reviews/reviews.module"
 import { ShoppingListsModule } from "./shopping-lists/shopping-lists.module"
 import { CollectionsModule } from "./collections/collections.module"
 import { TagsModule } from "./tags/tags.module"
+import { MealPlansModule } from "./meal-plans/meal-plans.module"
 import { JwtAuthGuard } from "./auth/guards/jwt-auth.guard"
 import { RolesGuard } from "./auth/guards/roles.guard"
 import { validate } from "./config/env.validation"
@@ -43,7 +44,8 @@ import { AppController } from "./app.controller"
     ReviewsModule,
     ShoppingListsModule,
     CollectionsModule,
-    TagsModule
+    TagsModule,
+    MealPlansModule
   ],
   providers: [
     {
