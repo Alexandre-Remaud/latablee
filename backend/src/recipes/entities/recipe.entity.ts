@@ -109,10 +109,17 @@ export class Recipe {
 
 export const RecipeSchema = SchemaFactory.createForClass(Recipe)
 
+export function computeCookTime(
+  steps: Pick<Step, "duration" | "durationUnit">[]
+): number {
+  const minutes = steps.reduce((total, { duration = 0, durationUnit }) => {
+    return total + (durationUnit === "sec" ? duration / 60 : duration)
+  }, 0)
+  return Math.ceil(minutes)
+}
+
 RecipeSchema.pre<RecipeDocument>("save", function () {
   if (this.steps && this.steps.length > 0) {
-    this.cookTime = this.steps.reduce((total, step) => {
-      return total + (step.duration ?? 0)
-    }, 0)
+    this.cookTime = computeCookTime(this.steps)
   }
 })

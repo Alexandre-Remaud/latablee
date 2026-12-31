@@ -8,6 +8,7 @@ import { FavoriteSchema } from "./favorites/entities/favorite.entity"
 import { ShoppingListSchema } from "./shopping-lists/entities/shopping-list.entity"
 import { CollectionSchema } from "./collections/entities/collection.entity"
 import { Role } from "./auth/role.enum"
+import { assertSeedAllowed } from "./seed-guard"
 
 // ─── Models ──────────────────────────────────────────────────────────────────
 
@@ -1986,6 +1987,7 @@ async function main() {
   const uri = process.env.MONGO_URI
   const dbName = process.env.MONGO_DB_NAME ?? "chezcarole_dev"
   if (!uri) throw new Error("MONGO_URI manquant dans .env")
+  assertSeedAllowed(uri, process.env.NODE_ENV)
 
   console.log("Connexion à MongoDB…")
   await mongoose.connect(uri, { dbName })
