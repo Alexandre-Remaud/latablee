@@ -9,7 +9,9 @@ const EMAIL_OPTIONS = {
 }
 
 export class LoginDto {
-  @Transform(({ value }: { value: string }) => value?.toLowerCase().trim())
+  @Transform(({ value }: { value: unknown }) =>
+    typeof value === "string" ? value.toLowerCase().trim() : value
+  )
   @IsEmail(EMAIL_OPTIONS, { message: "Adresse email invalide" })
   email: string
 

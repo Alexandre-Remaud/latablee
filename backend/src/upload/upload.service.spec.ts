@@ -137,26 +137,38 @@ describe("UploadService", () => {
     })
   })
 
-  describe("deleteByPublicId", () => {
-    it("should delete image by publicId without ownership check", async () => {
-      const image = {
-        _id: new Types.ObjectId(),
-        publicId: "uuid-123"
-      }
-      imageModel.findOne.mockResolvedValue(image)
-      storage.delete.mockResolvedValue(undefined)
-      imageModel.deleteOne.mockResolvedValue({})
+  describe("deleteOwnedImage", () => {
+    const image = {
+      _id: new Types.ObjectId(),
+      publicId: "uuid-123",
+      userId: new Types.ObjectId(userId)
+    }
 
-      await service.deleteByPublicId("uuid-123")
+    it("should delete the image of its owner", async () => {
+      imageModel.findOne.mockResolvedValue(image)
+
+      await service.deleteOwnedImage("uuid-123", userId)
 
       expect(storage.delete).toHaveBeenCalledWith("uuid-123")
       expect(imageModel.deleteOne).toHaveBeenCalledWith({ _id: image._id })
     })
 
+    it("should keep an image that belongs to someone else", async () => {
+      imageModel.findOne.mockResolvedValue(image)
+
+      await service.deleteOwnedImage(
+        "uuid-123",
+        new Types.ObjectId().toString()
+      )
+
+      expect(storage.delete).not.toHaveBeenCalled()
+      expect(imageModel.deleteOne).not.toHaveBeenCalled()
+    })
+
     it("should do nothing if image not found", async () => {
       imageModel.findOne.mockResolvedValue(null)
 
-      await service.deleteByPublicId("nonexistent")
+      await service.deleteOwnedImage("nonexistent", userId)
 
       expect(storage.delete).not.toHaveBeenCalled()
     })

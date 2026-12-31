@@ -3,6 +3,7 @@ import { getModelToken } from "@nestjs/mongoose"
 import { JwtService } from "@nestjs/jwt"
 import { ConflictException, UnauthorizedException } from "@nestjs/common"
 import * as bcrypt from "bcrypt"
+import { createHash } from "node:crypto"
 import { AuthService } from "./auth.service"
 import { User } from "../users/entities/user.entity"
 import { RefreshToken } from "./entities/refresh-token.entity"
@@ -10,6 +11,9 @@ import { Types } from "mongoose"
 import { Role } from "./role.enum"
 
 jest.mock("bcrypt")
+
+const sha256 = (value: string) =>
+  createHash("sha256").update(value).digest("hex")
 
 describe("AuthService", () => {
   let service: AuthService
@@ -44,8 +48,7 @@ describe("AuthService", () => {
     refreshTokenModel = {
       create: jest.fn(),
       deleteMany: jest.fn(),
-      deleteOne: jest.fn(),
-      find: jest.fn()
+      findOneAndDelete: jest.fn()
     }
     jwtService = {
       sign: jest.fn().mockReturnValue("mock-token"),
@@ -148,29 +151,33 @@ describe("AuthService", () => {
   })
 
   describe("refreshTokens", () => {
-    it("should return new tokens with a valid refresh token", async () => {
-      const storedToken = {
-        _id: new Types.ObjectId(),
-        userId: mockUserId.toString(),
-        token: "hashedToken",
-        expiresAt: new Date(Date.now() + 86400000)
-      }
-
+    beforeEach(() => {
       jwtService.verify.mockReturnValue({
         sub: mockUserId.toString(),
         type: "refresh"
       })
-      refreshTokenModel.find.mockResolvedValue([storedToken])
-      ;(bcrypt.compare as jest.Mock).mockResolvedValue(true)
-      ;(bcrypt.hash as jest.Mock).mockResolvedValue("newHashedToken")
+    })
+
+    it("should consume the stored token and return new tokens", async () => {
+      refreshTokenModel.findOneAndDelete.mockResolvedValue({
+        userId: mockUserId
+      })
       userModel.findById.mockResolvedValue(mockUser)
-      refreshTokenModel.deleteOne.mockResolvedValue({})
-      refreshTokenModel.create.mockResolvedValue({})
 
       const result = await service.refreshTokens("valid-refresh-token")
 
-      expect(result.accessToken).toBe("mock-token")
-      expect(result.refreshToken).toBe("mock-token")
+      expect(refreshTokenModel.findOneAndDelete).toHaveBeenCalledWith({
+        userId: mockUserId.toString(),
+        token: sha256("valid-refresh-token"),
+        expiresAt: { $gt: expect.any(Date) as Date }
+      })
+      expect(refreshTokenModel.create).toHaveBeenCalledWith(
+        expect.objectContaining({ token: sha256("mock-token") })
+      )
+      expect(result).toEqual({
+        accessToken: "mock-token",
+        refreshToken: "mock-token"
+      })
     })
 
     it("should throw if refresh token JWT is invalid", async () => {
@@ -191,55 +198,67 @@ describe("AuthService", () => {
       )
     })
 
-    it("should throw if stored token not found", async () => {
-      jwtService.verify.mockReturnValue({
-        sub: mockUserId.toString(),
-        type: "refresh"
-      })
-      refreshTokenModel.find.mockResolvedValue([])
+    it("should throw if the token was already used, revoked or expired", async () => {
+      refreshTokenModel.findOneAndDelete.mockResolvedValue(null)
 
-      await expect(service.refreshTokens("orphan-token")).rejects.toThrow(
+      await expect(service.refreshTokens("used-token")).rejects.toThrow(
         UnauthorizedException
       )
+      expect(refreshTokenModel.create).not.toHaveBeenCalled()
     })
 
     it("should throw if user not found after token verification", async () => {
-      const storedToken = {
-        _id: new Types.ObjectId(),
-        userId: mockUserId.toString(),
-        token: "hashedToken",
-        expiresAt: new Date(Date.now() + 86400000)
-      }
-
-      jwtService.verify.mockReturnValue({
-        sub: mockUserId.toString(),
-        type: "refresh"
+      refreshTokenModel.findOneAndDelete.mockResolvedValue({
+        userId: mockUserId
       })
-      refreshTokenModel.find.mockResolvedValue([storedToken])
-      ;(bcrypt.compare as jest.Mock).mockResolvedValue(true)
       userModel.findById.mockResolvedValue(null)
-      refreshTokenModel.deleteOne.mockResolvedValue({})
 
       await expect(service.refreshTokens("valid-token")).rejects.toThrow(
         UnauthorizedException
       )
     })
+  })
 
-    it("should skip expired stored tokens", async () => {
-      const expiredToken = {
-        _id: new Types.ObjectId(),
-        userId: mockUserId.toString(),
-        token: "hashedToken",
-        expiresAt: new Date(Date.now() - 86400000)
-      }
+  describe("token payloads", () => {
+    it("should give each token its type and each refresh token a unique id", async () => {
+      userModel.findById.mockResolvedValue(mockUser)
 
-      jwtService.verify.mockReturnValue({
-        sub: mockUserId.toString(),
-        type: "refresh"
+      await service.renewSession(mockUserId.toString())
+      await service.renewSession(mockUserId.toString())
+
+      const payloads = jwtService.sign.mock.calls.map(
+        ([payload]: [{ type: string; jti?: string }]) => payload
+      )
+      expect(payloads.map((p) => p.type)).toEqual([
+        "access",
+        "refresh",
+        "access",
+        "refresh"
+      ])
+      expect(payloads[1].jti).not.toBe(payloads[3].jti)
+    })
+  })
+
+  describe("renewSession", () => {
+    it("should revoke every session before opening a new one", async () => {
+      userModel.findById.mockResolvedValue(mockUser)
+
+      const result = await service.renewSession(mockUserId.toString())
+
+      expect(refreshTokenModel.deleteMany).toHaveBeenCalledWith({
+        userId: mockUserId.toString()
       })
-      refreshTokenModel.find.mockResolvedValue([expiredToken])
+      expect(refreshTokenModel.create).toHaveBeenCalledTimes(1)
+      expect(result).toEqual({
+        accessToken: "mock-token",
+        refreshToken: "mock-token"
+      })
+    })
 
-      await expect(service.refreshTokens("token")).rejects.toThrow(
+    it("should throw if user not found", async () => {
+      userModel.findById.mockResolvedValue(null)
+
+      await expect(service.renewSession(mockUserId.toString())).rejects.toThrow(
         UnauthorizedException
       )
     })

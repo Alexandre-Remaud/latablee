@@ -2,6 +2,7 @@ import {
   Injectable,
   NotFoundException,
   ForbiddenException,
+  UnauthorizedException,
   ConflictException,
   BadRequestException
 } from "@nestjs/common"
@@ -58,6 +59,9 @@ export class CollectionsService {
 
     const isOwner =
       requestUserId && collection.userId.toString() === requestUserId
+    if (!collection.isPublic && !requestUserId) {
+      throw new UnauthorizedException()
+    }
     if (!collection.isPublic && !isOwner) {
       throw new ForbiddenException("Collection is private")
     }

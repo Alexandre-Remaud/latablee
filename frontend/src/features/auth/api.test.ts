@@ -55,22 +55,6 @@ describe("authApi", () => {
     })
   })
 
-  describe("refresh", () => {
-    it("should call POST /auth/refresh", async () => {
-      vi.mocked(apiFetch).mockResolvedValue({ message: "ok" })
-
-      await authApi.refresh()
-
-      expect(apiFetch).toHaveBeenCalledWith(
-        expect.stringContaining("/auth/refresh"),
-        expect.objectContaining({
-          method: "POST",
-          credentials: "include"
-        })
-      )
-    })
-  })
-
   describe("logout", () => {
     it("should call POST /auth/logout", async () => {
       vi.mocked(apiFetch).mockResolvedValue({ message: "ok" })

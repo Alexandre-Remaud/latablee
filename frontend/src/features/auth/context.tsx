@@ -3,7 +3,6 @@ import type { User } from "./contract"
 import { authApi } from "./api"
 import { AuthContext } from "./context"
 import type { AuthContextType } from "./context"
-import { ApiError } from "@/lib/api-client"
 
 function toUser(userData: User): User {
   return {
@@ -30,18 +29,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     try {
       const userData = await authApi.getProfile()
       setUser(toUser(userData))
-    } catch (error) {
-      if (error instanceof ApiError && error.status === 401) {
-        try {
-          await authApi.refresh()
-          const userData = await authApi.getProfile()
-          setUser(toUser(userData))
-        } catch {
-          setUser(null)
-        }
-      } else {
-        setUser(null)
-      }
+    } catch {
+      setUser(null)
     } finally {
       setIsLoading(false)
     }

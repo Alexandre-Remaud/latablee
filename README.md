@@ -51,6 +51,14 @@ cd backend && pnpm start:dev
 cd frontend && pnpm dev
 ```
 
+## Données de démo
+
+```bash
+cd backend && pnpm seed
+```
+
+Cette commande vide la base avant de la remplir. Elle ne fonctionne que sur une MongoDB locale, hors production.
+
 ## Tests
 
 ```bash

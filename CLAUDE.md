@@ -40,16 +40,16 @@ pnpm build            # tsc + vite build
 ### Backend (NestJS)
 - **Modules**: `auth`, `recipes`, `users`, `upload`, `favorites` — each with controller/service/entity/dto pattern
 - **Database**: MongoDB via Mongoose. Schemas in `entities/` with decorators (`@Schema`, `@Prop`)
-- **Auth**: JWT in httpOnly cookies (access 15min, refresh 7d). `@Public()` decorator exempts routes from auth. `@Roles()` + `RolesGuard` for RBAC (USER, ADMIN). `JwtStrategy` extracts token from cookies
+- **Auth**: JWT in httpOnly cookies (access 15min, refresh 7d). `@Public()` decorator exempts routes from auth. Refresh tokens are single-use and stored as SHA-256. `@Roles()` + `RolesGuard` for RBAC (USER, ADMIN). `JwtStrategy` extracts token from cookies
 - **Validation**: `class-validator` + `class-transformer` on DTOs. Zod for env validation (`config/env.validation.ts`)
 - **Image processing**: Sharp for resizing/thumbnails in `upload/`
-- **Security**: Helmet, CORS (FRONTEND_URL), ThrottlerGuard (100 req/60s global)
+- **Security**: Helmet, CORS (FRONTEND_URL), ThrottlerGuard (100 req/60s global), `originCheck` (writes only accepted from FRONTEND_URL)
 
 ### Frontend (React 19 + TypeScript)
 - **Routing**: TanStack Router with file-based convention in `src/routes/`. Route tree auto-generated (`routeTree.gen.ts` — do not edit)
 - **Feature structure**: `src/features/{name}/` with `api.ts` (service layer), `hooks.ts`, `schema.ts` (Zod), `types.ts`, `components/`
 - **Forms**: React Hook Form + Zod resolvers. Schemas shared in `schema.ts` per feature
-- **API client**: `src/lib/api-client.ts` — custom `apiFetch()` with error classes (`ApiError`, `NetworkError`), 10s timeout
+- **API client**: `src/lib/api-client.ts` — custom `apiFetch()` with error classes (`ApiError`, `NetworkError`), 10s timeout, renews the session and replays the request on 401
 - **Styling**: Tailwind CSS 4 with custom warm color palette and display font (Playfair Display). Component utilities in `src/index.css` (`@layer components`)
 - **Path aliases**: `@/*` = `src/*`, `@recipes/*` = `src/features/recipes/*`
 

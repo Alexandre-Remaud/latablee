@@ -1,12 +1,15 @@
 import { Test, TestingModule } from "@nestjs/testing"
+import type { Response } from "express"
 import { UsersController } from "./users.controller"
 import { UsersService } from "./users.service"
+import { AuthService } from "../auth/auth.service"
 import { FavoritesService } from "../favorites/favorites.service"
 
 describe("UsersController", () => {
   let controller: UsersController
   let usersService: Record<string, jest.Mock>
   let favoritesService: Record<string, jest.Mock>
+  const authService = { renewSession: jest.fn() }
 
   beforeEach(async () => {
     usersService = {
@@ -25,7 +28,8 @@ describe("UsersController", () => {
       controllers: [UsersController],
       providers: [
         { provide: UsersService, useValue: usersService },
-        { provide: FavoritesService, useValue: favoritesService }
+        { provide: FavoritesService, useValue: favoritesService },
+        { provide: AuthService, useValue: authService }
       ]
     }).compile()
 
@@ -91,14 +95,35 @@ describe("UsersController", () => {
   })
 
   describe("changePassword", () => {
-    it("should call usersService.changePassword with userId and dto", async () => {
+    it("should change the password and replace the session cookies", async () => {
       const dto = { currentPassword: "Old1", newPassword: "New1" }
       const response = { message: "Mot de passe mis à jour avec succès" }
       usersService.changePassword.mockResolvedValue(response)
 
-      const result = await controller.changePassword("user-id", dto)
+      authService.renewSession.mockResolvedValue({
+        accessToken: "new-access",
+        refreshToken: "new-refresh"
+      })
+      const res = { cookie: jest.fn() }
+
+      const result = await controller.changePassword(
+        "user-id",
+        dto,
+        res as unknown as Response
+      )
 
       expect(usersService.changePassword).toHaveBeenCalledWith("user-id", dto)
+      expect(authService.renewSession).toHaveBeenCalledWith("user-id")
+      expect(res.cookie).toHaveBeenCalledWith(
+        "access_token",
+        "new-access",
+        expect.anything()
+      )
+      expect(res.cookie).toHaveBeenCalledWith(
+        "refresh_token",
+        "new-refresh",
+        expect.anything()
+      )
       expect(result).toEqual(response)
     })
   })
