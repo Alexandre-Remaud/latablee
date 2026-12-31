@@ -29,7 +29,7 @@ async function buildUsers() {
       password: hash,
       name: "Carole Dupont",
       role: Role.ADMIN,
-      bio: "Fondatrice de La Tablée de Carole. Passionnée de cuisine française depuis toujours.",
+      bio: "Fondatrice de La tablée. Passionnée de cuisine française depuis toujours.",
       avatarUrl: "https://i.pravatar.cc/150?img=1"
     },
     {

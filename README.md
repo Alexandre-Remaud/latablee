@@ -1,4 +1,4 @@
-# La tablée de Carole
+# La tablée
 
 Application web de partage de recettes de cuisine.
 
