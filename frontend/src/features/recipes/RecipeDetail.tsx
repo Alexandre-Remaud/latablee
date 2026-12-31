@@ -222,6 +222,15 @@ export default function RecipeDetail() {
           onTagClick={handleTagClick}
         />
 
+        <Link
+          to="/recipes/$id/cook"
+          params={{ id }}
+          search={servings !== originalServings ? { servings } : {}}
+          className="inline-flex items-center gap-2 mb-8 px-6 py-3 text-base font-medium text-white bg-warm-600 rounded-xl hover:bg-warm-700 transition-colors"
+        >
+          Mode cuisine
+        </Link>
+
         <section className="mb-8">
           <h2 className="font-display text-lg font-semibold text-gray-800 mb-3">
             Ingrédients

@@ -50,7 +50,7 @@ Application de gestion de recettes de cuisine. Monorepo avec backend NestJS (Mon
 | -------------------------------- | ------------------------------------------ | ------ |
 | Planning de repas                | [meal-planning.md](meal-planning.md)       | todo   |
 | Conversion d'unités & Portions   | [portion-converter.md](portion-converter.md) | done |
-| Mode cuisine                     | [cooking-mode.md](cooking-mode.md)         | todo   |
+| Mode cuisine                     | [cooking-mode.md](cooking-mode.md)         | done   |
 | Dashboard admin                  | [admin-dashboard.md](admin-dashboard.md)   | todo   |
 
 ## Ordre de développement recommandé
