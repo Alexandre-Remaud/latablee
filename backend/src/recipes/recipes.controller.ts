@@ -18,6 +18,7 @@ import { UpdateRecipeDto } from "./dto/update-recipe.dto"
 import { Public } from "../auth/decorators/public.decorator"
 import { CurrentUser } from "../auth/decorators/current-user.decorator"
 import { Role } from "../auth/role.enum"
+import { normalizeTags } from "../tags/normalize-tags"
 
 @Controller("recipes")
 export class RecipesController {
@@ -33,14 +34,19 @@ export class RecipesController {
     @Query("search") search?: string,
     @Query("skip") skip?: string,
     @Query("limit") limit?: string,
+    @Query("tags") tagsParam?: string | string[],
     @CurrentUser("sub") userId?: string
   ) {
+    const tags = tagsParam
+      ? normalizeTags(String(tagsParam).split(","))
+      : undefined
     return this.recipesService.findAll(
       category,
       search,
       skip ? parseInt(skip, 10) : 0,
       limit ? parseInt(limit, 10) : 20,
-      userId
+      userId,
+      tags
     )
   }
 

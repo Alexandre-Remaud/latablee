@@ -11,6 +11,7 @@ import { Recipe } from "./entities/recipe.entity"
 import { UploadService } from "../upload/upload.service"
 import { FavoritesService } from "../favorites/favorites.service"
 import { ReviewsService } from "../reviews/reviews.service"
+import { normalizeTags } from "../tags/normalize-tags"
 
 const ALLOWED_UPDATE_FIELDS = [
   "title",
@@ -25,7 +26,8 @@ const ALLOWED_UPDATE_FIELDS = [
   "cookTime",
   "servings",
   "difficulty",
-  "category"
+  "category",
+  "tags"
 ]
 
 @Injectable()
@@ -58,6 +60,7 @@ export class RecipesService {
   async create(createRecipeDto: CreateRecipeDto, userId: string) {
     return this.recipeModel.create({
       ...createRecipeDto,
+      tags: normalizeTags(createRecipeDto.tags ?? []),
       userId: new Types.ObjectId(userId)
     })
   }
@@ -67,7 +70,8 @@ export class RecipesService {
     search?: string,
     skip = 0,
     limit = 20,
-    userId?: string
+    userId?: string,
+    tags?: string[]
   ) {
     const safeSkip = Math.max(0, skip)
     const safeLimit = Math.min(Math.max(1, limit), 100)
@@ -78,6 +82,7 @@ export class RecipesService {
       const escaped = String(search).replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
       filter.title = { $regex: escaped, $options: "i" }
     }
+    if (tags?.length) filter.tags = { $in: tags }
     const [data, total] = await Promise.all([
       this.recipeModel
         .find(filter)
@@ -122,6 +127,9 @@ export class RecipesService {
   async update(id: string, updateRecipeDto: UpdateRecipeDto) {
     this.validateObjectId(id)
     const sanitized = this.sanitizeUpdateDto(updateRecipeDto)
+    if (sanitized.tags !== undefined) {
+      sanitized.tags = normalizeTags(sanitized.tags ?? [])
+    }
     const recipe = await this.recipeModel.findById(id).exec()
     if (!recipe) {
       throw new NotFoundException("Recipe not found")

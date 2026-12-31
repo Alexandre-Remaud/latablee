@@ -9,6 +9,7 @@ const baseFormData: RecipeFormData = {
   servings: 4,
   prepTime: 30,
   difficulty: "easy",
+  tags: [],
   ingredients: [
     { id: "ing-1", name: "  Pommes  ", quantity: 4, unit: "pièces" },
     { id: "ing-2", name: "Pâte brisée", quantity: 1, unit: "pcs" }
@@ -78,5 +79,11 @@ describe("toCreateRecipePayload", () => {
     expect(result.steps[0]).not.toHaveProperty("temperature")
     expect(result.steps[0]).not.toHaveProperty("temperatureUnit")
     expect(result.steps[0]).not.toHaveProperty("note")
+  })
+
+  it("should send an empty tag list so that an edit can clear them", () => {
+    expect(toCreateRecipePayload({ ...baseFormData, tags: [] }).tags).toEqual(
+      []
+    )
   })
 })

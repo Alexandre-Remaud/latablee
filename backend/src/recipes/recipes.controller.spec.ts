@@ -75,6 +75,22 @@ describe("RecipesController", () => {
   })
 
   describe("findAll", () => {
+    it("should normalize the tags query param, repeated or comma-separated", async () => {
+      await controller.findAll(undefined, undefined, undefined, undefined, [
+        "Rapide,végétarien",
+        " RAPIDE "
+      ])
+
+      expect(mockRecipesService.findAll).toHaveBeenCalledWith(
+        undefined,
+        undefined,
+        0,
+        20,
+        undefined,
+        ["rapide", "végétarien"]
+      )
+    })
+
     it("should call service.findAll with defaults when no params", async () => {
       mockRecipesService.findAll.mockResolvedValue(paginatedResult)
 
@@ -85,6 +101,7 @@ describe("RecipesController", () => {
         undefined,
         0,
         20,
+        undefined,
         undefined
       )
       expect(result).toEqual(paginatedResult)
@@ -100,6 +117,7 @@ describe("RecipesController", () => {
         undefined,
         0,
         20,
+        undefined,
         undefined
       )
     })
@@ -114,6 +132,7 @@ describe("RecipesController", () => {
         "tarte",
         0,
         20,
+        undefined,
         undefined
       )
     })
@@ -128,6 +147,7 @@ describe("RecipesController", () => {
         undefined,
         20,
         10,
+        undefined,
         undefined
       )
     })
@@ -142,6 +162,7 @@ describe("RecipesController", () => {
         undefined,
         40,
         20,
+        undefined,
         undefined
       )
     })
