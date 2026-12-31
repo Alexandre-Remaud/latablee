@@ -10,6 +10,7 @@
     "preview": "vite preview",
     "test": "vitest run",
     "test:watch": "vitest",
+    "test:e2e": "cypress/run.sh",
     "prettier": "prettier --write \"src/**/*.ts\" \"src/**/*.tsx\"",
     "typecheck": "tsc --noEmit"
   },
@@ -37,6 +38,7 @@
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^5.2.0",
+    "cypress": "^15.21.2",
     "eslint": "^9.39.5",
     "eslint-plugin-react-hooks": "~7.0.1",
     "eslint-plugin-react-refresh": "^0.4.26",

@@ -55,7 +55,10 @@ N/A (transversal)
 ### CI/CD (GitHub Actions)
 - [ ] La CI s'exécute sur push main et sur toutes les PRs.
 - [ ] Backend : type-check, lint, test, build, audit.
-- [ ] Frontend : lint, test, build, audit.
+- [ ] Frontend : format, lint, test, build, audit.
+- [ ] L'image de production est testée dans un navigateur, sauvegarde et restauration comprises.
+- [ ] Une PR verte sans sujet sensible est fusionnée toute seule.
+- [ ] Chaque fusion sur main publie une image, que le serveur installe.
 
 ### Sécurité
 - [ ] Le rate limiting global bloque au-delà de 100 req/min.

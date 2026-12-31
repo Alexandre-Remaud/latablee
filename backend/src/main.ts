@@ -1,4 +1,5 @@
 import { NestFactory } from "@nestjs/core"
+import type { NestExpressApplication } from "@nestjs/platform-express"
 import { AppModule } from "./app.module"
 import { ConfigService } from "@nestjs/config"
 import helmet from "helmet"
@@ -8,10 +9,17 @@ import cookieParser from "cookie-parser"
 import express from "express"
 import * as path from "node:path"
 import { originCheck } from "./auth/middleware/origin-check.middleware"
+import { getApiPath } from "./config/api-path"
+import { serveWebsite } from "./website.middleware"
 
 async function bootstrap() {
-  const app = await NestFactory.create(AppModule)
+  const app = await NestFactory.create<NestExpressApplication>(AppModule)
   const configService = app.get(ConfigService)
+  const apiPath = getApiPath(configService.get<string>("BACKEND_URL"))
+
+  // Without it, every visitor behind the proxy would share the same request limit
+  app.set("trust proxy", configService.get<number>("TRUST_PROXY", 0))
+  app.setGlobalPrefix(apiPath)
 
   app.useGlobalPipes(
     new ValidationPipe({
@@ -26,7 +34,14 @@ async function bootstrap() {
   ).origin
 
   app.use(cookieParser())
-  app.use(helmet())
+  app.use(
+    helmet({
+      contentSecurityPolicy: {
+        // Previews of the photos, S3 storage and avatars
+        directives: { "img-src": ["'self'", "data:", "blob:", "https:"] }
+      }
+    })
+  )
   app.enableCors({
     origin: frontendOrigin,
     credentials: true
@@ -34,13 +49,16 @@ async function bootstrap() {
   app.use(originCheck(frontendOrigin))
 
   app.use(
-    "/uploads",
+    `${apiPath}/uploads`,
     (_req: unknown, res: Response, next: NextFunction) => {
       res.setHeader("Cross-Origin-Resource-Policy", "cross-origin")
       next()
     },
     express.static(path.join(process.cwd(), "uploads"))
   )
+
+  const frontendDir = configService.get<string>("FRONTEND_DIR")
+  if (frontendDir) app.use(serveWebsite(frontendDir, apiPath))
 
   const port = configService.get<number>("PORT", 3000)
   try {

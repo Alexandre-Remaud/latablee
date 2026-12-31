@@ -54,8 +54,13 @@ pnpm build            # tsc + vite build
 - **Path aliases**: `@/*` = `src/*`, `@recipes/*` = `src/features/recipes/*`
 
 ### Environment Variables
-- Backend: `MONGO_URI`, `PORT`, `JWT_SECRET` (min 32 chars), `FRONTEND_URL`
+- Backend: `MONGO_URI`, `PORT`, `JWT_SECRET` (min 32 chars), `FRONTEND_URL`, `BACKEND_URL` (its path prefixes every route), `FRONTEND_DIR` and `TRUST_PROXY` (production image)
 - Frontend: `VITE_API_URL` (defaults to `http://localhost:5000`)
+
+## Production
+- One Docker image serves the frontend and the API under `/api`, behind Caddy, with MongoDB beside it (`server/`)
+- `pnpm test:e2e` (`frontend/`) runs Cypress on that image. Node 24 and pnpm 10 in the CI and the image
+- Pull requests with a green CI are merged automatically unless `.github/scripts/needs-review.mjs` asks for a review
 
 ## Code Style
 - Prettier: no semicolons, double quotes, trailing comma none
