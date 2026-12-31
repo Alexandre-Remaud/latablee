@@ -4,6 +4,7 @@ import { UsersService } from "./users.service"
 import { UsersController } from "./users.controller"
 import { User, UserSchema } from "./entities/user.entity"
 import { Recipe, RecipeSchema } from "../recipes/entities/recipe.entity"
+import { AuthModule } from "../auth/auth.module"
 import { FavoritesModule } from "../favorites/favorites.module"
 
 @Module({
@@ -12,6 +13,7 @@ import { FavoritesModule } from "../favorites/favorites.module"
       { name: User.name, schema: UserSchema },
       { name: Recipe.name, schema: RecipeSchema }
     ]),
+    AuthModule,
     FavoritesModule
   ],
   controllers: [UsersController],

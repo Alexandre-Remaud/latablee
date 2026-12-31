@@ -23,7 +23,8 @@ Système d'upload d'images pour les recettes et les avatars utilisateurs. Les im
   - Original : conservé (zoom)
 - Les images sont stockées sur un service cloud (S3 ou Cloudinary).
 - L'upload retourne une URL publique.
-- La suppression d'une recette supprime ses images associées.
+- La suppression d'une recette supprime ses images associées, si elles appartiennent à l'auteur de la recette.
+- Retirer ou remplacer l'image d'une recette supprime l'ancienne image à l'enregistrement.
 - Un utilisateur ne peut uploader que pour ses propres recettes / son propre avatar.
 - Validation MIME type côté serveur (pas uniquement l'extension).
 

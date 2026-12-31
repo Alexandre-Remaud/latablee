@@ -7,6 +7,7 @@ import { Response, NextFunction } from "express"
 import cookieParser from "cookie-parser"
 import express from "express"
 import * as path from "node:path"
+import { originCheck } from "./auth/middleware/origin-check.middleware"
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule)
@@ -20,12 +21,17 @@ async function bootstrap() {
     })
   )
 
+  const frontendOrigin = new URL(
+    configService.get<string>("FRONTEND_URL", "http://localhost:5173")
+  ).origin
+
   app.use(cookieParser())
   app.use(helmet())
   app.enableCors({
-    origin: configService.get<string>("FRONTEND_URL", "http://localhost:5173"),
+    origin: frontendOrigin,
     credentials: true
   })
+  app.use(originCheck(frontendOrigin))
 
   app.use(
     "/uploads",
