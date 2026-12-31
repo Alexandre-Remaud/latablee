@@ -91,7 +91,7 @@ describe("AdminService", () => {
       const result = await service.getUsers({ search: "a.b", role: Role.USER })
 
       expect(userModel.find).toHaveBeenCalledWith({
-        role: Role.USER,
+        role: { $eq: Role.USER },
         $or: [
           { name: { $regex: "a\\.b", $options: "i" } },
           { email: { $regex: "a\\.b", $options: "i" } }

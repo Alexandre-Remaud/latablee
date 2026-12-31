@@ -96,9 +96,11 @@ export class AdminService {
     limit = DEFAULT_LIMIT
   }: ListUsersDto) {
     const filter: Record<string, unknown> = {}
-    if (role) filter.role = role
+    if (role) filter.role = { $eq: role }
     if (search?.trim()) {
-      const $regex = search.trim().replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
+      const $regex = String(search)
+        .trim()
+        .replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
       filter.$or = [
         { name: { $regex, $options: "i" } },
         { email: { $regex, $options: "i" } }
