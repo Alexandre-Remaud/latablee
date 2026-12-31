@@ -1,7 +1,7 @@
 # Conversion d'unités & Portions
 
 ## Statut
-todo
+done
 
 ## Description
 Ajustement dynamique des quantités d'ingrédients en fonction du nombre de portions souhaité. Conversion entre unités de mesure (grammes/kg, ml/L, etc.) pour faciliter l'adaptation des recettes.
@@ -56,18 +56,19 @@ Aucun nouvel endpoint.
 - Quantités ≥ 100 : arrondir à l'entier
 - Quantités ≥ 10 : arrondir à 1 décimale
 - Quantités < 10 : arrondir à 2 décimales
-- Quantités très petites (< 0.1) : afficher en fraction si pertinent (¼, ½, ¾)
+- Quantités très petites (< 0.1) : garder 2 chiffres significatifs
+- Pièces et cuillères : afficher en fraction quand elle tombe juste (¼, ½, ¾)
 
 ## Critères d'acceptance
 
-- [ ] Un visiteur peut ajuster le nombre de portions sur la page détail.
-- [ ] Les quantités d'ingrédients se mettent à jour proportionnellement en temps réel.
-- [ ] Les quantités sont arrondies de manière lisible.
-- [ ] Un visiteur peut cliquer sur une unité pour la convertir.
-- [ ] Les conversions supportées : g/kg, ml/cl/L, c. à café/c. à soupe.
-- [ ] Le bouton "Réinitialiser" restaure les valeurs originales.
-- [ ] Les unités non convertibles (pièce, tranche) n'affichent pas d'option de conversion.
-- [ ] Ajustement de portions et conversion d'unité se combinent correctement.
+- [x] Un visiteur peut ajuster le nombre de portions sur la page détail.
+- [x] Les quantités d'ingrédients se mettent à jour proportionnellement en temps réel.
+- [x] Les quantités sont arrondies de manière lisible.
+- [x] Un visiteur peut cliquer sur une unité pour la convertir.
+- [x] Les conversions supportées : g/kg, ml/cl/L, c. à café/c. à soupe.
+- [x] Le bouton "Réinitialiser" restaure les valeurs originales.
+- [x] Les unités non convertibles (pièce, tranche) n'affichent pas d'option de conversion.
+- [x] Ajustement de portions et conversion d'unité se combinent correctement.
 
 ## Dépendances
 

@@ -3,6 +3,8 @@ import { useNavigate } from "@tanstack/react-router"
 import toast from "react-hot-toast"
 import { useShoppingList } from "./hooks"
 import { shoppingListsApi } from "./api"
+import { formatQuantity } from "@recipes/quantity"
+import { getUnitLabel } from "@recipes/constants/labels"
 import ConfirmDialog from "@/components/ConfirmDialog"
 
 interface Props {
@@ -39,8 +41,10 @@ export default function ShoppingListDetail({ listId }: Props) {
       `${list!.name}`,
       "",
       ...list!.items.map((item) => {
-        const qty = item.quantity ? `${item.quantity}` : ""
-        const unit = item.unit ? ` ${item.unit}` : ""
+        const qty = item.quantity
+          ? formatQuantity(item.quantity, item.unit ?? "")
+          : ""
+        const unit = item.unit ? ` ${getUnitLabel(item.unit)}` : ""
         const check = item.checked ? "✓ " : "• "
         return `${check}${qty}${unit}${qty || unit ? " " : ""}${item.name}`
       })
@@ -165,8 +169,8 @@ export default function ShoppingListDetail({ listId }: Props) {
                 >
                   {item.quantity ? (
                     <span className="font-medium text-gray-800">
-                      {item.quantity}
-                      {item.unit ? ` ${item.unit}` : ""}{" "}
+                      {formatQuantity(item.quantity, item.unit ?? "")}
+                      {item.unit ? ` ${getUnitLabel(item.unit)}` : ""}{" "}
                     </span>
                   ) : null}
                   {item.name}

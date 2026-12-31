@@ -4,14 +4,21 @@ import { useShoppingLists } from "./hooks"
 
 interface Props {
   recipe: { _id: string; title: string; servings?: number }
+  initialServings?: number
   onClose: () => void
 }
 
-export default function AddToListModal({ recipe, onClose }: Props) {
+export default function AddToListModal({
+  recipe,
+  initialServings,
+  onClose
+}: Props) {
   const { lists, loading, createList, addRecipeToList } = useShoppingLists()
   const [view, setView] = useState<"select" | "create">("select")
   const [newListName, setNewListName] = useState("")
-  const [servings, setServings] = useState(recipe.servings ?? 4)
+  const [servings, setServings] = useState(
+    initialServings ?? recipe.servings ?? 4
+  )
   const [submitting, setSubmitting] = useState(false)
 
   useEffect(() => {
