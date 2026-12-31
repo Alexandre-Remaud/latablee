@@ -25,5 +25,6 @@ dist-ssr
 .env
 .tanstack
 # Cypress
+frontend/cypress/downloads
 frontend/cypress/screenshots
 frontend/cypress/videos
