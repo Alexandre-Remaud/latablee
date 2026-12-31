@@ -20,6 +20,7 @@
     "@tanstack/react-query-devtools": "^5.109.0",
     "@tanstack/react-router": "^1.172.1",
     "@tanstack/react-router-devtools": "^1.167.7",
+    "jspdf": "^4.2.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-helmet-async": "^3.2.0",
