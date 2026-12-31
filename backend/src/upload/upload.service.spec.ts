@@ -78,7 +78,7 @@ describe("UploadService", () => {
       const badFile = {
         ...validFile,
         mimetype: "image/gif"
-      } as Express.Multer.File
+      }
 
       await expect(service.upload(badFile, userId)).rejects.toThrow(
         BadRequestException
@@ -89,7 +89,7 @@ describe("UploadService", () => {
       const bigFile = {
         ...validFile,
         size: 6 * 1024 * 1024
-      } as Express.Multer.File
+      }
 
       await expect(service.upload(bigFile, userId)).rejects.toThrow(
         BadRequestException
