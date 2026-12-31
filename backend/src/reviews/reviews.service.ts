@@ -193,4 +193,12 @@ export class ReviewsService {
       .deleteMany({ recipeId: new Types.ObjectId(recipeId) })
       .exec()
   }
+
+  async deleteByUserId(userId: string): Promise<void> {
+    this.validateObjectId(userId)
+    const filter = { userId: new Types.ObjectId(userId) }
+    const recipeIds = await this.reviewModel.distinct("recipeId", filter).exec()
+    await this.reviewModel.deleteMany(filter).exec()
+    await Promise.all(recipeIds.map((id) => this.recalculateRecipeRating(id)))
+  }
 }

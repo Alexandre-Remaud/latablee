@@ -20,6 +20,7 @@ describe("UploadService", () => {
   beforeEach(async () => {
     imageModel = {
       create: jest.fn(),
+      find: jest.fn(),
       findOne: jest.fn(),
       deleteOne: jest.fn()
     }
@@ -171,6 +172,21 @@ describe("UploadService", () => {
       await service.deleteOwnedImage("nonexistent", userId)
 
       expect(storage.delete).not.toHaveBeenCalled()
+    })
+  })
+
+  describe("deleteByOwner", () => {
+    it("should delete the images of the owner that are not used elsewhere", async () => {
+      imageModel.find.mockResolvedValue([{ _id: "1", publicId: "avatar" }])
+
+      await service.deleteByOwner(userId, ["used"])
+
+      expect(imageModel.find).toHaveBeenCalledWith({
+        userId: new Types.ObjectId(userId),
+        publicId: { $nin: ["used"] }
+      })
+      expect(storage.delete).toHaveBeenCalledWith("avatar")
+      expect(imageModel.deleteOne).toHaveBeenCalledWith({ _id: "1" })
     })
   })
 })

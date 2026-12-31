@@ -11,10 +11,14 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as SplatRouteImport } from './routes/$'
+import { Route as AdminRouteRouteImport } from './routes/admin/route'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as MealPlanRouteImport } from './routes/meal-plan'
 import { Route as ProfileRouteImport } from './routes/profile'
 import { Route as RegisterRouteImport } from './routes/register'
+import { Route as AdminIndexRouteImport } from './routes/admin/index'
+import { Route as AdminReviewsRouteImport } from './routes/admin/reviews'
+import { Route as AdminUsersRouteImport } from './routes/admin/users'
 import { Route as CollectionsIndexRouteImport } from './routes/collections/index'
 import { Route as CollectionsCollectionIdRouteImport } from './routes/collections/$collectionId'
 import { Route as RecipesIndexRouteImport } from './routes/recipes/index'
@@ -36,6 +40,11 @@ const SplatRoute = SplatRouteImport.update({
   path: '/$',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AdminRouteRoute = AdminRouteRouteImport.update({
+  id: '/admin',
+  path: '/admin',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const LoginRoute = LoginRouteImport.update({
   id: '/login',
   path: '/login',
@@ -55,6 +64,21 @@ const RegisterRoute = RegisterRouteImport.update({
   id: '/register',
   path: '/register',
   getParentRoute: () => rootRouteImport,
+} as any)
+const AdminIndexRoute = AdminIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => AdminRouteRoute,
+} as any)
+const AdminReviewsRoute = AdminReviewsRouteImport.update({
+  id: '/reviews',
+  path: '/reviews',
+  getParentRoute: () => AdminRouteRoute,
+} as any)
+const AdminUsersRoute = AdminUsersRouteImport.update({
+  id: '/users',
+  path: '/users',
+  getParentRoute: () => AdminRouteRoute,
 } as any)
 const CollectionsIndexRoute = CollectionsIndexRouteImport.update({
   id: '/collections/',
@@ -109,16 +133,20 @@ const RecipesIdEditRoute = RecipesIdEditRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/admin': typeof AdminRouteRouteWithChildren
   '/$': typeof SplatRoute
   '/login': typeof LoginRoute
   '/meal-plan': typeof MealPlanRoute
   '/profile': typeof ProfileRoute
   '/register': typeof RegisterRoute
+  '/admin/reviews': typeof AdminReviewsRoute
+  '/admin/users': typeof AdminUsersRoute
   '/collections/$collectionId': typeof CollectionsCollectionIdRoute
   '/recipes/$id': typeof RecipesIdRoute
   '/recipes/add': typeof RecipesAddRoute
   '/shopping-lists/$id': typeof ShoppingListsIdRoute
   '/users/$id': typeof UsersIdRoute
+  '/admin/': typeof AdminIndexRoute
   '/collections/': typeof CollectionsIndexRoute
   '/recipes/': typeof RecipesIndexRoute
   '/shopping-lists/': typeof ShoppingListsIndexRoute
@@ -132,11 +160,14 @@ export interface FileRoutesByTo {
   '/meal-plan': typeof MealPlanRoute
   '/profile': typeof ProfileRoute
   '/register': typeof RegisterRoute
+  '/admin/reviews': typeof AdminReviewsRoute
+  '/admin/users': typeof AdminUsersRoute
   '/collections/$collectionId': typeof CollectionsCollectionIdRoute
   '/recipes/$id': typeof RecipesIdRoute
   '/recipes/add': typeof RecipesAddRoute
   '/shopping-lists/$id': typeof ShoppingListsIdRoute
   '/users/$id': typeof UsersIdRoute
+  '/admin': typeof AdminIndexRoute
   '/collections': typeof CollectionsIndexRoute
   '/recipes': typeof RecipesIndexRoute
   '/shopping-lists': typeof ShoppingListsIndexRoute
@@ -146,16 +177,20 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/admin': typeof AdminRouteRouteWithChildren
   '/$': typeof SplatRoute
   '/login': typeof LoginRoute
   '/meal-plan': typeof MealPlanRoute
   '/profile': typeof ProfileRoute
   '/register': typeof RegisterRoute
+  '/admin/reviews': typeof AdminReviewsRoute
+  '/admin/users': typeof AdminUsersRoute
   '/collections/$collectionId': typeof CollectionsCollectionIdRoute
   '/recipes/$id': typeof RecipesIdRoute
   '/recipes/add': typeof RecipesAddRoute
   '/shopping-lists/$id': typeof ShoppingListsIdRoute
   '/users/$id': typeof UsersIdRoute
+  '/admin/': typeof AdminIndexRoute
   '/collections/': typeof CollectionsIndexRoute
   '/recipes/': typeof RecipesIndexRoute
   '/shopping-lists/': typeof ShoppingListsIndexRoute
@@ -166,16 +201,20 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/admin'
     | '/$'
     | '/login'
     | '/meal-plan'
     | '/profile'
     | '/register'
+    | '/admin/reviews'
+    | '/admin/users'
     | '/collections/$collectionId'
     | '/recipes/$id'
     | '/recipes/add'
     | '/shopping-lists/$id'
     | '/users/$id'
+    | '/admin/'
     | '/collections/'
     | '/recipes/'
     | '/shopping-lists/'
@@ -189,11 +228,14 @@ export interface FileRouteTypes {
     | '/meal-plan'
     | '/profile'
     | '/register'
+    | '/admin/reviews'
+    | '/admin/users'
     | '/collections/$collectionId'
     | '/recipes/$id'
     | '/recipes/add'
     | '/shopping-lists/$id'
     | '/users/$id'
+    | '/admin'
     | '/collections'
     | '/recipes'
     | '/shopping-lists'
@@ -202,16 +244,20 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/'
+    | '/admin'
     | '/$'
     | '/login'
     | '/meal-plan'
     | '/profile'
     | '/register'
+    | '/admin/reviews'
+    | '/admin/users'
     | '/collections/$collectionId'
     | '/recipes/$id'
     | '/recipes/add'
     | '/shopping-lists/$id'
     | '/users/$id'
+    | '/admin/'
     | '/collections/'
     | '/recipes/'
     | '/shopping-lists/'
@@ -221,6 +267,7 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AdminRouteRoute: typeof AdminRouteRouteWithChildren
   SplatRoute: typeof SplatRoute
   LoginRoute: typeof LoginRoute
   MealPlanRoute: typeof MealPlanRoute
@@ -254,6 +301,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SplatRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/admin': {
+      id: '/admin'
+      path: '/admin'
+      fullPath: '/admin'
+      preLoaderRoute: typeof AdminRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/login': {
       id: '/login'
       path: '/login'
@@ -281,6 +335,27 @@ declare module '@tanstack/react-router' {
       fullPath: '/register'
       preLoaderRoute: typeof RegisterRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/admin/': {
+      id: '/admin/'
+      path: '/'
+      fullPath: '/admin/'
+      preLoaderRoute: typeof AdminIndexRouteImport
+      parentRoute: typeof AdminRouteRoute
+    }
+    '/admin/reviews': {
+      id: '/admin/reviews'
+      path: '/reviews'
+      fullPath: '/admin/reviews'
+      preLoaderRoute: typeof AdminReviewsRouteImport
+      parentRoute: typeof AdminRouteRoute
+    }
+    '/admin/users': {
+      id: '/admin/users'
+      path: '/users'
+      fullPath: '/admin/users'
+      preLoaderRoute: typeof AdminUsersRouteImport
+      parentRoute: typeof AdminRouteRoute
     }
     '/collections/': {
       id: '/collections/'
@@ -355,8 +430,25 @@ declare module '@tanstack/react-router' {
   }
 }
 
+interface AdminRouteRouteChildren {
+  AdminReviewsRoute: typeof AdminReviewsRoute
+  AdminUsersRoute: typeof AdminUsersRoute
+  AdminIndexRoute: typeof AdminIndexRoute
+}
+
+const AdminRouteRouteChildren: AdminRouteRouteChildren = {
+  AdminReviewsRoute: AdminReviewsRoute,
+  AdminUsersRoute: AdminUsersRoute,
+  AdminIndexRoute: AdminIndexRoute,
+}
+
+const AdminRouteRouteWithChildren = AdminRouteRoute._addFileChildren(
+  AdminRouteRouteChildren,
+)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AdminRouteRoute: AdminRouteRouteWithChildren,
   SplatRoute: SplatRoute,
   LoginRoute: LoginRoute,
   MealPlanRoute: MealPlanRoute,

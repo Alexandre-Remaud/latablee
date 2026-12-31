@@ -1,7 +1,7 @@
 # Dashboard admin
 
 ## Statut
-todo
+done
 
 ## Description
 Interface d'administration pour les utilisateurs ayant le rôle ADMIN. Fournit des statistiques sur l'application, la modération des avis, et la gestion des utilisateurs.
@@ -19,7 +19,8 @@ Interface d'administration pour les utilisateurs ayant le rôle ADMIN. Fournit d
 - Seuls les utilisateurs avec le rôle ADMIN ont accès au dashboard.
 - Un admin ne peut pas se retirer son propre rôle ADMIN (protection).
 - Les statistiques sont calculées en temps réel ou avec un cache court (quelques minutes).
-- La suppression d'un utilisateur supprime aussi ses recettes, favoris, avis et collections (cascade).
+- La suppression d'un utilisateur supprime aussi ses recettes, favoris, avis, collections, listes de courses, plannings et images (cascade). Les notes des recettes concernées sont recalculées.
+- Un changement de rôle ou une suppression de compte prend effet immédiatement, sans attendre l'expiration du token.
 - La modération des avis = suppression ou masquage.
 - Les actions admin sont loguées (qui a fait quoi, quand) — optionnel en V1.
 
@@ -31,8 +32,8 @@ Aucun nouveau modèle. Utilise les modèles existants via des agrégations.
 - Nombre total d'utilisateurs
 - Nombre total de recettes
 - Nombre total d'avis
-- Nombre de recettes créées cette semaine / ce mois
-- Nombre d'inscriptions cette semaine / ce mois
+- Nombre de recettes créées sur 7 / 30 jours glissants
+- Nombre d'inscriptions sur 7 / 30 jours glissants
 - Top 10 recettes par note moyenne
 - Top 10 recettes par nombre de favoris
 
@@ -47,7 +48,9 @@ Aucun nouveau modèle. Utilise les modèles existants via des agrégations.
   "recipesCount": 320,
   "reviewsCount": 890,
   "newUsersThisWeek": 12,
+  "newUsersThisMonth": 40,
   "newRecipesThisWeek": 25,
+  "newRecipesThisMonth": 80,
   "topRatedRecipes": [...],
   "topFavoritedRecipes": [...]
 }
@@ -61,7 +64,7 @@ Aucun nouveau modèle. Utilise les modèles existants via des agrégations.
 
 ### PATCH /admin/users/:id/role
 - **Auth** : protégé (admin uniquement)
-- **Body** : `{ role: "USER" | "ADMIN" }`
+- **Body** : `{ role: "user" | "admin" }`
 - **Réponse 200** : `User` mis à jour
 - **Erreurs** : 400 (auto-modification), 404
 
@@ -73,7 +76,7 @@ Aucun nouveau modèle. Utilise les modèles existants via des agrégations.
 
 ### GET /admin/reviews
 - **Auth** : protégé (admin uniquement)
-- **Query params** : `reported?`, `skip?`, `limit?`
+- **Query params** : `skip?`, `limit?`
 - **Réponse 200** : `{ data: Review[], total: number }` (avec user et recipe populés)
 
 ### DELETE /admin/reviews/:id
@@ -88,7 +91,7 @@ Aucun nouveau modèle. Utilise les modèles existants via des agrégations.
 
 ### Section Statistiques
 - Cartes avec chiffres clés : utilisateurs, recettes, avis
-- Graphique d'activité (inscriptions et recettes par semaine) — optionnel V1
+- Graphique d'activité (inscriptions et recettes par semaine) — optionnel, non réalisé
 - Top 10 recettes (par note et par favoris) avec liens
 
 ### Section Utilisateurs (`/admin/users`)
@@ -101,20 +104,20 @@ Aucun nouveau modèle. Utilise les modèles existants via des agrégations.
 ### Section Modération (`/admin/reviews`)
 - Tableau : recette, auteur, note, commentaire, date
 - Bouton supprimer (avec confirmation)
-- Filtre par signalement (si système de signalement implémenté)
+- Pas de filtre par signalement : il n'y a pas de système de signalement
 - Pagination
 
 ## Critères d'acceptance
 
-- [ ] Seuls les admins peuvent accéder au dashboard.
-- [ ] Les statistiques globales sont affichées (users, recettes, avis).
-- [ ] Un admin peut voir la liste des utilisateurs avec recherche et filtres.
-- [ ] Un admin peut changer le rôle d'un utilisateur.
-- [ ] Un admin ne peut pas se retirer son propre rôle.
-- [ ] Un admin peut supprimer un utilisateur (avec cascade).
-- [ ] Un admin ne peut pas se supprimer lui-même.
-- [ ] Un admin peut voir et supprimer les avis.
-- [ ] Le top 10 des recettes est affiché par note et par favoris.
+- [x] Seuls les admins peuvent accéder au dashboard.
+- [x] Les statistiques globales sont affichées (users, recettes, avis).
+- [x] Un admin peut voir la liste des utilisateurs avec recherche et filtres.
+- [x] Un admin peut changer le rôle d'un utilisateur.
+- [x] Un admin ne peut pas se retirer son propre rôle.
+- [x] Un admin peut supprimer un utilisateur (avec cascade).
+- [x] Un admin ne peut pas se supprimer lui-même.
+- [x] Un admin peut voir et supprimer les avis.
+- [x] Le top 10 des recettes est affiché par note et par favoris.
 
 ## Dépendances
 

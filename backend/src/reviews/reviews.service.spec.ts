@@ -26,6 +26,7 @@ const mockReviewModel = {
   findByIdAndDelete: jest.fn(),
   countDocuments: jest.fn(),
   aggregate: jest.fn(),
+  distinct: jest.fn(),
   deleteMany: jest.fn()
 }
 
@@ -420,6 +421,31 @@ describe("ReviewsService", () => {
       await expect(service.deleteByRecipeId(INVALID_ID)).rejects.toThrow(
         BadRequestException
       )
+    })
+  })
+
+  describe("deleteByUserId", () => {
+    it("should delete the reviews and update the rating of each recipe", async () => {
+      const recipeId = new Types.ObjectId(VALID_ID)
+      const exec = (value?: unknown) => ({
+        exec: jest.fn().mockResolvedValue(value)
+      })
+      mockReviewModel.distinct.mockReturnValue(exec([recipeId]))
+      mockReviewModel.deleteMany.mockReturnValue(exec())
+      mockReviewModel.aggregate.mockReturnValue(
+        exec([{ averageRating: 3.52, ratingsCount: 2 }])
+      )
+      mockRecipeModel.findByIdAndUpdate.mockReturnValue(exec())
+
+      await service.deleteByUserId(VALID_ID_2)
+
+      expect(mockReviewModel.deleteMany).toHaveBeenCalledWith({
+        userId: new Types.ObjectId(VALID_ID_2)
+      })
+      expect(mockRecipeModel.findByIdAndUpdate).toHaveBeenCalledWith(recipeId, {
+        averageRating: 3.5,
+        ratingsCount: 2
+      })
     })
   })
 })
