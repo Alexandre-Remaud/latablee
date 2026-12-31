@@ -161,7 +161,7 @@ export class ShoppingListsService {
 
     const items = await this.aggregateItems(
       list.recipeIds,
-      list.servingsOverrides as { recipeId: Types.ObjectId; servings: number }[]
+      list.servingsOverrides
     )
     list.items = items as ShoppingItem[]
     await list.save()

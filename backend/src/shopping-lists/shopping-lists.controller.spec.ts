@@ -33,7 +33,7 @@ describe("ShoppingListsController", () => {
   it("create should delegate to service", async () => {
     mockService.create.mockResolvedValue(mockList)
     const dto = { name: "Ma liste", recipeIds: ["abc123"] }
-    const result = await controller.create(USER_ID, dto as never)
+    const result = await controller.create(USER_ID, dto)
     expect(mockService.create).toHaveBeenCalledWith(USER_ID, dto)
     expect(result).toBe(mockList)
   })
@@ -56,7 +56,7 @@ describe("ShoppingListsController", () => {
     mockService.rename.mockResolvedValue({ ...mockList, name: "Nouveau" })
     const result = await controller.rename(USER_ID, LIST_ID, {
       name: "Nouveau"
-    } as never)
+    })
     expect(mockService.rename).toHaveBeenCalledWith(USER_ID, LIST_ID, "Nouveau")
     expect(result).toEqual({ ...mockList, name: "Nouveau" })
   })
@@ -64,7 +64,7 @@ describe("ShoppingListsController", () => {
   it("addRecipe should delegate to service", async () => {
     mockService.addRecipe.mockResolvedValue(mockList)
     const dto = { recipeId: "recipe123" }
-    const result = await controller.addRecipe(USER_ID, LIST_ID, dto as never)
+    const result = await controller.addRecipe(USER_ID, LIST_ID, dto)
     expect(mockService.addRecipe).toHaveBeenCalledWith(USER_ID, LIST_ID, dto)
     expect(result).toBe(mockList)
   })
@@ -73,7 +73,7 @@ describe("ShoppingListsController", () => {
     mockService.toggleItem.mockResolvedValue(mockList)
     const result = await controller.toggleItem(USER_ID, LIST_ID, ITEM_ID, {
       checked: true
-    } as never)
+    })
     expect(mockService.toggleItem).toHaveBeenCalledWith(
       USER_ID,
       LIST_ID,
