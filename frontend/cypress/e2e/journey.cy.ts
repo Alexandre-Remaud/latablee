@@ -40,6 +40,12 @@ it("follows Carole from her account to her first recipe", () => {
   cy.contains("h1", "Tarte aux pommes")
   recipePhoto()
 
+  cy.get('[aria-label="Télécharger la recette en PDF"]').click()
+  cy.readFile(
+    "cypress/downloads/recette-tarte-aux-pommes.pdf",
+    "latin1"
+  ).should("match", /\/Subtype \/Image/)
+
   // The page has the same address as in the API
   cy.reload()
   cy.contains("Éplucher")
