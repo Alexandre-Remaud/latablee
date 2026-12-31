@@ -19,9 +19,7 @@ describe("originCheck", () => {
     ["POST", { "sec-fetch-site": "same-site" }],
     ["POST", {}]
   ])("should let %s %j through", (method, headers) => {
-    expect(
-      run(method, headers as Record<string, string>).next
-    ).toHaveBeenCalled()
+    expect(run(method, headers).next).toHaveBeenCalled()
   })
 
   it.each([
@@ -29,7 +27,7 @@ describe("originCheck", () => {
     ["DELETE", { origin: "null" }],
     ["PATCH", { "sec-fetch-site": "cross-site" }]
   ])("should block %s %j", (method, headers) => {
-    const { next, res } = run(method, headers as Record<string, string>)
+    const { next, res } = run(method, headers)
 
     expect(next).not.toHaveBeenCalled()
     expect(res.status).toHaveBeenCalledWith(403)
