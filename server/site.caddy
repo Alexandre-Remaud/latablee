@@ -1,0 +1,4 @@
+HOST {
+	encode
+	reverse_proxy latableedecarole:5000
+}

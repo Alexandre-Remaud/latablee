@@ -38,6 +38,9 @@ Variables d'environnement backend :
 | `PORT` | Port du serveur | `5000` |
 | `JWT_SECRET` | Clé secrète JWT (min 32 chars) | `your-super-secret-key-at-least-32-characters-long` |
 | `FRONTEND_URL` | URL du frontend (CORS) | `http://localhost:5173` |
+| `BACKEND_URL` | URL de l'API, avec son chemin s'il y en a un | `http://localhost:5000` |
+| `FRONTEND_DIR` | Dossier du frontend compilé, à servir avec l'API (image de production) | |
+| `TRUST_PROXY` | Nombre de proxys devant l'API, pour limiter les requêtes par visiteur | `0` |
 
 Le frontend utilise `VITE_API_URL` (défaut : `http://localhost:5000`).
 
@@ -71,6 +74,23 @@ cd backend && pnpm test
 # Frontend uniquement
 cd frontend && pnpm test
 ```
+
+### Dans un navigateur, sur l'image de production
+
+Avec Docker, et une fois `pnpm exec cypress install` lancé dans `frontend` :
+
+```bash
+docker build -t latableedecarole .
+cd frontend && pnpm test:e2e
+```
+
+Le site tourne comme sur le serveur, avec une base vide. Le test crée un compte et une recette avec sa photo, puis vérifie qu'une sauvegarde se restaure.
+
+## CI et mise en ligne
+
+- **CI** : types, lint, format, tests, build et audit du backend et du frontend, puis test de l'image dans un navigateur.
+- **Fusion** : une PR dont la CI est verte est fusionnée toute seule, sauf si elle est en brouillon ou touche à un sujet sensible (connexion, données, réglages, CI, serveur). Les règles sont dans `.github/scripts/needs-review.mjs`.
+- **Mise en ligne** : chaque fusion sur `main` publie une image, que le serveur installe tout seul. Voir [server/README.md](server/README.md).
 
 ## Lint
 

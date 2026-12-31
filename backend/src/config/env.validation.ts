@@ -13,6 +13,8 @@ const envSchema = z.object({
     .string()
     .url("BACKEND_URL must be a valid URL (e.g. http://localhost:3000)")
     .default("http://localhost:3000"),
+  FRONTEND_DIR: z.string().optional(),
+  TRUST_PROXY: z.coerce.number().int().min(0).default(0),
   JWT_SECRET: z.string().min(32),
   STORAGE_PROVIDER: z.enum(["local", "s3"]).default("local"),
   S3_BUCKET: z.string().optional(),

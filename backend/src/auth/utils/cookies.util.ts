@@ -1,4 +1,5 @@
 import type { Response } from "express"
+import { getApiPath } from "../../config/api-path"
 
 const ACCESS_TOKEN_MAX_AGE = 15 * 60 * 1000
 const REFRESH_TOKEN_MAX_AGE = 7 * 24 * 60 * 60 * 1000
@@ -30,14 +31,14 @@ export function setRefreshCookie(res: Response, refreshToken: string) {
     secure: isProduction,
     sameSite: isProduction ? "none" : "lax",
     maxAge: REFRESH_TOKEN_MAX_AGE,
-    path: "/auth/refresh"
+    path: `${getApiPath()}/auth/refresh`
   })
 }
 
 export function clearRefreshCookie(res: Response) {
   const isProduction = process.env.NODE_ENV === "production"
   res.clearCookie("refresh_token", {
-    path: "/auth/refresh",
+    path: `${getApiPath()}/auth/refresh`,
     secure: isProduction,
     sameSite: isProduction ? "none" : "lax"
   })

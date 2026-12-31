@@ -1,0 +1,12 @@
+**
+!package.json
+!pnpm-lock.yaml
+!pnpm-workspace.yaml
+!backend
+!frontend
+**/node_modules
+**/dist
+**/uploads
+**/.env*
+**/*.tsbuildinfo
+frontend/cypress

@@ -1,0 +1,35 @@
+# Mise en ligne
+
+Le site tourne sur le même serveur que [cine-diary](https://github.com/Alexandre-Remaud/cine-diary/blob/main/server/README.md), avec la même commande `site`. `example.com` remplace ici le vrai domaine.
+
+## Installation
+
+Il faut un enregistrement DNS `A` du sous-domaine vers le serveur, et une première image publiée puis rendue publique dans les réglages du paquet sur GitHub.
+
+```sh
+git clone https://github.com/Alexandre-Remaud/latableedecarole.git
+sudo site add latableedecarole recettes.example.com latableedecarole/server
+```
+
+`JWT_SECRET` est demandé une fois : colle le résultat de `openssl rand -hex 32`. L'adresse donnée ici devient `FRONTEND_URL`.
+
+## Mises à jour
+
+Après une fusion sur `main`, la CI publie l'image sur le registre de GitHub. Le serveur la cherche toutes les deux minutes, et remet la version précédente si la nouvelle ne démarre pas en 90 secondes. La publication est active tant que la variable `PUBLISH_IMAGE` du dépôt vaut `true`.
+
+```sh
+sudo site rollback latableedecarole
+```
+
+Un changement dans ce dossier ne part pas avec l'image : relance `site add`.
+
+## Données et sauvegardes
+
+- MongoDB n'est joignable que par le site. Ses données sont dans un volume Docker.
+- Les photos sont dans `/srv/sites/latableedecarole/data/uploads`. Le stockage S3 reste possible, mais n'est pas nécessaire ici.
+- La base et les photos sont copiées toutes les heures dans `/srv/sites/latableedecarole/backups`, et gardées une semaine. Le serveur les envoie ensuite ailleurs, chiffrées, si `site backup-setup` a été fait.
+
+```sh
+sudo site restore latableedecarole            # liste les copies
+sudo site restore latableedecarole <copie>    # en remet une, après avoir copié la base actuelle
+```
