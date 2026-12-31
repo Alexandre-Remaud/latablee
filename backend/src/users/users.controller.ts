@@ -1,4 +1,5 @@
-import { Controller, Get, Patch, Body, Param, Query } from "@nestjs/common"
+import { Controller, Get, Patch, Body, Param, Query, Res } from "@nestjs/common"
+import type { Response } from "express"
 import { Throttle } from "@nestjs/throttler"
 import { UsersService } from "./users.service"
 import { UpdateProfileDto } from "./dto/update-profile.dto"
@@ -6,13 +7,16 @@ import { ChangeEmailDto } from "./dto/change-email.dto"
 import { ChangePasswordDto } from "./dto/change-password.dto"
 import { Public } from "../auth/decorators/public.decorator"
 import { CurrentUser } from "../auth/decorators/current-user.decorator"
+import { AuthService } from "../auth/auth.service"
+import { setAuthCookies, setRefreshCookie } from "../auth/utils/cookies.util"
 import { FavoritesService } from "../favorites/favorites.service"
 
 @Controller("users")
 export class UsersController {
   constructor(
     private readonly usersService: UsersService,
-    private readonly favoritesService: FavoritesService
+    private readonly favoritesService: FavoritesService,
+    private readonly authService: AuthService
   ) {}
 
   @Get("me/favorites")
@@ -64,10 +68,15 @@ export class UsersController {
 
   @Throttle({ default: { limit: 5, ttl: 60000 } })
   @Patch("me/password")
-  changePassword(
+  async changePassword(
     @CurrentUser("sub") userId: string,
-    @Body() dto: ChangePasswordDto
+    @Body() dto: ChangePasswordDto,
+    @Res({ passthrough: true }) res: Response
   ) {
-    return this.usersService.changePassword(userId, dto)
+    const result = await this.usersService.changePassword(userId, dto)
+    const tokens = await this.authService.renewSession(userId)
+    setAuthCookies(res, tokens.accessToken)
+    setRefreshCookie(res, tokens.refreshToken)
+    return result
   }
 }

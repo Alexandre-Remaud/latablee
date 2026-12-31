@@ -126,8 +126,16 @@ export class RecipesService {
     if (!recipe) {
       throw new NotFoundException("Recipe not found")
     }
+    const previousImageId = recipe.imagePublicId
     Object.assign(recipe, sanitized)
     await recipe.save()
+
+    if (previousImageId && previousImageId !== recipe.imagePublicId) {
+      await this.uploadService.deleteOwnedImage(
+        previousImageId,
+        recipe.userId.toString()
+      )
+    }
     return recipe
   }
 
@@ -138,7 +146,10 @@ export class RecipesService {
       throw new NotFoundException("Recipe not found")
     }
     if (recipe.imagePublicId) {
-      await this.uploadService.deleteByPublicId(recipe.imagePublicId)
+      await this.uploadService.deleteOwnedImage(
+        recipe.imagePublicId,
+        recipe.userId.toString()
+      )
     }
     await this.favoritesService.deleteByRecipeId(id)
     await this.reviewsService.deleteByRecipeId(id)

@@ -21,8 +21,11 @@ Système d'authentification complet avec inscription, connexion, rafraîchisseme
 - Le nom doit contenir entre 2 et 100 caractères.
 - Le rôle par défaut à l'inscription est USER.
 - Seul un mécanisme interne/admin peut attribuer le rôle ADMIN (pas de self-promotion).
-- Les refresh tokens sont hachés (bcrypt) côté serveur.
+- Les refresh tokens sont hachés (SHA-256) côté serveur : bcrypt ne lit que 72 octets, soit le début commun à tous les tokens d'un utilisateur.
 - Un refresh token est invalidé à chaque rotation (single-use).
+- Chaque token porte un `type` (`access` ou `refresh`) : un refresh token n'est jamais accepté comme token d'accès.
+- Le changement de mot de passe invalide toutes les sessions et en ouvre une nouvelle pour l'appareil courant.
+- Les requêtes d'écriture dont l'origine n'est pas `FRONTEND_URL` sont refusées (403).
 - La déconnexion invalide tous les refresh tokens de l'utilisateur.
 - Le rate limiting sur les endpoints auth est de 10 requêtes/minute.
 
@@ -43,7 +46,7 @@ Système d'authentification complet avec inscription, connexion, rafraîchisseme
 | Champ     | Type     | Contraintes                              |
 | --------- | -------- | ---------------------------------------- |
 | userId    | ObjectId | ref: User, required                      |
-| token     | string   | bcrypt hashé, unique, indexé             |
+| token     | string   | haché en SHA-256, unique, indexé         |
 | expiresAt | Date     | required, TTL index (expireAfterSeconds: 0) |
 
 ## Endpoints API
@@ -91,14 +94,16 @@ Système d'authentification complet avec inscription, connexion, rafraîchisseme
 
 ### Composants auth
 - **AuthProvider** : contexte React qui restore la session au montage via `GET /auth/me`
+- **apiFetch()** : sur une réponse 401, renouvelle la session puis rejoue la requête
+- **RequireAuth** : redirige vers `/login` les pages réservées aux utilisateurs connectés
 - **useAuth()** : hook exposant `user`, `isLoading`, `login()`, `register()`, `logout()`
 - **Layout** : affiche Login/Register si déconnecté, menu utilisateur + bouton déconnexion si connecté
 
 ### Gestion des cookies
 | Cookie        | Durée    | Flags                                    |
 | ------------- | -------- | ---------------------------------------- |
-| access_token  | 15 min   | httpOnly, secure (prod), sameSite: lax   |
-| refresh_token | 7 jours  | httpOnly, secure (prod), sameSite: lax   |
+| access_token  | 15 min   | httpOnly, secure (prod), sameSite: lax (dev) / none (prod) |
+| refresh_token | 7 jours  | httpOnly, secure (prod), sameSite: lax (dev) / none (prod) |
 
 ## Critères d'acceptance
 

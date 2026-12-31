@@ -7,6 +7,7 @@ import { JwtService } from "@nestjs/jwt"
 import { InjectModel } from "@nestjs/mongoose"
 import { Model } from "mongoose"
 import * as bcrypt from "bcrypt"
+import { createHash, randomUUID } from "node:crypto"
 import { User, UserDocument } from "../users/entities/user.entity"
 import {
   RefreshToken,
@@ -52,11 +53,14 @@ export class AuthService {
   }
 
   private createAccessToken(payload: JwtPayload): string {
-    return this.jwtService.sign(payload, { expiresIn: this.ACCESS_TOKEN_TTL })
+    return this.jwtService.sign(
+      { ...payload, type: "access" },
+      { expiresIn: this.ACCESS_TOKEN_TTL }
+    )
   }
 
   private createRefreshToken(userId: string): string {
-    const payload = { sub: userId, type: "refresh" }
+    const payload = { sub: userId, type: "refresh", jti: randomUUID() }
     return this.jwtService.sign(payload, {
       expiresIn: `${this.REFRESH_TOKEN_TTL_DAYS}d`
     })
@@ -67,10 +71,9 @@ export class AuthService {
     token: string,
     expiresAt: Date
   ): Promise<void> {
-    const hashedToken = await bcrypt.hash(token, 10)
     await this.refreshTokenModel.create({
       userId,
-      token: hashedToken,
+      token: this.hashToken(token),
       expiresAt
     })
   }
@@ -79,19 +82,8 @@ export class AuthService {
     await this.refreshTokenModel.deleteMany({ userId })
   }
 
-  private async verifyRefreshToken(
-    token: string,
-    userId: string
-  ): Promise<RefreshTokenDocument | null> {
-    const storedTokens = await this.refreshTokenModel.find({ userId })
-
-    for (const storedToken of storedTokens) {
-      if (storedToken.expiresAt < new Date()) continue
-      const isMatch = await bcrypt.compare(token, storedToken.token)
-      if (isMatch) return storedToken
-    }
-
-    return null
+  private hashToken(token: string): string {
+    return createHash("sha256").update(token).digest("hex")
   }
 
   private sanitizeUser(user: UserDocument): SafeUser {
@@ -181,7 +173,11 @@ export class AuthService {
       throw new UnauthorizedException("Token invalide")
     }
 
-    const storedToken = await this.verifyRefreshToken(refreshToken, decoded.sub)
+    const storedToken = await this.refreshTokenModel.findOneAndDelete({
+      userId: decoded.sub,
+      token: this.hashToken(refreshToken),
+      expiresAt: { $gt: new Date() }
+    })
     if (!storedToken) {
       throw new UnauthorizedException("Refresh token invalide ou expiré")
     }
@@ -190,8 +186,6 @@ export class AuthService {
     if (!user) {
       throw new UnauthorizedException("Utilisateur non trouvé")
     }
-
-    await this.refreshTokenModel.deleteOne({ _id: storedToken._id })
 
     const payload = this.buildPayload(user)
     const newAccessToken = this.createAccessToken(payload)
@@ -207,6 +201,15 @@ export class AuthService {
       accessToken: newAccessToken,
       refreshToken: newRefreshToken
     }
+  }
+
+  async renewSession(userId: string): Promise<AuthTokens> {
+    const user = await this.userModel.findById(userId)
+    if (!user) {
+      throw new UnauthorizedException("Utilisateur non trouvé")
+    }
+    const { accessToken, refreshToken } = await this.generateAuthResponse(user)
+    return { accessToken, refreshToken }
   }
 
   async logout(userId: string): Promise<void> {

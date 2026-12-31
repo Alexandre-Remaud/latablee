@@ -3,7 +3,7 @@ import { getModelToken } from "@nestjs/mongoose"
 import {
   BadRequestException,
   NotFoundException,
-  UnauthorizedException,
+  ForbiddenException,
   ConflictException
 } from "@nestjs/common"
 import * as bcrypt from "bcrypt"
@@ -177,7 +177,7 @@ describe("UsersService", () => {
       expect(mockUser.email).toBe("new@example.com")
     })
 
-    it("should throw UnauthorizedException for wrong password", async () => {
+    it("should throw ForbiddenException for wrong password", async () => {
       userModel.findById.mockReturnValue({
         exec: jest.fn().mockResolvedValue(mockUser)
       })
@@ -188,7 +188,7 @@ describe("UsersService", () => {
           newEmail: "new@example.com",
           password: "WrongPass1"
         })
-      ).rejects.toThrow(UnauthorizedException)
+      ).rejects.toThrow(ForbiddenException)
     })
 
     it("should throw ConflictException for duplicate email", async () => {
@@ -241,7 +241,7 @@ describe("UsersService", () => {
       expect(mockUser.save).toHaveBeenCalled()
     })
 
-    it("should throw UnauthorizedException for wrong current password", async () => {
+    it("should throw ForbiddenException for wrong current password", async () => {
       userModel.findById.mockReturnValue({
         exec: jest.fn().mockResolvedValue(mockUser)
       })
@@ -252,7 +252,7 @@ describe("UsersService", () => {
           currentPassword: "WrongPass1",
           newPassword: "NewPassword1"
         })
-      ).rejects.toThrow(UnauthorizedException)
+      ).rejects.toThrow(ForbiddenException)
     })
 
     it("should throw NotFoundException when user not found", async () => {

@@ -2,7 +2,7 @@ import {
   Injectable,
   NotFoundException,
   BadRequestException,
-  UnauthorizedException,
+  ForbiddenException,
   ConflictException
 } from "@nestjs/common"
 import { InjectModel } from "@nestjs/mongoose"
@@ -80,7 +80,7 @@ export class UsersService {
 
     const isPasswordValid = await bcrypt.compare(dto.password, user.password)
     if (!isPasswordValid) {
-      throw new UnauthorizedException("Mot de passe incorrect")
+      throw new ForbiddenException("Mot de passe incorrect")
     }
 
     const newEmail = dto.newEmail.toLowerCase().trim()
@@ -107,7 +107,7 @@ export class UsersService {
       user.password
     )
     if (!isPasswordValid) {
-      throw new UnauthorizedException("Mot de passe actuel incorrect")
+      throw new ForbiddenException("Mot de passe actuel incorrect")
     }
 
     user.password = await bcrypt.hash(dto.newPassword, 10)
