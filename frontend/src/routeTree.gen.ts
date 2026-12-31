@@ -22,6 +22,7 @@ import { Route as RecipesAddRouteImport } from './routes/recipes/add'
 import { Route as ShoppingListsIndexRouteImport } from './routes/shopping-lists/index'
 import { Route as ShoppingListsIdRouteImport } from './routes/shopping-lists/$id'
 import { Route as UsersIdRouteImport } from './routes/users/$id'
+import { Route as RecipesIdCookRouteImport } from './routes/recipes/$id_.cook'
 import { Route as RecipesIdEditRouteImport } from './routes/recipes/$id_.edit'
 
 const IndexRoute = IndexRouteImport.update({
@@ -89,6 +90,11 @@ const UsersIdRoute = UsersIdRouteImport.update({
   path: '/users/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
+const RecipesIdCookRoute = RecipesIdCookRouteImport.update({
+  id: '/recipes/$id_/cook',
+  path: '/recipes/$id/cook',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const RecipesIdEditRoute = RecipesIdEditRouteImport.update({
   id: '/recipes/$id_/edit',
   path: '/recipes/$id/edit',
@@ -109,6 +115,7 @@ export interface FileRoutesByFullPath {
   '/collections/': typeof CollectionsIndexRoute
   '/recipes/': typeof RecipesIndexRoute
   '/shopping-lists/': typeof ShoppingListsIndexRoute
+  '/recipes/$id/cook': typeof RecipesIdCookRoute
   '/recipes/$id/edit': typeof RecipesIdEditRoute
 }
 export interface FileRoutesByTo {
@@ -125,6 +132,7 @@ export interface FileRoutesByTo {
   '/collections': typeof CollectionsIndexRoute
   '/recipes': typeof RecipesIndexRoute
   '/shopping-lists': typeof ShoppingListsIndexRoute
+  '/recipes/$id/cook': typeof RecipesIdCookRoute
   '/recipes/$id/edit': typeof RecipesIdEditRoute
 }
 export interface FileRoutesById {
@@ -142,6 +150,7 @@ export interface FileRoutesById {
   '/collections/': typeof CollectionsIndexRoute
   '/recipes/': typeof RecipesIndexRoute
   '/shopping-lists/': typeof ShoppingListsIndexRoute
+  '/recipes/$id_/cook': typeof RecipesIdCookRoute
   '/recipes/$id_/edit': typeof RecipesIdEditRoute
 }
 export interface FileRouteTypes {
@@ -160,6 +169,7 @@ export interface FileRouteTypes {
     | '/collections/'
     | '/recipes/'
     | '/shopping-lists/'
+    | '/recipes/$id/cook'
     | '/recipes/$id/edit'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -176,6 +186,7 @@ export interface FileRouteTypes {
     | '/collections'
     | '/recipes'
     | '/shopping-lists'
+    | '/recipes/$id/cook'
     | '/recipes/$id/edit'
   id:
     | '__root__'
@@ -192,6 +203,7 @@ export interface FileRouteTypes {
     | '/collections/'
     | '/recipes/'
     | '/shopping-lists/'
+    | '/recipes/$id_/cook'
     | '/recipes/$id_/edit'
   fileRoutesById: FileRoutesById
 }
@@ -209,6 +221,7 @@ export interface RootRouteChildren {
   CollectionsIndexRoute: typeof CollectionsIndexRoute
   RecipesIndexRoute: typeof RecipesIndexRoute
   ShoppingListsIndexRoute: typeof ShoppingListsIndexRoute
+  RecipesIdCookRoute: typeof RecipesIdCookRoute
   RecipesIdEditRoute: typeof RecipesIdEditRoute
 }
 
@@ -305,6 +318,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof UsersIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/recipes/$id_/cook': {
+      id: '/recipes/$id_/cook'
+      path: '/recipes/$id/cook'
+      fullPath: '/recipes/$id/cook'
+      preLoaderRoute: typeof RecipesIdCookRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/recipes/$id_/edit': {
       id: '/recipes/$id_/edit'
       path: '/recipes/$id/edit'
@@ -329,6 +349,7 @@ const rootRouteChildren: RootRouteChildren = {
   CollectionsIndexRoute: CollectionsIndexRoute,
   RecipesIndexRoute: RecipesIndexRoute,
   ShoppingListsIndexRoute: ShoppingListsIndexRoute,
+  RecipesIdCookRoute: RecipesIdCookRoute,
   RecipesIdEditRoute: RecipesIdEditRoute,
 }
 export const routeTree = rootRouteImport

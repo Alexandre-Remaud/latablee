@@ -1,7 +1,7 @@
 # Mode cuisine
 
 ## Statut
-todo
+done
 
 ## Description
 Interface step-by-step optimisée pour une utilisation en cuisine sur tablette ou téléphone. Affichage en gros caractères, navigation étape par étape, timer intégré, et mode plein écran pour minimiser les distractions.
@@ -18,7 +18,7 @@ Interface step-by-step optimisée pour une utilisation en cuisine sur tablette o
 
 - Le mode cuisine affiche une seule étape à la fois en plein écran.
 - Chaque étape affiche : numéro, instruction, durée (si présente), température (si présente), note (si présente).
-- Les ingrédients nécessaires pour l'étape en cours sont affichés en dessous (nécessite un mapping étapes-ingrédients ou affichage de tous les ingrédients).
+- Les ingrédients nécessaires pour l'étape en cours sont affichés en dessous (tous les ingrédients, dans un panneau latéral, avec les portions choisies sur la page de la recette).
 - Le timer se lance automatiquement si l'étape a une durée, ou manuellement via un bouton.
 - Le timer émet une alerte sonore et visuelle à la fin du décompte.
 - Plusieurs timers peuvent tourner simultanément (si on passe à l'étape suivante pendant qu'un timer tourne).
@@ -73,15 +73,15 @@ Aucun nouvel endpoint.
 
 ## Critères d'acceptance
 
-- [ ] Le mode cuisine s'ouvre en plein écran depuis la page détail.
-- [ ] Une seule étape est affichée à la fois en gros caractères.
-- [ ] La navigation entre étapes fonctionne par boutons et par swipe.
-- [ ] Le timer se lance automatiquement pour les étapes avec durée.
-- [ ] Le timer émet une alerte sonore à la fin.
-- [ ] Plusieurs timers peuvent tourner simultanément.
-- [ ] L'écran ne se met pas en veille pendant le mode cuisine.
-- [ ] Une barre de progression indique l'avancement dans la recette.
-- [ ] L'interface est utilisable sur mobile et tablette (zones de tap larges).
+- [x] Le mode cuisine s'ouvre en plein écran depuis la page détail.
+- [x] Une seule étape est affichée à la fois en gros caractères.
+- [x] La navigation entre étapes fonctionne par boutons et par swipe.
+- [x] Le timer se lance automatiquement pour les étapes avec durée.
+- [x] Le timer émet une alerte sonore à la fin.
+- [x] Plusieurs timers peuvent tourner simultanément.
+- [x] L'écran ne se met pas en veille pendant le mode cuisine.
+- [x] Une barre de progression indique l'avancement dans la recette.
+- [x] L'interface est utilisable sur mobile et tablette (zones de tap larges).
 
 ## Dépendances
 
