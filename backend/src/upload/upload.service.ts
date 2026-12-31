@@ -92,4 +92,15 @@ export class UploadService {
     await this.storage.delete(publicId)
     await this.imageModel.deleteOne({ _id: image._id })
   }
+
+  async deleteByOwner(ownerId: string, keptPublicIds: string[]): Promise<void> {
+    const images = await this.imageModel.find({
+      userId: new Types.ObjectId(ownerId),
+      publicId: { $nin: keptPublicIds }
+    })
+    for (const image of images) {
+      await this.storage.delete(image.publicId)
+      await this.imageModel.deleteOne({ _id: image._id })
+    }
+  }
 }

@@ -2,6 +2,7 @@ import { useState, useRef, useEffect, type FormEvent } from "react"
 import { Link, Outlet, useNavigate } from "@tanstack/react-router"
 import toast from "react-hot-toast"
 import { useAuth } from "@/features/auth/hooks"
+import { Role } from "@/features/auth/contract"
 
 const MORE_CATEGORIES = [
   { value: "appetizer", label: "Apéritifs" },
@@ -310,6 +311,15 @@ export default function Layout() {
                             >
                               Mon profil
                             </Link>
+                            {user.role === Role.ADMIN && (
+                              <Link
+                                to="/admin"
+                                onClick={() => setUserMenuOpen(false)}
+                                className="block px-4 py-2 text-sm text-gray-600 hover:bg-warm-50 hover:text-warm-600 transition-colors"
+                              >
+                                Administration
+                              </Link>
+                            )}
                             <button
                               type="button"
                               onClick={handleLogout}
@@ -481,6 +491,15 @@ export default function Layout() {
                         >
                           Mon profil
                         </Link>
+                        {user.role === Role.ADMIN && (
+                          <Link
+                            to="/admin"
+                            onClick={closeAll}
+                            className="px-4 py-2.5 text-sm font-medium text-gray-700 bg-gray-50 rounded-xl hover:bg-gray-100 transition-colors text-center"
+                          >
+                            Administration
+                          </Link>
+                        )}
                         <Link
                           to="/collections"
                           onClick={closeAll}

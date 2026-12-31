@@ -3,7 +3,7 @@ import { PassportStrategy } from "@nestjs/passport"
 import { ExtractJwt, Strategy } from "passport-jwt"
 import { ConfigService } from "@nestjs/config"
 import type { Request } from "express"
-import type { JwtPayload } from "./auth.service"
+import { AuthService, type JwtPayload } from "./auth.service"
 
 interface RequestWithCookies extends Request {
   cookies: Record<string, string>
@@ -11,7 +11,10 @@ interface RequestWithCookies extends Request {
 
 @Injectable()
 export class JwtStrategy extends PassportStrategy(Strategy) {
-  constructor(configService: ConfigService) {
+  constructor(
+    configService: ConfigService,
+    private readonly authService: AuthService
+  ) {
     super({
       jwtFromRequest: ExtractJwt.fromExtractors([
         (req: RequestWithCookies | undefined) => {
@@ -26,10 +29,15 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
     })
   }
 
-  validate(payload: JwtPayload & { type?: string }): JwtPayload {
+  async validate(payload: JwtPayload & { type?: string }): Promise<JwtPayload> {
     if (payload.type !== "access") {
       throw new UnauthorizedException()
     }
-    return payload
+    // A role change or a deleted account must apply before the token expires
+    const user = await this.authService.validateUser(payload)
+    if (!user) {
+      throw new UnauthorizedException()
+    }
+    return { ...payload, role: user.role }
   }
 }
