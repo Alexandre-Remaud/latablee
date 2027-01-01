@@ -10,8 +10,10 @@ import express from "express"
 import * as path from "node:path"
 import { originCheck } from "./auth/middleware/origin-check.middleware"
 import { getApiPath } from "./config/api-path"
-import { recipeMetadata } from "./recipes/recipe-metadata"
+import { CollectionsService } from "./collections/collections.service"
 import { RecipesService } from "./recipes/recipes.service"
+import { UsersService } from "./users/users.service"
+import { WebsitePages } from "./website-pages"
 import { serveWebsite } from "./website.middleware"
 
 async function bootstrap() {
@@ -61,15 +63,13 @@ async function bootstrap() {
 
   const frontendDir = configService.get<string>("FRONTEND_DIR")
   if (frontendDir) {
-    const recipes = app.get(RecipesService)
-    app.use(
-      serveWebsite(frontendDir, apiPath, async (id) =>
-        recipeMetadata(
-          await recipes.findOne(id),
-          `${frontendOrigin}/recipes/${id}`
-        )
-      )
+    const pages = new WebsitePages(
+      frontendOrigin,
+      app.get(RecipesService),
+      app.get(CollectionsService),
+      app.get(UsersService)
     )
+    app.use(serveWebsite(frontendDir, apiPath, pages))
   }
 
   const port = configService.get<number>("PORT", 3000)

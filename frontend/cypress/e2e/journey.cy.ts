@@ -50,6 +50,33 @@ it("follows Carole from her account to her first recipe", () => {
   // The page has the same address as in the API
   cy.reload()
   cy.contains("Éplucher")
+  cy.title().should("eq", "Tarte aux pommes — La tablée")
+})
+
+it("gives the recipe to the search engines", () => {
+  cy.request("/robots.txt").its("body").should("contain", "/sitemap.xml")
+  cy.request("/sitemap.xml").then(({ body }) => {
+    const [url] = /https:[^<]*\/recipes\/\w+/.exec(body as string) ?? []
+    expect(url).to.be.a("string")
+    cy.request(url!).then((page) => {
+      const html = new DOMParser().parseFromString(page.body, "text/html")
+      const canonical = html.querySelector('link[rel="canonical"]')
+      expect(canonical?.getAttribute("href")).to.equal(url)
+      const data = html.querySelector('script[type="application/ld+json"]')
+      expect(JSON.parse(data!.textContent!)).to.deep.include({
+        "@type": "Recipe",
+        name: "Tarte aux pommes",
+        author: { "@type": "Person", name: "Carole" },
+        recipeIngredient: ["4 Pomme"]
+      })
+    })
+  })
+  cy.request({
+    url: "/recipes/507f1f77bcf86cd799439011",
+    failOnStatusCode: false
+  })
+    .its("status")
+    .should("eq", 404)
 })
 
 it("renews an expired session, and logs in again", () => {

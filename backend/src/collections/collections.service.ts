@@ -92,6 +92,15 @@ export class CollectionsService {
     })
   }
 
+  // Every public collection with a recipe, for the search engines
+  async findAllForSitemap() {
+    return this.collectionModel
+      .find({ isPublic: true, "recipeIds.0": { $exists: true } })
+      .select("updatedAt")
+      .lean()
+      .exec()
+  }
+
   async findOne(collectionId: string, requestUserId: string | undefined) {
     this.validateObjectId(collectionId)
     const safeId = new Types.ObjectId(collectionId)

@@ -50,6 +50,12 @@ Aucun nouveau modèle. Les métadonnées sont générées dynamiquement à parti
   - `twitter:card` : summary_large_image
 - Le serveur qui sert le site écrit ces balises dans le HTML de `/recipes/:id`
 
+### Moteurs de recherche
+- Le serveur écrit le titre, la description et l'adresse canonique des pages publiques, et les données schema.org `Recipe` des recettes
+- `/sitemap.xml` liste les recettes, les types de plats et les collections publiques ; `/robots.txt` y renvoie
+- Les autres pages (compte, listes, administration, ajout, modification, mode cuisine) sont en `noindex`
+- Une recette supprimée répond 404
+
 ## Critères d'acceptance
 
 - [ ] Un bouton de partage est présent sur la page détail de chaque recette.

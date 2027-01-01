@@ -18,7 +18,7 @@ import AddToCollectionButton from "@/features/collections/components/AddToCollec
 import PrintButtons from "@/features/print/PrintButtons"
 import PrintableRecipe from "@/features/print/PrintableRecipe"
 import { toRecipeSheet } from "@/features/print/recipeSheet"
-import RecipeHead from "@/features/sharing/RecipeHead"
+import { usePageTitle } from "@/lib/usePageTitle"
 import ReviewSummary from "@/features/reviews/ReviewSummary"
 import ReviewForm from "@/features/reviews/ReviewForm"
 import ReviewList from "@/features/reviews/ReviewList"
@@ -34,6 +34,7 @@ export default function RecipeDetail() {
   const [chosenServings, setChosenServings] = useState<number | null>(null)
   const [chosenUnits, setChosenUnits] = useState<Record<number, string>>({})
   const { user } = useAuth()
+  usePageTitle(recipe?.title)
 
   const isOwner = user && recipe && recipe.userId === user._id
   const isAdmin = user?.role === "admin"
@@ -99,7 +100,6 @@ export default function RecipeDetail() {
     <>
       <PrintableRecipe sheet={sheet} />
       <div className="rd max-w-5xl mx-auto print:hidden">
-        <RecipeHead recipe={recipe} />
         <div className="bleed">
           <div
             className="rd-hero"
