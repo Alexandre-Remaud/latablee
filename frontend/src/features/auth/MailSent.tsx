@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react"
 import { Link } from "@tanstack/react-router"
 import toast from "react-hot-toast"
+import EmailAddress from "@/components/EmailAddress"
 
 // The server sends at most 3 emails an hour to one address, the first one included
 const MAX_RESENDS = 2
@@ -56,8 +57,8 @@ export default function MailSent({
         Regardez vos mails
       </h1>
 
-      <p className="mb-5 rounded-xl border border-gray-200 bg-white px-4 py-3 font-semibold text-gray-800 wrap-anywhere">
-        {email}
+      <p className="mb-5 rounded-xl border border-gray-200 bg-white px-4 py-3 font-semibold text-gray-800">
+        <EmailAddress value={email} />
       </p>
       <p className="text-gray-700">{children}</p>
 

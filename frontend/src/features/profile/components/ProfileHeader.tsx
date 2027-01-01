@@ -1,3 +1,5 @@
+import EmailAddress from "@/components/EmailAddress"
+
 type Props = {
   name: string
   avatarUrl?: string
@@ -44,7 +46,9 @@ export default function ProfileHeader({
         </h1>
         {bio && <p className="mt-1 text-sm text-gray-600">{bio}</p>}
         {showEmail && email && (
-          <p className="mt-1 text-sm text-gray-500">{email}</p>
+          <p className="mt-1 text-sm text-gray-500">
+            <EmailAddress value={email} />
+          </p>
         )}
         <div className="mt-3 flex items-center gap-4 text-sm text-gray-500">
           <span>Membre depuis le {formattedDate}</span>

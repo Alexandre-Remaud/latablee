@@ -124,7 +124,9 @@ export default function AdminUsers() {
                       {user.name}
                     </Link>
                   </td>
-                  <td className="px-4 py-3 text-gray-600">{user.email}</td>
+                  <td className="px-4 py-3 text-gray-600 whitespace-nowrap">
+                    {user.email}
+                  </td>
                   <td className="px-4 py-3 text-gray-600">
                     {ROLE_LABELS[user.role]}
                   </td>

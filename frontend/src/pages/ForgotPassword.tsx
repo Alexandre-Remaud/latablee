@@ -67,7 +67,7 @@ export default function ForgotPasswordPage() {
         <button
           type="submit"
           disabled={isSubmitting}
-          className="w-full rounded-md bg-warm-600 px-4 py-2 font-medium text-white hover:bg-warm-700 focus:outline-none focus:ring-2 focus:ring-warm-500 focus:ring-offset-2 disabled:opacity-50"
+          className="w-full rounded-md bg-warm-600 px-4 py-2 font-medium text-white hover:bg-warm-700 disabled:opacity-50"
         >
           {isSubmitting ? "Envoi..." : "Recevoir le lien"}
         </button>

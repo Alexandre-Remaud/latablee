@@ -83,7 +83,7 @@ export default function TagInput({
             }}
             maxLength={MAX_TAG_LENGTH}
             aria-label="Ajouter un tag"
-            className="flex-1 min-w-[120px] outline-none bg-transparent text-sm"
+            className="flex-1 min-w-[120px] bg-transparent text-sm"
             placeholder={value.length === 0 ? "Ajouter un tag..." : ""}
           />
         )}

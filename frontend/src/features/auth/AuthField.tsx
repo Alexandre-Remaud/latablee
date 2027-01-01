@@ -17,7 +17,7 @@ export default function AuthField({ id, label, error, ...input }: Props) {
         aria-invalid={error ? true : undefined}
         aria-describedby={error ? `${id}-error` : undefined}
         {...input}
-        className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 shadow-sm focus:border-warm-400 focus:outline-none focus:ring-1 focus:ring-warm-400"
+        className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 shadow-sm"
       />
       {error && (
         <p id={`${id}-error`} className="mt-1 text-sm text-red-600">
