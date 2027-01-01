@@ -10,6 +10,8 @@ on:
 
 permissions:
   actions: write
+  checks: read
+  statuses: read
   contents: write
   pull-requests: write
 
@@ -21,7 +23,7 @@ jobs:
       && github.event.workflow_run.conclusion == 'success'
       && github.event.workflow_run.head_repository.full_name == github.repository
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 15
     env:
       GH_TOKEN: ${{ github.token }}
       GH_REPO: ${{ github.repository }}
@@ -35,6 +37,12 @@ jobs:
           persist-credentials: false
       - id: review
         run: node .github/scripts/needs-review.mjs
+      # CodeQL has its own workflow, which can end after the CI
+      - name: Wait for the other checks
+        if: steps.review.outputs.safe == 'true'
+        env:
+          PR: ${{ steps.review.outputs.pr }}
+        run: gh pr checks "$PR" --watch --fail-fast
       - name: Merge
         if: steps.review.outputs.safe == 'true'
         env:

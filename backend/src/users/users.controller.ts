@@ -10,6 +10,7 @@ import { CurrentUser } from "../auth/decorators/current-user.decorator"
 import { AuthService } from "../auth/auth.service"
 import { setAuthCookies, setRefreshCookie } from "../auth/utils/cookies.util"
 import { FavoritesService } from "../favorites/favorites.service"
+import { toNumber } from "../common/to-number"
 
 @Controller("users")
 export class UsersController {
@@ -27,8 +28,8 @@ export class UsersController {
   ) {
     return this.favoritesService.getUserFavorites(
       userId,
-      skip ? parseInt(skip, 10) : 0,
-      limit ? parseInt(limit, 10) : 20
+      toNumber(skip, 0),
+      toNumber(limit, 20)
     )
   }
 
@@ -47,8 +48,8 @@ export class UsersController {
   ) {
     return this.usersService.getUserRecipes(
       id,
-      skip ? parseInt(skip, 10) : 0,
-      limit ? parseInt(limit, 10) : 20
+      toNumber(skip, 0),
+      toNumber(limit, 20)
     )
   }
 

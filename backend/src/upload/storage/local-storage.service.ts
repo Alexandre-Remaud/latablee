@@ -3,14 +3,8 @@ import { ConfigService } from "@nestjs/config"
 import * as fs from "node:fs/promises"
 import * as path from "node:path"
 import * as crypto from "node:crypto"
-import sharp from "sharp"
+import { resizeImage } from "./resize-image.js"
 import type { StorageService, StorageResult } from "./storage.interface.js"
-
-sharp.concurrency(1)
-
-const THUMBNAIL_SIZE = { width: 300, height: 300 }
-const MEDIUM_SIZE = { width: 800, height: 600 }
-const MAX_ORIGINAL_WIDTH = 1920
 
 @Injectable()
 export class LocalStorageService implements StorageService {
@@ -28,6 +22,7 @@ export class LocalStorageService implements StorageService {
     filename: string,
     mimetype: string
   ): Promise<StorageResult> {
+    const images = await resizeImage(buffer)
     await fs.mkdir(this.uploadDir, { recursive: true })
 
     const ext = this.getExtension(mimetype)
@@ -37,24 +32,19 @@ export class LocalStorageService implements StorageService {
     const thumbnailName = `${publicId}-thumbnail${ext}`
     const mediumName = `${publicId}-medium${ext}`
 
-    // Process sequentially to limit memory usage
-    await sharp(buffer)
-      .rotate()
-      .resize(MAX_ORIGINAL_WIDTH, undefined, {
-        fit: "inside",
-        withoutEnlargement: true
-      })
-      .toFile(path.join(this.uploadDir, originalName))
-
-    await sharp(buffer)
-      .rotate()
-      .resize(THUMBNAIL_SIZE.width, THUMBNAIL_SIZE.height, { fit: "cover" })
-      .toFile(path.join(this.uploadDir, thumbnailName))
-
-    await sharp(buffer)
-      .rotate()
-      .resize(MEDIUM_SIZE.width, MEDIUM_SIZE.height, { fit: "inside" })
-      .toFile(path.join(this.uploadDir, mediumName))
+    try {
+      await Promise.all([
+        fs.writeFile(path.join(this.uploadDir, originalName), images.original),
+        fs.writeFile(
+          path.join(this.uploadDir, thumbnailName),
+          images.thumbnail
+        ),
+        fs.writeFile(path.join(this.uploadDir, mediumName), images.medium)
+      ])
+    } catch (err) {
+      await this.delete(publicId)
+      throw err
+    }
 
     return {
       originalUrl: `${this.baseUrl}/${originalName}`,

@@ -98,17 +98,18 @@ export class RecipesService {
       this.recipeModel.countDocuments(filter)
     ])
 
-    const enriched = await Promise.all(
-      data.map(async (recipe) => {
-        const recipeId = recipe._id.toString()
-        const favoritesCount =
-          await this.favoritesService.getFavoritesCount(recipeId)
-        const isFavorited = userId
-          ? await this.favoritesService.isFavorited(userId, recipeId)
-          : false
-        return { ...recipe.toObject(), favoritesCount, isFavorited }
-      })
+    const { counts, mine } = await this.favoritesService.getFavoritesOf(
+      data.map((recipe) => recipe._id),
+      userId
     )
+    const enriched = data.map((recipe) => {
+      const id = recipe._id.toString()
+      return {
+        ...recipe.toObject(),
+        favoritesCount: counts.get(id) ?? 0,
+        isFavorited: mine.has(id)
+      }
+    })
 
     return { data: enriched, total }
   }

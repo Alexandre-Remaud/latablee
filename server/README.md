@@ -15,7 +15,7 @@ sudo site add latableedecarole recettes.example.com latableedecarole/server
 
 ## Mises à jour
 
-Après une fusion sur `main`, la CI publie l'image sur le registre de GitHub. Le serveur la cherche toutes les deux minutes, et remet la version précédente si la nouvelle ne démarre pas en 90 secondes. La publication est active tant que la variable `PUBLISH_IMAGE` du dépôt vaut `true`.
+Après une fusion sur `main`, la CI publie l'image sur le registre de GitHub. Le serveur la cherche toutes les deux minutes, et remet la version précédente si la nouvelle ne démarre pas en 90 secondes. L'image publiée est celle qui a été testée, et le dernier job de la CI (`Live`) attend que le site réponde avec cette version : il a besoin de la variable `SITE_URL` du dépôt (l'adresse du site). La publication est active tant que la variable `PUBLISH_IMAGE` du dépôt vaut `true`.
 
 ```sh
 sudo site rollback latableedecarole

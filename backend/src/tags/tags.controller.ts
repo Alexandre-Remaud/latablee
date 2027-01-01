@@ -3,6 +3,7 @@ import { TagsService } from "./tags.service"
 import { Public } from "../auth/decorators/public.decorator"
 import { Roles } from "../auth/decorators/roles.decorator"
 import { Role } from "../auth/role.enum"
+import { toNumber } from "../common/to-number"
 
 @Controller("tags")
 export class TagsController {
@@ -11,7 +12,7 @@ export class TagsController {
   @Public()
   @Get()
   findAll(@Query("limit") limit?: string) {
-    return this.tagsService.findAll(limit ? parseInt(limit, 10) : 20)
+    return this.tagsService.findAll(toNumber(limit, 20))
   }
 
   @Public()

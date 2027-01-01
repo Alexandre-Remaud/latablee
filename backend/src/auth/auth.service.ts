@@ -140,8 +140,6 @@ export class AuthService {
     accessToken: string
     refreshToken: string
   }> {
-    await this.invalidateRefreshTokens(user._id.toString())
-
     const payload = this.buildPayload(user)
     const accessToken = this.createAccessToken(payload)
     const refreshToken = this.createRefreshToken(user._id.toString())
@@ -203,11 +201,13 @@ export class AuthService {
     }
   }
 
+  // Closes the sessions of every device and opens a new one
   async renewSession(userId: string): Promise<AuthTokens> {
     const user = await this.userModel.findById(userId)
     if (!user) {
       throw new UnauthorizedException("Utilisateur non trouvé")
     }
+    await this.invalidateRefreshTokens(userId)
     const { accessToken, refreshToken } = await this.generateAuthResponse(user)
     return { accessToken, refreshToken }
   }

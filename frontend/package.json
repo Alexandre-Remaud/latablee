@@ -15,10 +15,10 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@fontsource-variable/instrument-sans": "^6.0.1",
+    "@fontsource/young-serif": "^6.0.2",
     "@hookform/resolvers": "^5.9.2",
     "@tailwindcss/postcss": "^4.3.5",
-    "@tanstack/react-query": "^5.109.0",
-    "@tanstack/react-query-devtools": "^5.109.0",
     "@tanstack/react-router": "^1.172.1",
     "@tanstack/react-router-devtools": "^1.167.7",
     "jspdf": "^4.2.1",

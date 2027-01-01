@@ -113,6 +113,33 @@ export class FavoritesService {
     })
   }
 
+  // For a list of recipes, in two queries whatever its length
+  async getFavoritesOf(
+    recipeIds: Types.ObjectId[],
+    userId?: string
+  ): Promise<{ counts: Map<string, number>; mine: Set<string> }> {
+    const [counts, mine] = await Promise.all([
+      this.favoriteModel
+        .aggregate<{ _id: Types.ObjectId; count: number }>([
+          { $match: { recipeId: { $in: recipeIds } } },
+          { $group: { _id: "$recipeId", count: { $sum: 1 } } }
+        ])
+        .exec(),
+      userId
+        ? this.favoriteModel
+            .distinct("recipeId", {
+              userId: new Types.ObjectId(userId),
+              recipeId: { $in: recipeIds }
+            })
+            .exec()
+        : []
+    ])
+    return {
+      counts: new Map(counts.map(({ _id, count }) => [_id.toString(), count])),
+      mine: new Set(mine.map(String))
+    }
+  }
+
   async isFavorited(
     userId: string | undefined,
     recipeId: string

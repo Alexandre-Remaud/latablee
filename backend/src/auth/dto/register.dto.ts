@@ -29,6 +29,9 @@ export class RegisterDto {
   })
   password: string
 
+  @Transform(({ value }: { value: unknown }) =>
+    typeof value === "string" ? value.trim() : value
+  )
   @IsString()
   @IsNotEmpty()
   @Matches(/^.{2,100}$/, {

@@ -20,6 +20,7 @@ describe("UploadService", () => {
   beforeEach(async () => {
     imageModel = {
       create: jest.fn(),
+      countDocuments: jest.fn().mockResolvedValue(0),
       find: jest.fn(),
       findOne: jest.fn(),
       deleteOne: jest.fn()
@@ -73,6 +74,15 @@ describe("UploadService", () => {
         })
       )
       expect(result).toBeDefined()
+    })
+
+    it("should refuse more images than an account can hold", async () => {
+      imageModel.countDocuments.mockResolvedValue(500)
+
+      await expect(service.upload(validFile, userId)).rejects.toThrow(
+        ForbiddenException
+      )
+      expect(storage.upload).not.toHaveBeenCalled()
     })
 
     it("should reject unsupported mime types", async () => {
