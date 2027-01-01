@@ -1288,3 +1288,28 @@ select option {
     margin-left: 0;
   }
 }
+
+/* Petits téléphones : le logo et la connexion tiennent sur une ligne */
+@media (max-width: 419px) {
+  .s-logo {
+    font-size: 1.375rem;
+  }
+  .s-account {
+    flex: none;
+    gap: 0;
+  }
+  .s-account .s-login,
+  .s-account .s-add:not(:has(svg)) {
+    padding: 0 10px;
+    font-size: 0.9375rem;
+  }
+  .s-account .s-add + .s-user {
+    margin-left: 10px;
+  }
+}
+@media (max-width: 349px) {
+  /* La barre du bas a déjà « Connexion » */
+  .s-account .s-login {
+    display: none;
+  }
+}
