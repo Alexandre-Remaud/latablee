@@ -22,7 +22,7 @@ Les utilisateurs peuvent organiser leurs recettes favorites en collections thém
 - Une collection peut être privée (default) ou publique.
 - Seul le propriétaire peut modifier/supprimer une collection.
 - Les collections sont distinctes des favoris (un favori n'est pas automatiquement dans une collection).
-- L'ordre des recettes dans une collection est personnalisable (drag & drop).
+- L'ordre des recettes dans une collection est personnalisable (drag & drop, ou boutons avancer/reculer au clavier et sur mobile).
 
 ## Modèles de données
 
@@ -101,13 +101,13 @@ Les utilisateurs peuvent organiser leurs recettes favorites en collections thém
 
 ## Critères d'acceptance
 
-- [ ] Un utilisateur peut créer, modifier et supprimer des collections.
-- [ ] Un utilisateur peut ajouter et retirer des recettes d'une collection.
-- [ ] L'ordre des recettes est personnalisable par drag & drop.
-- [ ] Une collection peut être publique ou privée.
-- [ ] Les collections publiques sont accessibles par lien.
-- [ ] Les collections privées ne sont pas accessibles par d'autres utilisateurs.
-- [ ] La page détail recette propose d'ajouter à une collection.
+- [x] Un utilisateur peut créer, modifier et supprimer des collections.
+- [x] Un utilisateur peut ajouter et retirer des recettes d'une collection.
+- [x] L'ordre des recettes est personnalisable par drag & drop.
+- [x] Une collection peut être publique ou privée.
+- [x] Les collections publiques sont accessibles par lien.
+- [x] Les collections privées ne sont pas accessibles par d'autres utilisateurs.
+- [x] La page détail recette propose d'ajouter à une collection.
 
 ## Dépendances
 

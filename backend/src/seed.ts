@@ -7,6 +7,10 @@ import { ReviewSchema } from "./reviews/entities/review.entity"
 import { FavoriteSchema } from "./favorites/entities/favorite.entity"
 import { ShoppingListSchema } from "./shopping-lists/entities/shopping-list.entity"
 import { CollectionSchema } from "./collections/entities/collection.entity"
+import {
+  MealPlanSchema,
+  type MealSlot
+} from "./meal-plans/entities/meal-plan.entity"
 import { Role } from "./auth/role.enum"
 import { assertSeedAllowed } from "./seed-guard"
 
@@ -18,6 +22,7 @@ const ReviewModel = mongoose.model("Review", ReviewSchema)
 const FavoriteModel = mongoose.model("Favorite", FavoriteSchema)
 const ShoppingListModel = mongoose.model("ShoppingList", ShoppingListSchema)
 const CollectionModel = mongoose.model("Collection", CollectionSchema)
+const MealPlanModel = mongoose.model("MealPlan", MealPlanSchema)
 
 // ─── User fixtures ────────────────────────────────────────────────────────────
 
@@ -1369,6 +1374,40 @@ function buildRecipes(userIds: Types.ObjectId[]) {
             "Hors du feu, ajouter les épinards et mélanger jusqu'à ce qu'ils soient flétris. Servir avec du riz basmati."
         }
       ]
+    },
+    // ── No photo, no difficulty, and the rarest units (index 25) ──────────
+    {
+      title: "Pain à l'ail express",
+      description:
+        "Sans photo ni difficulté, pour voir la carte et la fiche dans ce cas.",
+      userId: emmaId,
+      category: "snack",
+      servings: 2,
+      prepTime: 5,
+      averageRating: 0,
+      ratingsCount: 0,
+      ingredients: [
+        { name: "Pain de campagne", quantity: 4, unit: "slice" },
+        { name: "Ail", quantity: 2, unit: "clove" },
+        { name: "Huile d'olive", quantity: 2, unit: "tbsp" }
+      ],
+      tags: ["rapide"],
+      steps: [
+        {
+          order: 1,
+          instruction: "Frotter le pain avec l'ail et verser l'huile.",
+          duration: 45,
+          durationUnit: "sec"
+        },
+        {
+          order: 2,
+          instruction: "Dorer au four.",
+          duration: 6,
+          durationUnit: "min",
+          temperature: 400,
+          temperatureUnit: "F"
+        }
+      ]
     }
   ]
 }
@@ -2006,6 +2045,55 @@ function buildShoppingLists(
   ]
 }
 
+// ─── Meal plan fixtures ───────────────────────────────────────────────────────
+
+function buildMealPlans(
+  userIds: Types.ObjectId[],
+  recipeIds: Types.ObjectId[]
+) {
+  const [caroleId, , , emmaId] = userIds
+  const weekStart = getCurrentWeekStart()
+  const nextWeekStart = new Date(weekStart)
+  nextWeekStart.setUTCDate(weekStart.getUTCDate() + 7)
+  const meal = (
+    day: number,
+    slot: MealSlot,
+    recipe: number,
+    servings?: number
+  ) => ({ day, slot, recipeId: recipeIds[recipe], servings })
+
+  return [
+    {
+      userId: caroleId,
+      weekStart,
+      meals: [
+        meal(0, "lunch", 0),
+        meal(0, "dinner", 3),
+        meal(2, "dinner", 5, 2),
+        meal(2, "dinner", 1, 2),
+        // Twice the same recipe: both count in the shopping list
+        meal(5, "dinner", 0, 8),
+        meal(6, "breakfast", 11)
+      ]
+    },
+    {
+      userId: caroleId,
+      weekStart: nextWeekStart,
+      meals: [meal(1, "lunch", 10)]
+    },
+    { userId: emmaId, weekStart, meals: [meal(4, "dinner", 15, 4)] }
+  ]
+}
+
+// The Monday of the week, at midnight UTC
+function getCurrentWeekStart(): Date {
+  const now = new Date()
+  const daysSinceMonday = (now.getDay() + 6) % 7
+  return new Date(
+    Date.UTC(now.getFullYear(), now.getMonth(), now.getDate() - daysSinceMonday)
+  )
+}
+
 // ─── Main ─────────────────────────────────────────────────────────────────────
 
 async function main() {
@@ -2024,6 +2112,7 @@ async function main() {
   await FavoriteModel.deleteMany({})
   await ShoppingListModel.deleteMany({})
   await CollectionModel.deleteMany({})
+  await MealPlanModel.deleteMany({})
   await RecipeModel.deleteMany({})
   await UserModel.deleteMany({})
   console.log("Collections vidées\n")
@@ -2092,6 +2181,13 @@ async function main() {
   const collections = await CollectionModel.insertMany(collectionData)
   console.log(`  ${collections.length} collections créées`)
 
+  // Meal plans
+  console.log("Insertion des plannings…")
+  const mealPlans = await MealPlanModel.insertMany(
+    buildMealPlans(userIds, recipeIds)
+  )
+  console.log(`  ${mealPlans.length} plannings créés`)
+
   await mongoose.disconnect()
 
   console.log("\n✅ Seed terminé !")
@@ -2101,6 +2197,7 @@ async function main() {
   console.log(`   Favoris        : ${favorites.length}`)
   console.log(`   Listes courses : ${shoppingLists.length}`)
   console.log(`   Collections    : ${collections.length}`)
+  console.log(`   Plannings      : ${mealPlans.length}`)
 }
 
 main().catch((err) => {

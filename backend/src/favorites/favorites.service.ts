@@ -18,7 +18,7 @@ export class FavoritesService {
 
   private validateObjectId(id: string): void {
     if (!isValidObjectId(id)) {
-      throw new BadRequestException("Invalid ID format")
+      throw new BadRequestException("Format d'identifiant invalide")
     }
   }
 
@@ -26,7 +26,7 @@ export class FavoritesService {
     this.validateObjectId(recipeId)
     const recipe = await this.recipeModel.findById(recipeId).exec()
     if (!recipe) {
-      throw new NotFoundException("Recipe not found")
+      throw new NotFoundException("Recette introuvable")
     }
 
     const existing = await this.favoriteModel
@@ -37,7 +37,7 @@ export class FavoritesService {
       .exec()
 
     if (existing) {
-      throw new ConflictException("Recipe already favorited")
+      throw new ConflictException("Cette recette est déjà dans vos favoris")
     }
 
     await this.favoriteModel.create({
@@ -56,7 +56,7 @@ export class FavoritesService {
     this.validateObjectId(recipeId)
     const recipe = await this.recipeModel.findById(recipeId).exec()
     if (!recipe) {
-      throw new NotFoundException("Recipe not found")
+      throw new NotFoundException("Recette introuvable")
     }
 
     const deleted = await this.favoriteModel
@@ -67,7 +67,7 @@ export class FavoritesService {
       .exec()
 
     if (!deleted) {
-      throw new NotFoundException("Favorite not found")
+      throw new NotFoundException("Cette recette n'est pas dans vos favoris")
     }
 
     const favoritesCount = await this.favoriteModel.countDocuments({

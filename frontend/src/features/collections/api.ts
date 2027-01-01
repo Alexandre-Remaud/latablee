@@ -52,6 +52,18 @@ export const collectionsApi = {
     })
   },
 
+  async reorder(
+    collectionId: string,
+    recipeIds: string[]
+  ): Promise<CollectionDetail> {
+    return apiFetch<CollectionDetail>(`${BASE}/${collectionId}/reorder`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      credentials: "include",
+      body: JSON.stringify({ recipeIds })
+    })
+  },
+
   async addRecipe(
     collectionId: string,
     recipeId: string

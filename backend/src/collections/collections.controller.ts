@@ -15,6 +15,7 @@ import { CreateCollectionDto } from "./dto/create-collection.dto"
 import { UpdateCollectionDto } from "./dto/update-collection.dto"
 import { GetCollectionsDto } from "./dto/get-collections.dto"
 import { AddRecipeDto } from "./dto/add-recipe.dto"
+import { ReorderRecipesDto } from "./dto/reorder-recipes.dto"
 import { CurrentUser } from "../auth/decorators/current-user.decorator"
 import { Public } from "../auth/decorators/public.decorator"
 
@@ -53,6 +54,15 @@ export class CollectionsController {
     @Body() dto: UpdateCollectionDto
   ) {
     return this.collectionsService.update(collectionId, userId, dto)
+  }
+
+  @Patch(":id/reorder")
+  reorder(
+    @Param("id") collectionId: string,
+    @CurrentUser("sub") userId: string,
+    @Body() dto: ReorderRecipesDto
+  ) {
+    return this.collectionsService.reorder(collectionId, userId, dto.recipeIds)
   }
 
   @Delete(":id")

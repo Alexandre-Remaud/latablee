@@ -61,6 +61,7 @@ export default function PrintButtons({ sheet }: { sheet: RecipeSheet }) {
           <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" />
           <path d="M6 14h12v8H6z" />
         </svg>
+        Imprimer
       </button>
       <button
         type="button"
@@ -76,6 +77,7 @@ export default function PrintButtons({ sheet }: { sheet: RecipeSheet }) {
           <path d="M12 18v-6" />
           <path d="m9 15 3 3 3-3" />
         </svg>
+        PDF
       </button>
     </>
   )

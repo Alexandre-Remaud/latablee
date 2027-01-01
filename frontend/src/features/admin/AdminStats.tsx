@@ -98,7 +98,7 @@ export default function AdminStats() {
         />
         <StatCard label="Avis" value={stats.reviewsCount} />
       </div>
-      <div className="grid gap-4 md:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
         <TopList
           title="Les mieux notées"
           empty="Aucune recette notée pour le moment."

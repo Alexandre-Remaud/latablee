@@ -19,7 +19,7 @@ export default function RecipeBadges({
     <div className={`flex flex-wrap gap-2 ${className}`}>
       {recipe.category && (
         <span
-          className="text-xs px-2.5 py-1 bg-warm-50 text-warm-700 rounded-full"
+          className="badge b-cat text-xs px-2.5 py-1 bg-warm-50 text-warm-700 rounded-full"
           aria-label={`Catégorie : ${getCategoryLabel(recipe.category)}`}
         >
           {getCategoryLabel(recipe.category)}
@@ -27,7 +27,7 @@ export default function RecipeBadges({
       )}
       {recipe.difficulty && (
         <span
-          className="text-xs px-2.5 py-1 bg-gray-100 text-gray-600 rounded-full"
+          className="badge text-xs px-2.5 py-1 bg-gray-100 text-gray-600 rounded-full"
           aria-label={`Difficulté : ${DIFFICULTY_LABELS[recipe.difficulty] ?? recipe.difficulty}`}
         >
           {DIFFICULTY_LABELS[recipe.difficulty] ?? recipe.difficulty}
@@ -35,7 +35,7 @@ export default function RecipeBadges({
       )}
       {recipe.servings && (
         <span
-          className="text-xs px-2.5 py-1 bg-gray-100 text-gray-600 rounded-full"
+          className="badge text-xs px-2.5 py-1 bg-gray-100 text-gray-600 rounded-full"
           aria-label={`${recipe.servings} portion${recipe.servings > 1 ? "s" : ""}`}
         >
           {recipe.servings} pers.
@@ -43,8 +43,8 @@ export default function RecipeBadges({
       )}
       {recipe.cookTime != null && recipe.cookTime > 0 && (
         <span
-          className="text-xs px-2.5 py-1 bg-gray-100 text-gray-600 rounded-full"
-          aria-label={`Temps de préparation : ${recipe.cookTime} minutes`}
+          className="badge text-xs px-2.5 py-1 bg-gray-100 text-gray-600 rounded-full"
+          aria-label={`Temps de cuisson : ${recipe.cookTime} minutes`}
         >
           {recipe.cookTime} min
         </span>
@@ -59,14 +59,14 @@ export default function RecipeBadges({
               e.preventDefault()
               onTagClick(tag)
             }}
-            className="text-xs px-2.5 py-1 bg-blue-50 text-blue-600 rounded-full hover:bg-blue-100 transition-colors"
+            className="badge b-tag text-xs px-2.5 py-1 bg-blue-50 text-blue-600 rounded-full hover:bg-blue-100 transition-colors"
           >
             {tag}
           </button>
         ) : (
           <span
             key={tag}
-            className="text-xs px-2.5 py-1 bg-blue-50 text-blue-600 rounded-full"
+            className="badge b-tag text-xs px-2.5 py-1 bg-blue-50 text-blue-600 rounded-full"
           >
             {tag}
           </span>

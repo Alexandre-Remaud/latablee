@@ -13,7 +13,11 @@ describe("serveWebsite", () => {
     fs.mkdirSync(path.join(directory, "assets"))
     fs.writeFileSync(path.join(directory, "index.html"), "the website")
     fs.writeFileSync(path.join(directory, "assets", "app.js"), "the script")
-    app.use(serveWebsite(directory, "/api"))
+    app.use(
+      serveWebsite(directory, "/api", () =>
+        Promise.reject(new Error("Not found"))
+      )
+    )
     app.get("/api/recipes", (_req, res) => {
       res.send("the API")
     })
@@ -29,6 +33,23 @@ describe("serveWebsite", () => {
     }
   )
 
+  it("describes the recipe in the page of its link", async () => {
+    fs.writeFileSync(
+      path.join(directory, "index.html"),
+      `<head><title>La tablée</title><meta property="og:title" content="La tablée" />
+      <meta name="viewport" content="width" /></head>`
+    )
+    const site = express().use(
+      serveWebsite(directory, "/api", () =>
+        Promise.resolve("<title>Galette à 5 $&</title>")
+      )
+    )
+    const { text } = await request(site).get("/recipes/galette").expect(200)
+    expect(text).toContain("<title>Galette à 5 $&</title>\n</head>")
+    expect(text).toContain("viewport")
+    expect(text).not.toContain("La tablée")
+  })
+
   it("lets the API answer", async () => {
     const response = await request(app).get("/api/recipes").expect(200)
     expect(response.text).toBe("the API")
@@ -42,6 +63,6 @@ describe("serveWebsite", () => {
   })
 
   it("refuses to hide an API without a path", () => {
-    expect(() => serveWebsite(directory, "")).toThrow("BACKEND_URL")
+    expect(() => serveWebsite(directory, "", jest.fn())).toThrow("BACKEND_URL")
   })
 })

@@ -30,6 +30,10 @@ const ALLOWED_UPDATE_FIELDS = [
   "tags"
 ]
 
+// `_id` keeps the order stable from one page to the next
+const BY_DATE = { createdAt: -1, _id: -1 } as const
+const BY_RATING = { averageRating: -1, ratingsCount: -1, ...BY_DATE } as const
+
 @Injectable()
 export class RecipesService {
   constructor(
@@ -41,7 +45,7 @@ export class RecipesService {
 
   private validateObjectId(id: string): void {
     if (!isValidObjectId(id)) {
-      throw new BadRequestException("Invalid recipe ID format")
+      throw new BadRequestException("Format d'identifiant invalide")
     }
   }
 
@@ -71,7 +75,8 @@ export class RecipesService {
     skip = 0,
     limit = 20,
     userId?: string,
-    tags?: string[]
+    tags?: string[],
+    sort?: string
   ) {
     const safeSkip = Math.max(0, skip)
     const safeLimit = Math.min(Math.max(1, limit), 100)
@@ -86,7 +91,7 @@ export class RecipesService {
     const [data, total] = await Promise.all([
       this.recipeModel
         .find(filter)
-        .sort({ createdAt: -1 })
+        .sort(sort === "rating" ? BY_RATING : BY_DATE)
         .skip(safeSkip)
         .limit(safeLimit)
         .exec(),
@@ -112,7 +117,7 @@ export class RecipesService {
     this.validateObjectId(id)
     const recipe = await this.recipeModel.findById(id).exec()
     if (!recipe) {
-      throw new NotFoundException("Recipe not found")
+      throw new NotFoundException("Recette introuvable")
     }
 
     const favoritesCount = await this.favoritesService.getFavoritesCount(id)
@@ -132,7 +137,7 @@ export class RecipesService {
     }
     const recipe = await this.recipeModel.findById(id).exec()
     if (!recipe) {
-      throw new NotFoundException("Recipe not found")
+      throw new NotFoundException("Recette introuvable")
     }
     const previousImageId = recipe.imagePublicId
     Object.assign(recipe, sanitized)
@@ -151,7 +156,7 @@ export class RecipesService {
     this.validateObjectId(id)
     const recipe = await this.recipeModel.findByIdAndDelete(id).exec()
     if (!recipe) {
-      throw new NotFoundException("Recipe not found")
+      throw new NotFoundException("Recette introuvable")
     }
     if (recipe.imagePublicId) {
       await this.uploadService.deleteOwnedImage(

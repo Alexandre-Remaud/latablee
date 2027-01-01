@@ -3,6 +3,8 @@ import type { Recipe, PaginatedRecipes } from "@recipes/contract"
 import toCreateRecipePayload from "@recipes/mapper"
 import { apiFetch } from "@/lib/api-client"
 
+export type RecipeSort = "rating"
+
 const API_URL = import.meta.env.VITE_API_URL || "http://localhost:5000"
 
 export const recipeService = {
@@ -22,12 +24,14 @@ export const recipeService = {
     search?: string,
     skip = 0,
     limit = 20,
-    tags?: string[]
+    tags?: string[],
+    sort?: RecipeSort
   ) {
     const params = new URLSearchParams()
     if (category) params.set("category", category)
     if (search) params.set("search", search)
     if (tags?.length) params.set("tags", tags.join(","))
+    if (sort) params.set("sort", sort)
     params.set("skip", String(skip))
     params.set("limit", String(limit))
     return apiFetch<PaginatedRecipes>(`${API_URL}/recipes?${params}`, {

@@ -11,6 +11,16 @@ import { Recipe } from "../recipes/entities/recipe.entity"
 import { CreateShoppingListDto } from "./dto/create-shopping-list.dto"
 import { AddRecipeDto } from "./dto/add-recipe.dto"
 
+const DEFAULT_SERVINGS = 4
+
+const round = (quantity: number) => Math.round(quantity * 100) / 100
+
+const itemKey = (item: { name: string; unit?: string | null }) =>
+  `${item.name.toLowerCase()}|${item.unit?.toLowerCase() ?? ""}`
+
+const byName = (a: { name: string }, b: { name: string }) =>
+  a.name.localeCompare(b.name, "fr", { sensitivity: "base" })
+
 @Injectable()
 export class ShoppingListsService {
   constructor(
@@ -22,7 +32,7 @@ export class ShoppingListsService {
 
   private validateObjectId(id: string): void {
     if (!isValidObjectId(id)) {
-      throw new BadRequestException("Invalid ID format")
+      throw new BadRequestException("Format d'identifiant invalide")
     }
   }
 
@@ -41,7 +51,13 @@ export class ShoppingListsService {
     const recipes = await this.recipeModel
       .find({ _id: { $in: recipeIds } })
       .exec()
+    return this.aggregateRecipes(recipes, overrides)
+  }
 
+  private aggregateRecipes(
+    recipes: Recipe[],
+    overrides: { recipeId: Types.ObjectId; servings: number }[]
+  ): Omit<ShoppingItem, "_id">[] {
     const overrideMap = new Map(
       overrides.map((o) => [o.recipeId.toString(), o.servings])
     )
@@ -52,7 +68,7 @@ export class ShoppingListsService {
     >()
 
     for (const recipe of recipes) {
-      const originalServings = recipe.servings ?? 4
+      const originalServings = recipe.servings ?? DEFAULT_SERVINGS
       const targetServings =
         overrideMap.get(recipe._id.toString()) ?? originalServings
       const ratio = originalServings > 0 ? targetServings / originalServings : 1
@@ -60,11 +76,10 @@ export class ShoppingListsService {
       for (const ing of recipe.ingredients) {
         const normalizedName = ing.name.trim()
         const normalizedUnit = ing.unit?.trim() || null
-        const key = `${normalizedName.toLowerCase()}|${normalizedUnit?.toLowerCase() ?? ""}`
+        const key = itemKey({ name: normalizedName, unit: normalizedUnit })
 
         const existing = itemMap.get(key)
-        const scaledQty =
-          ing.quantity > 0 ? Math.round(ing.quantity * ratio * 100) / 100 : null
+        const scaledQty = ing.quantity > 0 ? round(ing.quantity * ratio) : null
 
         if (!existing) {
           itemMap.set(key, {
@@ -73,8 +88,7 @@ export class ShoppingListsService {
             unit: normalizedUnit
           })
         } else if (existing.quantity !== null && scaledQty !== null) {
-          existing.quantity =
-            Math.round((existing.quantity + scaledQty) * 100) / 100
+          existing.quantity = round(existing.quantity + scaledQty)
         }
       }
     }
@@ -86,9 +100,7 @@ export class ShoppingListsService {
         ...(item.unit ? { unit: item.unit } : {}),
         checked: false
       }))
-      .sort((a, b) =>
-        a.name.localeCompare(b.name, "fr", { sensitivity: "base" })
-      )
+      .sort(byName)
   }
 
   async create(userId: string, dto: CreateShoppingListDto) {
@@ -133,37 +145,46 @@ export class ShoppingListsService {
     return list
   }
 
+  // Adds to what the list holds: its checked items stay checked, and the
+  // ingredients of a recipe deleted since then stay too
   async addRecipe(userId: string, listId: string, dto: AddRecipeDto) {
     this.validateObjectId(dto.recipeId)
     const list = await this.assertOwner(userId, listId)
+    const recipe = await this.recipeModel.findById(dto.recipeId).exec()
+    if (!recipe) throw new NotFoundException("Recette introuvable")
 
-    const newRecipeId = new Types.ObjectId(dto.recipeId)
+    const defaultServings = recipe.servings ?? DEFAULT_SERVINGS
+    const servings = dto.servings ?? defaultServings
     const alreadyPresent = list.recipeIds.some(
       (id) => id.toString() === dto.recipeId
     )
-    if (!alreadyPresent) {
-      list.recipeIds.push(newRecipeId)
+    const override = list.servingsOverrides.find(
+      (o) => o.recipeId.toString() === dto.recipeId
+    )
+    if (!alreadyPresent) list.recipeIds.push(recipe._id)
+    if (override) {
+      override.servings += servings
+    } else if (alreadyPresent || servings !== defaultServings) {
+      list.servingsOverrides.push({
+        recipeId: recipe._id,
+        servings: servings + (alreadyPresent ? defaultServings : 0)
+      })
     }
 
-    if (dto.servings !== undefined) {
-      const existingOverride = list.servingsOverrides.find(
-        (o) => o.recipeId.toString() === dto.recipeId
-      )
-      if (existingOverride) {
-        existingOverride.servings = dto.servings
-      } else {
-        list.servingsOverrides.push({
-          recipeId: newRecipeId,
-          servings: dto.servings
-        })
+    const added = this.aggregateRecipes(
+      [recipe],
+      [{ recipeId: recipe._id, servings }]
+    )
+    for (const item of added) {
+      const existing = list.items.find((i) => itemKey(i) === itemKey(item))
+      if (!existing) {
+        list.items.push(item as ShoppingItem)
+      } else if (existing.quantity && item.quantity) {
+        existing.quantity = round(existing.quantity + item.quantity)
+        existing.checked = false
       }
     }
-
-    const items = await this.aggregateItems(
-      list.recipeIds,
-      list.servingsOverrides
-    )
-    list.items = items as ShoppingItem[]
+    list.items.sort(byName)
     await list.save()
     return list
   }

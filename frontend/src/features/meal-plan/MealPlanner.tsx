@@ -82,7 +82,6 @@ export default function MealPlanner({ weekStart }: { weekStart: string }) {
   return (
     <div className="max-w-5xl mx-auto">
       <div className="flex items-center gap-3 mb-6">
-        <span className="w-6 h-px bg-warm-400" />
         <h1 className="font-display text-2xl font-bold text-gray-800">
           Planning de repas
         </h1>
@@ -158,7 +157,7 @@ export default function MealPlanner({ weekStart }: { weekStart: string }) {
             ))}
           </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-7 gap-2">
+          <div className="plan grid grid-cols-1 lg:grid-cols-7 gap-2">
             {DAYS.map((label, day) => (
               <p
                 key={label}

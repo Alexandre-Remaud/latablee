@@ -24,6 +24,7 @@ La liste est cochable et exportable en texte.
 - Ingrédients avec même nom (insensible à la casse) ET même unité → quantités sommées.
 - Ingrédients sans unité (unit = '') ou quantity = 0 → dédupliqués par nom, pas de sommation.
 - Ajustement portions : ratio = targetServings / originalServings appliqué sur quantity.
+- Ajouter une recette à une liste existante garde les articles déjà cochés ; une quantité qui augmente décoche l'article. Ajouter deux fois la même recette additionne les portions.
 - Listes liées au compte utilisateur, non visibles par les autres.
 - Items cochés persistés côté serveur.
 - Utilisateur non connecté : bouton panier visible mais redirige vers /login au clic.
@@ -51,7 +52,7 @@ La liste est cochable et exportable en texte.
 ### POST /shopping-lists/:id/recipes
 - Auth : protégé (propriétaire)
 - Body : `{ recipeId: string, servings?: number }`
-- Réponse 200 : ShoppingList (re-agrégé)
+- Réponse 200 : ShoppingList (quantités sommées)
 
 ### PATCH /shopping-lists/:id/items/:itemId
 - Auth : protégé (propriétaire)

@@ -35,7 +35,7 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="mx-auto max-w-md px-4 py-12">
+    <div className="auth mx-auto max-w-md px-4 py-12">
       <h1 className="mb-8 text-3xl font-bold text-gray-900">Connexion</h1>
 
       <form

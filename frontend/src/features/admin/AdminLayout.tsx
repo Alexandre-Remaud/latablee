@@ -7,7 +7,8 @@ import { useAuth } from "@/features/auth/hooks"
 const TABS = [
   { to: "/admin", label: "Statistiques" },
   { to: "/admin/users", label: "Utilisateurs" },
-  { to: "/admin/reviews", label: "Avis" }
+  { to: "/admin/reviews", label: "Avis" },
+  { to: "/admin/tags", label: "Tags" }
 ] as const
 
 export default function AdminLayout() {
@@ -25,7 +26,6 @@ export default function AdminLayout() {
     <RequireAuth>
       <div className="max-w-5xl mx-auto">
         <div className="flex items-center gap-3 mb-6">
-          <span className="w-6 h-px bg-warm-400" />
           <h1 className="font-display text-2xl font-bold text-gray-800">
             Administration
           </h1>

@@ -74,7 +74,7 @@ CRUD complet pour les recettes de cuisine. Les utilisateurs connectés peuvent c
 - **Auth** : public
 - **Query params** : `category?`, `search?`, `skip?` (default 0), `limit?` (default 20, max 100)
 - **Réponse 200** : `{ data: Recipe[], total: number }`
-- **Tri** : createdAt descendant
+- **Tri** : `sort=date` (par défaut, createdAt descendant) ou `sort=rating` (note moyenne, puis nombre d'avis)
 - **Filtres** : catégorie exacte, titre regex case-insensitive
 
 ### GET /recipes/:id

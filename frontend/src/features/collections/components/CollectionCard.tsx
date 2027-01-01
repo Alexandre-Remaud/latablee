@@ -12,7 +12,7 @@ export default function CollectionCard({ collection }: Props) {
     <Link
       to="/collections/$collectionId"
       params={{ collectionId: collection._id }}
-      className="group block rounded-2xl overflow-hidden border border-gray-100 hover:border-warm-300 transition-all duration-150 bg-white"
+      className="ccard group block rounded-2xl overflow-hidden border border-gray-100 hover:border-warm-300 transition-all duration-150 bg-white"
     >
       <div className="aspect-[4/3] bg-warm-50 relative overflow-hidden">
         {collection.coverImage ? (

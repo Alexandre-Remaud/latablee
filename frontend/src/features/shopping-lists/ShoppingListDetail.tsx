@@ -148,7 +148,7 @@ export default function ShoppingListDetail({ listId }: Props) {
           Aucun ingrédient dans cette liste.
         </p>
       ) : (
-        <ul className="space-y-2">
+        <ul className="items space-y-2">
           {list.items.map((item) => (
             <li key={item._id}>
               <label
