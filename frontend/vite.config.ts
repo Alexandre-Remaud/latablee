@@ -13,8 +13,8 @@ export default defineConfig({
   ],
   resolve: {
     alias: {
-      "@": path.resolve(__dirname, "src"),
-      "@recipes": path.resolve(__dirname, "src/features/recipes")
+      "@": path.resolve(import.meta.dirname, "src"),
+      "@recipes": path.resolve(import.meta.dirname, "src/features/recipes")
     }
   },
   test: {

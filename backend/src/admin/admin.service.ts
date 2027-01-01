@@ -147,7 +147,11 @@ export class AdminService {
     }
 
     const user = await this.userModel
-      .findByIdAndUpdate(userId, { $set: { role } }, { new: true })
+      .findByIdAndUpdate(
+        userId,
+        { $set: { role } },
+        { returnDocument: "after" }
+      )
       .select(USER_FIELDS)
       .lean()
       .exec()

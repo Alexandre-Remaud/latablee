@@ -4,54 +4,54 @@ Application de gestion de recettes de cuisine. Monorepo avec backend NestJS (Mon
 
 ## Stack technique
 
-| Couche    | Technologie                                      |
-| --------- | ------------------------------------------------ |
-| Backend   | NestJS 11, Mongoose 9, Passport JWT, Zod         |
-| Frontend  | React 19, TanStack Router, TanStack Query, Vite 7 |
-| Forms     | react-hook-form + Zod                            |
-| Styling   | Tailwind CSS 4                                   |
-| Tests     | Jest (backend), Vitest (frontend)                |
-| CI/CD     | GitHub Actions                                   |
-| DB        | MongoDB                                          |
-| Package   | pnpm workspaces                                  |
+| Couche   | Technologie                              |
+| -------- | ---------------------------------------- |
+| Backend  | NestJS 12, Mongoose 9, Passport JWT, Zod |
+| Frontend | React 19, TanStack Router, Vite 8        |
+| Forms    | react-hook-form + Zod                    |
+| Styling  | Tailwind CSS 4                           |
+| Tests    | Jest (backend), Vitest (frontend)        |
+| CI/CD    | GitHub Actions                           |
+| DB       | MongoDB                                  |
+| Package  | pnpm workspaces                          |
 
 ## Features
 
 ### Existant (done)
 
-| Feature                          | Fichier                                    | Statut |
-| -------------------------------- | ------------------------------------------ | ------ |
-| Authentification & Utilisateurs  | [auth.md](auth.md)                         | done   |
-| Gestion des recettes             | [recipes.md](recipes.md)                   | done   |
-| Infrastructure & Sécurité        | [infrastructure.md](infrastructure.md)     | done   |
-| Upload d'images                  | [image-upload.md](image-upload.md)         | done   |
-| Profil utilisateur               | [profile.md](profile.md)                   | done   |
-| Favoris                          | [favorites.md](favorites.md)               | done   |
-| Notation & Avis                  | [ratings.md](ratings.md)                   | done   |
-| Partage & Liens publics          | [sharing.md](sharing.md)                   | done   |
+| Feature                         | Fichier                                | Statut |
+| ------------------------------- | -------------------------------------- | ------ |
+| Authentification & Utilisateurs | [auth.md](auth.md)                     | done   |
+| Gestion des recettes            | [recipes.md](recipes.md)               | done   |
+| Infrastructure & Sécurité       | [infrastructure.md](infrastructure.md) | done   |
+| Upload d'images                 | [image-upload.md](image-upload.md)     | done   |
+| Profil utilisateur              | [profile.md](profile.md)               | done   |
+| Favoris                         | [favorites.md](favorites.md)           | done   |
+| Notation & Avis                 | [ratings.md](ratings.md)               | done   |
+| Partage & Liens publics         | [sharing.md](sharing.md)               | done   |
 
 ### Priorité haute
 
-| Feature                          | Fichier                                    | Statut |
-| -------------------------------- | ------------------------------------------ | ------ |
+| Feature | Fichier | Statut |
+| ------- | ------- | ------ |
 
 ### Priorité moyenne
 
-| Feature                          | Fichier                                    | Statut |
-| -------------------------------- | ------------------------------------------ | ------ |
-| Impression & Export PDF          | [print-export.md](print-export.md)         | done   |
-| Liste de courses                 | [shopping-list.md](shopping-list.md)       | done   |
-| Tags personnalisés               | [tags.md](tags.md)                         | done   |
-| Collections / Carnets            | [collections.md](collections.md)           | done   |
+| Feature                 | Fichier                              | Statut |
+| ----------------------- | ------------------------------------ | ------ |
+| Impression & Export PDF | [print-export.md](print-export.md)   | done   |
+| Liste de courses        | [shopping-list.md](shopping-list.md) | done   |
+| Tags personnalisés      | [tags.md](tags.md)                   | done   |
+| Collections / Carnets   | [collections.md](collections.md)     | done   |
 
 ### Priorité basse
 
-| Feature                          | Fichier                                    | Statut |
-| -------------------------------- | ------------------------------------------ | ------ |
-| Planning de repas                | [meal-planning.md](meal-planning.md)       | done   |
-| Conversion d'unités & Portions   | [portion-converter.md](portion-converter.md) | done |
-| Mode cuisine                     | [cooking-mode.md](cooking-mode.md)         | done   |
-| Dashboard admin                  | [admin-dashboard.md](admin-dashboard.md)   | done   |
+| Feature                        | Fichier                                      | Statut |
+| ------------------------------ | -------------------------------------------- | ------ |
+| Planning de repas              | [meal-planning.md](meal-planning.md)         | done   |
+| Conversion d'unités & Portions | [portion-converter.md](portion-converter.md) | done   |
+| Mode cuisine                   | [cooking-mode.md](cooking-mode.md)           | done   |
+| Dashboard admin                | [admin-dashboard.md](admin-dashboard.md)     | done   |
 
 ## Ordre de développement recommandé
 

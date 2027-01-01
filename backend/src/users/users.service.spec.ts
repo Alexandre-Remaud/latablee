@@ -140,7 +140,7 @@ describe("UsersService", () => {
             avatarUrl: "https://example.com/new.jpg"
           }
         },
-        { new: true }
+        { returnDocument: "after" }
       )
     })
 

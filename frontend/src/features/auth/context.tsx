@@ -21,10 +21,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null)
   const [isLoading, setIsLoading] = useState(true)
 
-  useEffect(() => {
-    checkAuth()
-  }, [])
-
   async function checkAuth() {
     try {
       const userData = await authApi.getProfile()
@@ -35,6 +31,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setIsLoading(false)
     }
   }
+
+  useEffect(() => {
+    void checkAuth()
+  }, [])
 
   async function login(email: string, password: string) {
     const response = await authApi.login({ email, password })
