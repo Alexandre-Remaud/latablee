@@ -19,3 +19,4 @@ export class Favorite {
 export const FavoriteSchema = SchemaFactory.createForClass(Favorite)
 
 FavoriteSchema.index({ userId: 1, recipeId: 1 }, { unique: true })
+FavoriteSchema.index({ recipeId: 1 })

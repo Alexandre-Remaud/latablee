@@ -1,6 +1,7 @@
 import {
   IsString,
   IsNotEmpty,
+  ArrayMaxSize,
   IsArray,
   IsOptional,
   MaxLength,
@@ -27,6 +28,7 @@ export class CreateShoppingListDto {
   name: string
 
   @IsArray()
+  @ArrayMaxSize(100)
   @IsMongoId({ each: true })
   recipeIds: string[]
 

@@ -62,6 +62,7 @@ class IngredientDto {
 
   @IsString()
   @IsNotEmpty()
+  @MaxLength(30)
   unit: string
 }
 
@@ -80,12 +81,14 @@ export class CreateRecipeDto {
   @ValidateNested({ each: true })
   @Type(() => IngredientDto)
   @ArrayMinSize(1)
+  @ArrayMaxSize(100)
   ingredients: IngredientDto[]
 
   @IsArray()
   @ValidateNested({ each: true })
   @Type(() => StepDto)
   @ArrayMinSize(1)
+  @ArrayMaxSize(100)
   steps: StepDto[]
 
   @IsOptional()

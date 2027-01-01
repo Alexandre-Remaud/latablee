@@ -148,6 +148,15 @@ describe("AuthService", () => {
         service.login({ email: "test@example.com", password: "Wrong1234" })
       ).rejects.toThrow(UnauthorizedException)
     })
+
+    it("should keep the sessions of the other devices", async () => {
+      userModel.findOne.mockResolvedValue(mockUser)
+      ;(bcrypt.compare as jest.Mock).mockResolvedValue(true)
+
+      await service.login({ email: "test@example.com", password: "Password1" })
+
+      expect(refreshTokenModel.deleteMany).not.toHaveBeenCalled()
+    })
   })
 
   describe("refreshTokens", () => {

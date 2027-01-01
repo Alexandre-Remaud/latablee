@@ -121,6 +121,9 @@ export function computeCookTime(
   return Math.ceil(minutes)
 }
 
+RecipeSchema.index({ createdAt: -1, _id: -1 })
+RecipeSchema.index({ userId: 1, createdAt: -1 })
+
 RecipeSchema.pre<RecipeDocument>("save", function () {
   if (this.steps && this.steps.length > 0) {
     this.cookTime = computeCookTime(this.steps)

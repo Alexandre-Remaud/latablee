@@ -20,5 +20,8 @@ COPY --from=build /app/frontend/dist /app/frontend
 RUN mkdir /data && chown node:node /data
 WORKDIR /data
 USER node
+# Given by /api/health, to know which version is live
+ARG VERSION=dev
+ENV APP_VERSION=$VERSION
 EXPOSE 5000
 CMD ["node", "/app/backend/dist/main.js"]

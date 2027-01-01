@@ -26,6 +26,7 @@ Système d'authentification complet avec inscription, connexion, rafraîchisseme
 - Chaque token porte un `type` (`access` ou `refresh`) : un refresh token n'est jamais accepté comme token d'accès.
 - Le changement de mot de passe invalide toutes les sessions et en ouvre une nouvelle pour l'appareil courant.
 - Les requêtes d'écriture dont l'origine n'est pas `FRONTEND_URL` sont refusées (403).
+- On peut être connecté sur plusieurs appareils : se connecter sur l'un ne déconnecte pas les autres.
 - La déconnexion invalide tous les refresh tokens de l'utilisateur.
 - Le rate limiting sur les endpoints auth est de 10 requêtes/minute.
 

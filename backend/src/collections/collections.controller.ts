@@ -18,6 +18,7 @@ import { AddRecipeDto } from "./dto/add-recipe.dto"
 import { ReorderRecipesDto } from "./dto/reorder-recipes.dto"
 import { CurrentUser } from "../auth/decorators/current-user.decorator"
 import { Public } from "../auth/decorators/public.decorator"
+import { toNumber } from "../common/to-number"
 
 @Controller("collections")
 export class CollectionsController {
@@ -33,8 +34,8 @@ export class CollectionsController {
     @CurrentUser("sub") userId: string,
     @Query() query: GetCollectionsDto
   ) {
-    const skip = query.skip ? parseInt(query.skip, 10) : 0
-    const limit = query.limit ? parseInt(query.limit, 10) : 20
+    const skip = toNumber(query.skip, 0)
+    const limit = toNumber(query.limit, 20)
     return this.collectionsService.findMine(userId, skip, limit)
   }
 

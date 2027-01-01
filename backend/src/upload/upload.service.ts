@@ -16,6 +16,9 @@ import {
 const ALLOWED_MIMETYPES = ["image/jpeg", "image/png", "image/webp"]
 const MAX_FILE_SIZE = 5 * 1024 * 1024
 
+// Registration is open: one account must not be able to fill the disk
+const MAX_IMAGES_PER_USER = 500
+
 const MAGIC_BYTES: Record<string, { offset: number; bytes: number[] }> = {
   "image/jpeg": { offset: 0, bytes: [0xff, 0xd8, 0xff] },
   "image/png": { offset: 0, bytes: [0x89, 0x50, 0x4e, 0x47] },
@@ -56,6 +59,14 @@ export class UploadService {
       )
     }
 
+    const owner = new Types.ObjectId(userId)
+    const count = await this.imageModel.countDocuments({ userId: owner })
+    if (count >= MAX_IMAGES_PER_USER) {
+      throw new ForbiddenException(
+        "Vous avez atteint le nombre maximal de photos."
+      )
+    }
+
     const result = await this.storage.upload(
       file.buffer,
       file.originalname,
@@ -64,7 +75,7 @@ export class UploadService {
 
     return this.imageModel.create({
       ...result,
-      userId: new Types.ObjectId(userId)
+      userId: owner
     })
   }
 

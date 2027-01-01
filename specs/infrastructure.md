@@ -58,7 +58,8 @@ N/A (transversal)
 - [ ] Frontend : format, lint, test, build, audit.
 - [ ] L'image de production est testée dans un navigateur, sauvegarde et restauration comprises.
 - [ ] Une PR verte sans sujet sensible est fusionnée toute seule.
-- [ ] Chaque fusion sur main publie une image, que le serveur installe.
+- [ ] Chaque fusion sur main publie l'image testée, que le serveur installe, puis la CI vérifie que le site répond avec cette version.
+- [ ] Dependabot propose les mises à jour chaque semaine.
 
 ### Sécurité
 - [ ] Le rate limiting global bloque au-delà de 100 req/min.

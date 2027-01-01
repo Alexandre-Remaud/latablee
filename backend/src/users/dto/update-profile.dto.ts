@@ -1,3 +1,4 @@
+import { Transform } from "class-transformer"
 import {
   IsString,
   IsOptional,
@@ -8,6 +9,9 @@ import {
 
 export class UpdateProfileDto {
   @IsOptional()
+  @Transform(({ value }: { value: unknown }) =>
+    typeof value === "string" ? value.trim() : value
+  )
   @IsString()
   @MinLength(2, {
     message: "Le nom doit contenir au moins 2 caractères"

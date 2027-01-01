@@ -20,6 +20,7 @@ import { CurrentUser } from "../auth/decorators/current-user.decorator"
 import { Role } from "../auth/role.enum"
 import { escapeHtml, recipeMetadata } from "./recipe-metadata"
 import { normalizeTags } from "../tags/normalize-tags"
+import { toNumber } from "../common/to-number"
 
 @Controller("recipes")
 export class RecipesController {
@@ -45,8 +46,8 @@ export class RecipesController {
     return this.recipesService.findAll(
       category,
       search,
-      skip ? parseInt(skip, 10) : 0,
-      limit ? parseInt(limit, 10) : 20,
+      toNumber(skip, 0),
+      toNumber(limit, 20),
       userId,
       tags,
       sort

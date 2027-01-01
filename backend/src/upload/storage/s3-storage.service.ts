@@ -6,14 +6,8 @@ import {
   DeleteObjectsCommand
 } from "@aws-sdk/client-s3"
 import * as crypto from "node:crypto"
-import sharp from "sharp"
+import { resizeImage } from "./resize-image.js"
 import type { StorageService, StorageResult } from "./storage.interface.js"
-
-sharp.concurrency(1)
-
-const THUMBNAIL_SIZE = { width: 300, height: 300 }
-const MEDIUM_SIZE = { width: 800, height: 600 }
-const MAX_ORIGINAL_WIDTH = 1920
 
 @Injectable()
 export class S3StorageService implements StorageService {
@@ -51,57 +45,21 @@ export class S3StorageService implements StorageService {
       medium: `${publicId}-medium${ext}`
     }
 
-    // Process and upload sequentially to limit memory usage
+    const images = await resizeImage(buffer)
     const uploadedKeys: string[] = []
 
     try {
-      const originalBuf = await sharp(buffer)
-        .rotate()
-        .resize(MAX_ORIGINAL_WIDTH, undefined, {
-          fit: "inside",
-          withoutEnlargement: true
-        })
-        .toBuffer()
-
-      await this.s3.send(
-        new PutObjectCommand({
-          Bucket: this.bucket,
-          Key: keys.original,
-          Body: originalBuf,
-          ContentType: mimetype
-        })
-      )
-      uploadedKeys.push(keys.original)
-
-      const thumbnailBuf = await sharp(buffer)
-        .rotate()
-        .resize(THUMBNAIL_SIZE.width, THUMBNAIL_SIZE.height, { fit: "cover" })
-        .toBuffer()
-
-      await this.s3.send(
-        new PutObjectCommand({
-          Bucket: this.bucket,
-          Key: keys.thumbnail,
-          Body: thumbnailBuf,
-          ContentType: mimetype
-        })
-      )
-      uploadedKeys.push(keys.thumbnail)
-
-      const mediumBuf = await sharp(buffer)
-        .rotate()
-        .resize(MEDIUM_SIZE.width, MEDIUM_SIZE.height, { fit: "inside" })
-        .toBuffer()
-
-      await this.s3.send(
-        new PutObjectCommand({
-          Bucket: this.bucket,
-          Key: keys.medium,
-          Body: mediumBuf,
-          ContentType: mimetype
-        })
-      )
-      uploadedKeys.push(keys.medium)
+      for (const size of ["original", "thumbnail", "medium"] as const) {
+        await this.s3.send(
+          new PutObjectCommand({
+            Bucket: this.bucket,
+            Key: keys[size],
+            Body: images[size],
+            ContentType: mimetype
+          })
+        )
+        uploadedKeys.push(keys[size])
+      }
     } catch (err) {
       if (uploadedKeys.length > 0) {
         await this.s3.send(

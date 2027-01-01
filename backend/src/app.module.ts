@@ -1,7 +1,7 @@
 import { Module } from "@nestjs/common"
 import { MongooseModule } from "@nestjs/mongoose"
 import { ConfigModule, ConfigService } from "@nestjs/config"
-import { APP_GUARD } from "@nestjs/core"
+import { APP_FILTER, APP_GUARD } from "@nestjs/core"
 import { ThrottlerModule, ThrottlerGuard } from "@nestjs/throttler"
 import { RecipesModule } from "./recipes/recipes.module"
 import { AuthModule } from "./auth/auth.module"
@@ -17,6 +17,7 @@ import { AdminModule } from "./admin/admin.module"
 import { JwtAuthGuard } from "./auth/guards/jwt-auth.guard"
 import { RolesGuard } from "./auth/guards/roles.guard"
 import { validate } from "./config/env.validation"
+import { DuplicateKeyFilter } from "./common/duplicate-key.filter"
 import { AppController } from "./app.controller"
 
 @Module({
@@ -50,6 +51,10 @@ import { AppController } from "./app.controller"
     AdminModule
   ],
   providers: [
+    {
+      provide: APP_FILTER,
+      useClass: DuplicateKeyFilter
+    },
     {
       provide: APP_GUARD,
       useClass: ThrottlerGuard

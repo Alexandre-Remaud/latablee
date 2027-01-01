@@ -26,3 +26,4 @@ export class Review {
 export const ReviewSchema = SchemaFactory.createForClass(Review)
 
 ReviewSchema.index({ userId: 1, recipeId: 1 }, { unique: true })
+ReviewSchema.index({ recipeId: 1, createdAt: -1 })

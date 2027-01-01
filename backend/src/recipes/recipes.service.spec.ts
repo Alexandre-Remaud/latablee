@@ -57,6 +57,7 @@ const mockUploadService = {
 const mockFavoritesService = {
   getFavoritesCount: jest.fn(),
   isFavorited: jest.fn(),
+  getFavoritesOf: jest.fn(),
   deleteByRecipeId: jest.fn()
 }
 
@@ -97,6 +98,10 @@ describe("RecipesService", () => {
     mockLimitFn.mockReset()
     mockFavoritesService.getFavoritesCount.mockResolvedValue(0)
     mockFavoritesService.isFavorited.mockResolvedValue(false)
+    mockFavoritesService.getFavoritesOf.mockResolvedValue({
+      counts: new Map(),
+      mine: new Set()
+    })
     mockReviewsService.deleteByRecipeId.mockResolvedValue(undefined)
   })
 
