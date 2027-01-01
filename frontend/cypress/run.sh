@@ -51,6 +51,12 @@ compose exec -T mongo mongosh --quiet latableedecarole --eval 'db.dropDatabase()
 compose exec -T app sh -c 'rm -r /data/uploads'
 if recipes | grep -q 'Tarte aux pommes'; then echo 'The database was not emptied' >&2; exit 1; fi
 
+# As on a new server: a copy of its empty database would hide the real ones
+compose exec -T backup bash /backup.sh empty
+if in_dir test -e /site/backups/empty.gz; then echo 'The empty database was copied' >&2; exit 1; fi
+# The copy to put back can be older than the week they are kept
+in_dir find /site/backups -type f -exec touch -d '2026-01-01 00:00' {} +
+
 compose stop app
 compose run --rm -T restore e2e.gz
 compose up -d --wait --wait-timeout 90 app

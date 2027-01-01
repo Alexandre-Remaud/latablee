@@ -12,6 +12,9 @@ x-tools: &tools
   read_only: false
   image: mongo:7.0
   user: 1000:1000
+  # Else mongosh prints a warning, as it cannot write its settings
+  environment:
+    HOME: /tmp
   volumes:
     - ./data:/data
     - ./backups:/backups
@@ -92,17 +95,28 @@ services:
       - { source: restore, target: /restore.sh }
     entrypoint: [bash, /restore.sh]
 
+  # What the site holds, compared with a restored copy by `site restore-test`
+  count:
+    <<: *tools
+    profiles: [tools]
+    configs: [{ source: count, target: /count.sh }]
+    entrypoint: [bash, /count.sh]
+
 configs:
   backup:
     content: |
       set -euo pipefail
+      # A lost database is created again, empty: it must not push out the copies of the real one
+      accounts=$$(mongosh --quiet --host mongo latableedecarole --eval 'db.users.countDocuments()')
+      if [ "$$accounts" = 0 ]; then echo 'No account: nothing to copy'; exit; fi
       mkdir -p /data/uploads /backups/uploads
       copy=/backups/$${1:-$$(date -u +%Y-%m-%dT%H-%M-%S)}.gz
       mongodump --quiet --host mongo --db latableedecarole --gzip --archive="$$copy.tmp"
       mv "$$copy.tmp" "$$copy"
       # Each copy renews the date of the photos, so a deleted one goes away after a week
       cp -r /data/uploads/. /backups/uploads/
-      find /backups -type f -mtime +7 -delete
+      # Not just before a restore: the copy to put back can be older
+      [ -n "$${1:-}" ] || find /backups -type f -mtime +7 -delete
       # `site backup` raises an alert when this gets old
       touch /backups/.last-success
   restore:
@@ -118,6 +132,13 @@ configs:
       mongorestore --quiet --host mongo --drop --gzip --archive="$$copy"
       cp -rn /backups/uploads/. /data/uploads/
       echo "Restored: $$1"
+  count:
+    content: |
+      set -euo pipefail
+      mongosh --quiet --host mongo latableedecarole --eval '
+        for (const name of ["users", "recipes", "reviews", "favorites", "collections"])
+          print(name, db[name].countDocuments())'
+      echo "photos $$(find /data/uploads -type f | wc -l)"
 
 volumes:
   mongo:
