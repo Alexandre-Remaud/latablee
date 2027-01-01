@@ -37,7 +37,7 @@ beforeEach(() => {
 })
 
 it("keeps the order of a collection", () => {
-  cy.visit("/collections")
+  cy.visit("/collections/mine")
   cy.contains("button", "Nouvelle collection").click()
   cy.get('[placeholder="Nom de la collection"]').type("Dimanche")
   cy.contains("button", "Créer").click()
@@ -56,6 +56,13 @@ it("keeps the order of a collection", () => {
   cy.get('main [aria-label^="Retirer"]')
     .first()
     .should("have.attr", "aria-label", "Retirer Soupe de la collection")
+
+  cy.contains("button", "Rendre publique").click()
+  cy.contains("button", "Rendre privée")
+  cy.clearCookies()
+  cy.visit("/collections")
+  cy.contains("main a", "Dimanche").click()
+  cy.contains("main", "Soupe")
 })
 
 it("adds a recipe to a shopping list without unchecking the rest", () => {
