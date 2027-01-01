@@ -10,7 +10,14 @@ import { betaZodOutputFormat } from "@anthropic-ai/sdk/helpers/beta/zod"
 import { preparePhotoToRead } from "../upload/storage/resize-image"
 import { INSTRUCTIONS, photoRecipeSchema, toFormValues } from "./photo-recipe"
 
-const MODEL = "claude-opus-5-6"
+// The models that `compare-models.ts` can try on the same photos
+export const MODELS = [
+  "claude-opus-5-6",
+  "claude-sonnet-5-6",
+  "claude-haiku-5-5"
+] as const
+type Model = (typeof MODELS)[number]
+const MODEL: Model = "claude-opus-5-6"
 const TIMEOUT_MS = 150_000
 
 @Injectable()
@@ -31,6 +38,16 @@ export class RecipePhotosService {
   }
 
   async read(photos: Buffer[]) {
+    const { recipe } = await this.readWith(MODEL, photos)
+    if (!recipe) {
+      throw new UnprocessableEntityException(
+        "Aucune recette n'a été trouvée sur la photo"
+      )
+    }
+    return recipe
+  }
+
+  async readWith(model: Model, photos: Buffer[]) {
     const images: Anthropic.Beta.BetaImageBlockParam[] = []
     for (const photo of photos) {
       const data = (await preparePhotoToRead(photo)).toString("base64")
@@ -40,16 +57,14 @@ export class RecipePhotosService {
       })
     }
 
-    const recipe = toFormValues(await this.ask(images))
-    if (!recipe) {
-      throw new UnprocessableEntityException(
-        "Aucune recette n'a été trouvée sur la photo"
-      )
-    }
-    return recipe
+    const { answer, usage } = await this.ask(model, images)
+    return { recipe: toFormValues(answer), usage }
   }
 
-  private async ask(images: Anthropic.Beta.BetaImageBlockParam[]) {
+  private async ask(
+    model: Model,
+    images: Anthropic.Beta.BetaImageBlockParam[]
+  ) {
     const client = new Anthropic({
       apiKey: this.config.getOrThrow<string>("ANTHROPIC_API_KEY"),
       timeout: TIMEOUT_MS,
@@ -58,11 +73,13 @@ export class RecipePhotosService {
     try {
       const { parsed_output, stop_reason, usage } =
         await client.beta.messages.parse({
-          model: MODEL,
+          model,
           max_tokens: 16_000,
-          // Another model answers when this one wrongly refuses a photo
-          betas: ["server-side-fallback-2026-07-01"],
-          fallbacks: "default",
+          // Another model answers when this one wrongly refuses a photo. Haiku has none.
+          ...(model !== "claude-haiku-5-5" && {
+            betas: ["server-side-fallback-2026-07-01"],
+            fallbacks: "default" as const
+          }),
           system: INSTRUCTIONS,
           messages: [
             {
@@ -80,9 +97,11 @@ export class RecipePhotosService {
         })
       // To know what a photo costs
       this.logger.log(
-        `${images.length} photo(s) read: ${usage.input_tokens} input and ${usage.output_tokens} output tokens`
+        `${images.length} photo(s) read by ${model}: ${usage.input_tokens} input and ${usage.output_tokens} output tokens`
       )
-      if (stop_reason === "end_turn" && parsed_output) return parsed_output
+      if (stop_reason === "end_turn" && parsed_output) {
+        return { answer: parsed_output, usage }
+      }
       this.logger.error(`No usable answer: ${stop_reason}`)
     } catch (error) {
       this.logger.error(

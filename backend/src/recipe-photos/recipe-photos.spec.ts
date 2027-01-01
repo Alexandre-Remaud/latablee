@@ -7,6 +7,7 @@ import type { AddressInfo } from "node:net"
 import sharp from "sharp"
 import request from "supertest"
 import { RecipePhotosModule } from "./recipe-photos.module"
+import { MODELS, RecipePhotosService } from "./recipe-photos.service"
 
 const OWNER = "owner@example.com"
 const ANSWER = {
@@ -24,6 +25,7 @@ const ANSWER = {
 
 interface Call {
   model: string
+  fallbacks?: string
   messages: { content: { type: string; source?: { data: string } }[] }[]
 }
 
@@ -139,6 +141,17 @@ describe("Recipe photos", () => {
 
   it("should refuse a request without a photo", async () => {
     await http().post("/recipe-photos/read").expect(400)
+  })
+
+  it("should let the same photo be read by each model", async () => {
+    const service = app.get(RecipePhotosService)
+    for (const model of MODELS) await service.readWith(model, [photo])
+
+    expect(calls.map(({ model, fallbacks }) => [model, fallbacks])).toEqual([
+      ["claude-opus-5-6", "default"],
+      ["claude-sonnet-5-6", "default"],
+      ["claude-haiku-5-5", undefined]
+    ])
   })
 
   it("should say when the photo shows no recipe", async () => {
