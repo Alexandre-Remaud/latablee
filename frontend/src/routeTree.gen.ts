@@ -25,6 +25,7 @@ import { Route as AdminTagsRouteImport } from './routes/admin/tags'
 import { Route as AdminUsersRouteImport } from './routes/admin/users'
 import { Route as CollectionsIndexRouteImport } from './routes/collections/index'
 import { Route as CollectionsCollectionIdRouteImport } from './routes/collections/$collectionId'
+import { Route as CollectionsMineRouteImport } from './routes/collections/mine'
 import { Route as RecipesIndexRouteImport } from './routes/recipes/index'
 import { Route as RecipesIdRouteImport } from './routes/recipes/$id'
 import { Route as RecipesAddRouteImport } from './routes/recipes/add'
@@ -114,6 +115,11 @@ const CollectionsCollectionIdRoute = CollectionsCollectionIdRouteImport.update({
   path: '/collections/$collectionId',
   getParentRoute: () => rootRouteImport,
 } as any)
+const CollectionsMineRoute = CollectionsMineRouteImport.update({
+  id: '/collections/mine',
+  path: '/collections/mine',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const RecipesIndexRoute = RecipesIndexRouteImport.update({
   id: '/recipes/',
   path: '/recipes/',
@@ -170,6 +176,7 @@ export interface FileRoutesByFullPath {
   '/admin/tags': typeof AdminTagsRoute
   '/admin/users': typeof AdminUsersRoute
   '/collections/$collectionId': typeof CollectionsCollectionIdRoute
+  '/collections/mine': typeof CollectionsMineRoute
   '/recipes/$id': typeof RecipesIdRoute
   '/recipes/add': typeof RecipesAddRoute
   '/shopping-lists/$id': typeof ShoppingListsIdRoute
@@ -195,6 +202,7 @@ export interface FileRoutesByTo {
   '/admin/tags': typeof AdminTagsRoute
   '/admin/users': typeof AdminUsersRoute
   '/collections/$collectionId': typeof CollectionsCollectionIdRoute
+  '/collections/mine': typeof CollectionsMineRoute
   '/recipes/$id': typeof RecipesIdRoute
   '/recipes/add': typeof RecipesAddRoute
   '/shopping-lists/$id': typeof ShoppingListsIdRoute
@@ -222,6 +230,7 @@ export interface FileRoutesById {
   '/admin/tags': typeof AdminTagsRoute
   '/admin/users': typeof AdminUsersRoute
   '/collections/$collectionId': typeof CollectionsCollectionIdRoute
+  '/collections/mine': typeof CollectionsMineRoute
   '/recipes/$id': typeof RecipesIdRoute
   '/recipes/add': typeof RecipesAddRoute
   '/shopping-lists/$id': typeof ShoppingListsIdRoute
@@ -250,6 +259,7 @@ export interface FileRouteTypes {
     | '/admin/tags'
     | '/admin/users'
     | '/collections/$collectionId'
+    | '/collections/mine'
     | '/recipes/$id'
     | '/recipes/add'
     | '/shopping-lists/$id'
@@ -275,6 +285,7 @@ export interface FileRouteTypes {
     | '/admin/tags'
     | '/admin/users'
     | '/collections/$collectionId'
+    | '/collections/mine'
     | '/recipes/$id'
     | '/recipes/add'
     | '/shopping-lists/$id'
@@ -301,6 +312,7 @@ export interface FileRouteTypes {
     | '/admin/tags'
     | '/admin/users'
     | '/collections/$collectionId'
+    | '/collections/mine'
     | '/recipes/$id'
     | '/recipes/add'
     | '/shopping-lists/$id'
@@ -325,6 +337,7 @@ export interface RootRouteChildren {
   RegisterRoute: typeof RegisterRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
   CollectionsCollectionIdRoute: typeof CollectionsCollectionIdRoute
+  CollectionsMineRoute: typeof CollectionsMineRoute
   RecipesIdRoute: typeof RecipesIdRoute
   RecipesAddRoute: typeof RecipesAddRoute
   ShoppingListsIdRoute: typeof ShoppingListsIdRoute
@@ -450,6 +463,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CollectionsCollectionIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/collections/mine': {
+      id: '/collections/mine'
+      path: '/collections/mine'
+      fullPath: '/collections/mine'
+      preLoaderRoute: typeof CollectionsMineRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/recipes/': {
       id: '/recipes/'
       path: '/recipes'
@@ -539,6 +559,7 @@ const rootRouteChildren: RootRouteChildren = {
   RegisterRoute: RegisterRoute,
   ResetPasswordRoute: ResetPasswordRoute,
   CollectionsCollectionIdRoute: CollectionsCollectionIdRoute,
+  CollectionsMineRoute: CollectionsMineRoute,
   RecipesIdRoute: RecipesIdRoute,
   RecipesAddRoute: RecipesAddRoute,
   ShoppingListsIdRoute: ShoppingListsIdRoute,

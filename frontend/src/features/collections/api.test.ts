@@ -31,6 +31,15 @@ describe("collectionsApi", () => {
     )
   })
 
+  it("getPublic should send the search and the page", async () => {
+    mockFetch.mockResolvedValue({ data: [], total: 0 })
+    await collectionsApi.getPublic("noël & co", 21, 21)
+    const [url] = mockFetch.mock.calls[0]
+    expect(url).toContain(
+      "/collections?skip=21&limit=21&search=no%C3%ABl+%26+co"
+    )
+  })
+
   it("getMine should GET /collections/me", async () => {
     mockFetch.mockResolvedValue({ data: [mockCollection], total: 1 })
     await collectionsApi.getMine()

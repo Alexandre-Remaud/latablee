@@ -46,6 +46,12 @@ Les utilisateurs peuvent organiser leurs recettes favorites en collections thém
 - **Body** : `{ name, description?, isPublic? }`
 - **Réponse 201** : `Collection`
 
+### GET /collections
+- **Auth** : public
+- **Query** : `search?` (dans le nom), `skip?`, `limit?` (20 par défaut, 100 max)
+- **Réponse 200** : `{ data: (Collection & { authorName? })[], total: number }`, les plus récentes d'abord
+- Seulement les collections publiques qui contiennent au moins une recette existante
+
 ### GET /collections/me
 - **Auth** : protégé
 - **Réponse 200** : `{ data: Collection[], total: number }`
@@ -81,10 +87,14 @@ Les utilisateurs peuvent organiser leurs recettes favorites en collections thém
 
 ## Frontend
 
-### Page Mes collections (`/collections`)
+### Page Découvrir (`/collections`)
+- Collections publiques de tout le monde, avec recherche par nom et bouton "Voir plus"
+- Accessible sans compte, depuis le menu
+
+### Page Mes collections (`/collections/mine`)
 - Grille de collections avec : nom, cover image, nombre de recettes, badge public/privé
 - Bouton "Nouvelle collection"
-- Accessible depuis le profil
+- Accessible depuis le menu et le profil
 
 ### Page Détail collection (`/collections/:id`)
 - Nom, description, statut public/privé
@@ -107,6 +117,7 @@ Les utilisateurs peuvent organiser leurs recettes favorites en collections thém
 - [x] Une collection peut être publique ou privée.
 - [x] Les collections publiques sont accessibles par lien.
 - [x] Les collections privées ne sont pas accessibles par d'autres utilisateurs.
+- [x] Les collections publiques se parcourent et se cherchent sans compte.
 - [x] La page détail recette propose d'ajouter à une collection.
 
 ## Dépendances

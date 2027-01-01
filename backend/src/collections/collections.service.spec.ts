@@ -10,6 +10,7 @@ import { Types } from "mongoose"
 import { CollectionsService } from "./collections.service"
 import { Collection } from "./entities/collection.entity"
 import { Recipe } from "../recipes/entities/recipe.entity"
+import { User } from "../users/entities/user.entity"
 
 const USER_ID = "507f1f77bcf86cd799439011"
 const OTHER_ID = "507f1f77bcf86cd799439099"
@@ -40,8 +41,11 @@ const mockCollectionModel = {
 
 const mockRecipeModel = {
   findById: jest.fn(),
-  find: jest.fn()
+  find: jest.fn(),
+  distinct: jest.fn()
 }
+
+const mockUserModel = { find: jest.fn() }
 
 describe("CollectionsService", () => {
   let service: CollectionsService
@@ -54,7 +58,8 @@ describe("CollectionsService", () => {
           provide: getModelToken(Collection.name),
           useValue: mockCollectionModel
         },
-        { provide: getModelToken(Recipe.name), useValue: mockRecipeModel }
+        { provide: getModelToken(Recipe.name), useValue: mockRecipeModel },
+        { provide: getModelToken(User.name), useValue: mockUserModel }
       ]
     }).compile()
     service = module.get<CollectionsService>(CollectionsService)
@@ -103,6 +108,70 @@ describe("CollectionsService", () => {
         recipeIds: [mockRecipe._id],
         coverImage: "photo.jpg"
       })
+    })
+  })
+
+  describe("findPublic", () => {
+    const query = (result: unknown[]) => ({
+      select: jest.fn().mockReturnThis(),
+      sort: jest.fn().mockReturnThis(),
+      skip: jest.fn().mockReturnThis(),
+      limit: jest.fn().mockReturnThis(),
+      exec: jest.fn().mockResolvedValue(result)
+    })
+
+    beforeEach(() => {
+      const collection = {
+        ...mockCollection,
+        isPublic: true,
+        recipeIds: [mockRecipe._id]
+      }
+      mockRecipeModel.distinct.mockReturnValue({
+        exec: jest.fn().mockResolvedValue([mockRecipe._id])
+      })
+      mockRecipeModel.find.mockReturnValue(
+        query([{ ...mockRecipe, imageMediumUrl: "photo.jpg" }])
+      )
+      mockCollectionModel.find.mockReturnValue(
+        query([{ ...collection, toObject: () => collection }])
+      )
+      mockCollectionModel.countDocuments.mockResolvedValue(1)
+      mockUserModel.find.mockReturnValue(
+        query([{ _id: new Types.ObjectId(USER_ID), name: "Carole" }])
+      )
+    })
+
+    it("lists the public collections that have a recipe, with their author", async () => {
+      const result = await service.findPublic()
+
+      const filter = { isPublic: true, recipeIds: { $in: [mockRecipe._id] } }
+      expect(mockCollectionModel.find).toHaveBeenCalledWith(filter)
+      expect(mockCollectionModel.countDocuments).toHaveBeenCalledWith(filter)
+      expect(result.total).toBe(1)
+      expect(result.data[0]).toMatchObject({
+        name: "Ma collection",
+        coverImage: "photo.jpg",
+        authorName: "Carole"
+      })
+    })
+
+    it("searches the name as plain text", async () => {
+      await service.findPublic(" noël (2026) ")
+
+      expect(mockCollectionModel.find).toHaveBeenCalledWith(
+        expect.objectContaining({
+          name: { $regex: "noël \\(2026\\)", $options: "i" }
+        })
+      )
+    })
+
+    it("never returns more than 100 collections", async () => {
+      await service.findPublic(undefined, -5, 1000)
+
+      const { skip, limit } = mockCollectionModel.find.mock.results[0]
+        .value as ReturnType<typeof query>
+      expect(skip).toHaveBeenCalledWith(0)
+      expect(limit).toHaveBeenCalledWith(100)
     })
   })
 

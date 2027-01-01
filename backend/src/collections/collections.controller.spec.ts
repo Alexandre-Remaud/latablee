@@ -4,6 +4,7 @@ import { CollectionsService } from "./collections.service"
 
 const mockService = {
   create: jest.fn(),
+  findPublic: jest.fn(),
   findMine: jest.fn(),
   findOne: jest.fn(),
   update: jest.fn(),
@@ -36,6 +37,12 @@ describe("CollectionsController", () => {
     const result = await controller.findMine("user1", {})
     expect(mockService.findMine).toHaveBeenCalledWith("user1", 0, 20)
     expect(result).toEqual({ data: [], total: 0 })
+  })
+
+  it("findPublic should call service.findPublic", async () => {
+    mockService.findPublic.mockResolvedValue({ data: [], total: 0 })
+    await controller.findPublic({ search: "noël", skip: "20" })
+    expect(mockService.findPublic).toHaveBeenCalledWith("noël", 20, 20)
   })
 
   it("findOne should call service.findOne", async () => {
