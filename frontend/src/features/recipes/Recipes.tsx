@@ -98,6 +98,7 @@ export default function Recipes() {
   }
 
   const isFiltered = Boolean(search || category || selectedTags.length)
+  const onlyCategory = category && !search && !selectedTags.length
   const visibleTags = [
     ...new Set([...selectedTags, ...popularTagsData.map(({ name }) => name)])
   ]
@@ -107,7 +108,9 @@ export default function Recipes() {
       <div className="text-center py-12">
         <p className="text-gray-500 mb-4">
           {isFiltered
-            ? "Aucune recette ne correspond à cette recherche."
+            ? onlyCategory
+              ? "Aucune recette ici pour le moment."
+              : "Aucune recette ne correspond à cette recherche."
             : "Aucune recette pour le moment."}
         </p>
         {!isFiltered && (

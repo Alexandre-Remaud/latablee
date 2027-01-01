@@ -56,6 +56,9 @@ const PERSONAL = [
   ["/shopping-lists", "Courses", "lists"]
 ] as const
 
+const MAIN_TYPES = DISH_TYPES.slice(0, 3)
+const OTHER_TYPES = DISH_TYPES.slice(3)
+
 function SearchForm({ id }: { id: string }) {
   const [value, setValue] = useState("")
   const navigate = useNavigate()
@@ -77,7 +80,7 @@ function SearchForm({ id }: { id: string }) {
         type="search"
         value={value}
         onChange={(e) => setValue(e.target.value)}
-        placeholder="Rechercher une recette"
+        placeholder="Rechercher"
       />
       <button type="submit">Chercher</button>
     </form>
@@ -91,6 +94,7 @@ export default function SiteHeader() {
   const menu = useRef<HTMLDivElement>(null)
   const { pathname, search } = useRouterState({ select: (s) => s.location })
   const category = (search as { category?: string }).category
+  const current = pathname === "/recipes" ? (category ?? "all") : undefined
 
   useEffect(() => {
     const close = (e: MouseEvent) => {
@@ -173,11 +177,20 @@ export default function SiteHeader() {
             La tablée
           </Link>
           <nav className="s-nav" aria-label="Principal">
-            <Link to="/recipes" data-on={inRecipes || undefined}>
-              Recettes
-            </Link>
-            {user &&
-              PERSONAL.map(([to, label]) => (
+            <DishLink current={current} value="all" label="Toutes" />
+            {MAIN_TYPES.map(([value, label]) => (
+              <DishLink
+                key={value}
+                current={current}
+                value={value}
+                label={label}
+              />
+            ))}
+            <OtherTypes current={current} />
+          </nav>
+          {user && (
+            <nav className="s-nav s-mine" aria-label="Mon espace">
+              {PERSONAL.map(([to, label]) => (
                 <Link
                   key={to}
                   to={to}
@@ -186,12 +199,15 @@ export default function SiteHeader() {
                   {label}
                 </Link>
               ))}
-          </nav>
+            </nav>
+          )}
           <SearchForm id="search-head" />
           <div className="s-account">{account}</div>
         </div>
       </header>
-      {pathname === "/recipes" && <CategoryNav current={category} />}
+      {(pathname === "/" || pathname === "/recipes") && (
+        <CategoryNav current={current} />
+      )}
       <nav className="s-tabs print:hidden" aria-label="Navigation mobile">
         <Link to="/recipes" data-on={inRecipes || undefined}>
           <Icon name="recipes" size={24} />
@@ -228,23 +244,83 @@ export default function SiteHeader() {
   )
 }
 
+function DishLink({
+  current,
+  value,
+  label
+}: {
+  current?: string
+  value: string
+  label: string
+}) {
+  return (
+    <Link
+      to="/recipes"
+      search={value === "all" ? {} : { category: value }}
+      data-on={current === value || undefined}
+    >
+      {label}
+    </Link>
+  )
+}
+
+/** The less common types of dishes, behind one button that names the open one. */
+function OtherTypes({ current }: { current?: string }) {
+  const menu = useRef<HTMLDetailsElement>(null)
+  const active = OTHER_TYPES.find(([value]) => value === current)
+
+  useEffect(() => {
+    const close = (e: Event) => {
+      if (!menu.current) return
+      const outside = !menu.current.contains(e.target as Node)
+      if (e instanceof KeyboardEvent ? e.key === "Escape" : outside)
+        menu.current.open = false
+    }
+    const events = ["mousedown", "focusin", "keydown"]
+    events.forEach((name) => document.addEventListener(name, close))
+    return () =>
+      events.forEach((name) => document.removeEventListener(name, close))
+  }, [])
+
+  return (
+    <details className="s-more" ref={menu}>
+      <summary data-on={active ? true : undefined}>
+        {active?.[1] ?? "Plus"}
+        <svg
+          aria-hidden="true"
+          width="14"
+          height="14"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2.5"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        >
+          <path d="m6 9 6 6 6-6" />
+        </svg>
+      </summary>
+      <div
+        onClick={() => {
+          if (menu.current) menu.current.open = false
+        }}
+      >
+        {OTHER_TYPES.map(([value, label]) => (
+          <DishLink key={value} current={current} value={value} label={label} />
+        ))}
+      </div>
+    </details>
+  )
+}
+
+/** Same links on phones and tablets, as one line to swipe. */
 function CategoryNav({ current }: { current?: string }) {
   return (
-    <nav className="s-cats" aria-label="Catégories">
+    <nav className="s-cats print:hidden" aria-label="Types de plats">
       <div>
-        <Link to="/recipes" search={{}} data-on={!current || undefined}>
-          Toutes
-        </Link>
+        <DishLink current={current} value="all" label="Toutes" />
         {DISH_TYPES.map(([value, label]) => (
-          <Link
-            key={value}
-            to="/recipes"
-            search={{ category: value }}
-            data-cat={value}
-            data-on={current === value || undefined}
-          >
-            {label}
-          </Link>
+          <DishLink key={value} current={current} value={value} label={label} />
         ))}
       </div>
     </nav>

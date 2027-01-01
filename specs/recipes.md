@@ -101,10 +101,15 @@ CRUD complet pour les recettes de cuisine. Les utilisateurs connectés peuvent c
 
 ## Frontend
 
+### Navigation par type de plat
+
+- Ordinateur : menu du haut avec "Toutes", "Entrées", "Plats", "Desserts", et "Plus" pour apéritifs, accompagnements, collations, boissons et sauces
+- Téléphone et tablette : les mêmes types sur une ligne à faire glisser, sur l'accueil et la liste
+- Toujours affichée, même sans aucune recette
+
 ### Page Accueil (`/`)
 
 - **Recette du jour** en grande photo, avec "Voir la recette" et "Cuisiner maintenant". Elle change chaque jour à minuit et tourne parmi 14 recettes avec photo : les mieux notées (4 et plus), complétées par les plus récentes
-- **Rail des types de plats** : une photo par catégorie, qui ouvre la liste filtrée
 - **Rangées à faire défiler** : mieux notées, dernières recettes, prêt en 30 minutes, plats, entrées, desserts, boissons. Une rangée vide n'est pas affichée
 - Sans aucune recette : message et bouton "Ajouter une recette" si connecté
 
