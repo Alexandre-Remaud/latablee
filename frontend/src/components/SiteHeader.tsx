@@ -8,18 +8,8 @@ import {
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router"
 import toast from "react-hot-toast"
 import { useAuth } from "@/features/auth/hooks"
+import { DISH_TYPES } from "@recipes/constants/dish-types"
 import { Role } from "@/features/auth/contract"
-
-const CATEGORIES = [
-  ["starter", "Entrées"],
-  ["main_course", "Plats"],
-  ["dessert", "Desserts"],
-  ["appetizer", "Apéritifs"],
-  ["side_dish", "Accompagnements"],
-  ["snack", "Collations"],
-  ["beverage", "Boissons"],
-  ["sauce", "Sauces"]
-] as const
 
 function Icon({
   name,
@@ -66,7 +56,7 @@ const PERSONAL = [
   ["/shopping-lists", "Courses", "lists"]
 ] as const
 
-export function SearchForm({ id }: { id: string }) {
+function SearchForm({ id }: { id: string }) {
   const [value, setValue] = useState("")
   const navigate = useNavigate()
   function submit(e: FormEvent) {
@@ -197,7 +187,7 @@ export default function SiteHeader() {
                 </Link>
               ))}
           </nav>
-          {pathname !== "/" && <SearchForm id="search-head" />}
+          <SearchForm id="search-head" />
           <div className="s-account">{account}</div>
         </div>
       </header>
@@ -238,14 +228,14 @@ export default function SiteHeader() {
   )
 }
 
-export function CategoryNav({ current }: { current?: string }) {
+function CategoryNav({ current }: { current?: string }) {
   return (
     <nav className="s-cats" aria-label="Catégories">
       <div>
         <Link to="/recipes" search={{}} data-on={!current || undefined}>
           Toutes
         </Link>
-        {CATEGORIES.map(([value, label]) => (
+        {DISH_TYPES.map(([value, label]) => (
           <Link
             key={value}
             to="/recipes"

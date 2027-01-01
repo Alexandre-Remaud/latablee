@@ -50,7 +50,7 @@ pnpm build            # tsc + vite build
 - **Feature structure**: `src/features/{name}/` with `api.ts` (service layer), `hooks.ts`, `schema.ts` (Zod), `types.ts`, `components/`
 - **Forms**: React Hook Form + Zod resolvers. Schemas shared in `schema.ts` per feature
 - **API client**: `src/lib/api-client.ts` — custom `apiFetch()` with error classes (`ApiError`, `NetworkError`), 10s timeout, renews the session and replays the request on 401
-- **Styling**: Tailwind CSS 4 with a custom green palette ("La grande table": bottle green, butter yellow, gingham) under the `warm-*` names, Young Serif for titles and Instrument Sans for text. Component utilities in `src/index.css` (`@layer components`), layout and page styles in `src/site.css`
+- **Styling**: Tailwind CSS 4 with a custom dark palette ("Plein écran": near-black ground, off-white buttons, paprika accent). The `warm-*`, `gray-*` and `white` names are inverted: `bg-white` is a dark surface and `text-white` is dark text for light buttons, so write `text-[#fff]` for white text over a photo. Young Serif for titles and Instrument Sans for text. Component utilities in `src/index.css` (`@layer components`), layout and page styles in `src/site.css`
 - **Path aliases**: `@/*` = `src/*`, `@recipes/*` = `src/features/recipes/*`
 
 ### Environment Variables
