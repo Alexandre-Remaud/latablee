@@ -5,7 +5,6 @@ import type { Recipe } from "@recipes/contract"
 import { getTotalMinutes } from "@recipes/duration"
 import RecipeFacts from "@recipes/RecipeFacts"
 import { useAuth } from "@/features/auth/hooks"
-import CategoryRail from "@/features/home/CategoryRail"
 import RecipeRow from "@/features/home/RecipeRow"
 import { getBestRated, getRecipeOfTheDay } from "@/features/home/selection"
 
@@ -111,7 +110,6 @@ export default function Home() {
       ) : (
         <h1 className="sr-only">La tablée</h1>
       )}
-      <CategoryRail recipes={recipes} />
       <div className="rows">
         <RecipeRow
           title="Les mieux notées"
