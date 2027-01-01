@@ -15,6 +15,8 @@ sudo site add latableedecarole recettes.example.com latableedecarole/server
 
 `MAIL_ADDRESS` et `MAIL_PASSWORD` sont l'adresse et le mot de passe de la boîte OVH qui envoie les emails (confirmation d'adresse, mot de passe oublié). Le mot de passe ne doit pas contenir d'apostrophe. Tant qu'ils ne sont pas donnés, le site marche sans email : les comptes s'ouvrent sans confirmation, et « Mot de passe oublié » répond que l'envoi n'est pas disponible.
 
+`ANTHROPIC_API_KEY` et `RECIPE_PHOTOS_EMAIL` servent à remplir une recette à partir de sa photo : la clé API de la [console Claude](https://platform.claude.com), et l'adresse du seul compte du site qui peut s'en servir, puisque chaque photo est payante. Pour se passer de cette fonction, réponds `non` aux deux : le reste du site marche normalement.
+
 ## Mises à jour
 
 Après une fusion sur `main`, la CI publie l'image sur le registre de GitHub. Le serveur la cherche toutes les deux minutes, et remet la version précédente si la nouvelle ne démarre pas en 90 secondes. L'image publiée est celle qui a été testée, et le dernier job de la CI (`Live`) attend que le site réponde avec cette version : il a besoin de la variable `SITE_URL` du dépôt (l'adresse du site). La publication est active tant que la variable `PUBLISH_IMAGE` du dépôt vaut `true`.

@@ -6,6 +6,7 @@ import { useRecipeForm } from "@recipes/hooks/useForm"
 import { ImageUpload } from "@/features/upload"
 import type { RecipeFormData } from "@recipes/schema"
 import TagInput from "@/features/tags/TagInput"
+import RecipePhotoReader from "@/features/recipe-photos/RecipePhotoReader"
 import { useTags } from "@/features/tags/hooks"
 
 interface FormProps {
@@ -24,12 +25,13 @@ export default function Form({ recipeId }: FormProps) {
     isLoading,
     isEditMode,
     addIngredient,
-    addStep
+    addStep,
+    fillFromPhoto
   } = useRecipeForm(recipeId)
   const {
     register,
     control,
-    formState: { errors }
+    formState: { errors, isDirty }
   } = form
 
   const imageField = useController<RecipeFormData, "image">({
@@ -60,6 +62,10 @@ export default function Form({ recipeId }: FormProps) {
             : "Remplissez les informations ci-dessous pour ajouter votre recette."}
         </p>
       </div>
+
+      {!isEditMode && (
+        <RecipePhotoReader hasContent={isDirty} onRead={fillFromPhoto} />
+      )}
 
       <form
         noValidate

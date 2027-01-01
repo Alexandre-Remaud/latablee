@@ -10,6 +10,8 @@ import { createStep } from "@recipes/factories/step.factory"
 import { recipeService } from "@recipes/api"
 import { toDraft } from "@recipes/mapper"
 import { ApiError, NetworkError } from "@/lib/api-client"
+import { photoToFormData } from "@/features/recipe-photos/photoToFormData"
+import type { PhotoRecipe } from "@/features/recipe-photos/contract"
 import { recipeToFormData } from "@recipes/recipeToFormData"
 
 export function useRecipeForm(recipeId?: string) {
@@ -130,6 +132,13 @@ export function useRecipeForm(recipeId?: string) {
     }
   }
 
+  function fillFromPhoto(recipe: PhotoRecipe) {
+    form.reset(photoToFormData(recipe, form.getValues("image")), {
+      // Still to be saved
+      keepDefaultValues: true
+    })
+  }
+
   return {
     form,
     ingredients,
@@ -141,6 +150,7 @@ export function useRecipeForm(recipeId?: string) {
     isLoading,
     isEditMode,
     addIngredient: () => ingredients.append(createIngredient()),
-    addStep: () => steps.append(createStep(steps.fields.length + 1))
+    addStep: () => steps.append(createStep(steps.fields.length + 1)),
+    fillFromPhoto
   }
 }

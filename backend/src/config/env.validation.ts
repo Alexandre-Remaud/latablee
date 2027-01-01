@@ -21,6 +21,9 @@ const envSchema = z.object({
   SMTP_PORT: z.coerce.number().int().min(1).max(65535).default(465),
   MAIL_ADDRESS: z.union([z.email(), z.literal("")]).optional(),
   MAIL_PASSWORD: z.string().optional(),
+  // Reads the photos of recipes, for the account with this address only
+  ANTHROPIC_API_KEY: z.string().optional(),
+  RECIPE_PHOTOS_EMAIL: z.string().optional(),
   STORAGE_PROVIDER: z.enum(["local", "s3"]).default("local"),
   S3_BUCKET: z.string().optional(),
   S3_REGION: z.string().optional(),
