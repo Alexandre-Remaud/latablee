@@ -6,6 +6,8 @@ import RecipeBadges from "@recipes/RecipeBadges"
 import ConfirmDialog from "@/components/ConfirmDialog"
 import type { Recipe } from "@recipes/contract"
 import { useAuth } from "@/features/auth/hooks"
+import HomeHero from "@/components/HomeHero"
+import ReviewSummary from "@/features/reviews/ReviewSummary"
 import FavoriteButton from "@/features/favorites/FavoriteButton"
 
 const HOME_LIMIT = 12
@@ -63,17 +65,7 @@ export default function Home() {
 
   return (
     <div className="max-w-5xl mx-auto">
-      <div className="text-center py-12 mb-10">
-        <p className="text-xs font-semibold tracking-[0.25em] text-warm-500 uppercase mb-4">
-          Collection de recettes
-        </p>
-        <h1 className="font-display text-5xl sm:text-6xl font-bold text-gray-800 mb-4 leading-tight">
-          La <span className="italic font-display text-warm-600">tablée</span>
-        </h1>
-        <p className="text-gray-400 max-w-xs mx-auto text-sm tracking-wide">
-          Retrouvez toutes vos recettes au même endroit.
-        </p>
-      </div>
+      <HomeHero recipes={recipes} />
 
       {recipes.length === 0 ? (
         <div className="text-center py-8">
@@ -90,24 +82,23 @@ export default function Home() {
       ) : (
         <>
           <div className="flex items-center gap-3 mb-6">
-            <span className="w-6 h-px bg-warm-400" />
-            <h2 className="font-display text-xl font-semibold text-gray-800">
+            <h2 className="font-display text-3xl text-gray-800">
               Dernières recettes
             </h2>
           </div>
 
-          <ul className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+          <ul className="rgrid grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
             {recipes.map((recipe) => (
               <li
                 key={recipe._id}
-                className="group relative bg-white border border-gray-100 rounded-2xl overflow-hidden hover:shadow-lg hover:-translate-y-0.5 transition-all duration-300"
+                className="rcard group relative bg-white border border-gray-100 rounded-2xl overflow-hidden hover:shadow-lg hover:-translate-y-0.5 transition-all duration-300"
               >
                 <Link
                   to="/recipes/$id"
                   params={{ id: recipe._id }}
                   className="block"
                 >
-                  <div className="relative aspect-4/3 bg-warm-100 overflow-hidden">
+                  <div className="rcard-img relative aspect-4/3 bg-warm-100 overflow-hidden">
                     {recipe.imageThumbnailUrl ? (
                       <img
                         src={recipe.imageThumbnailUrl}
@@ -136,7 +127,7 @@ export default function Home() {
                       </div>
                     )}
                   </div>
-                  <div className="p-4">
+                  <div className="rcard-body p-4">
                     <h3 className="font-display text-base font-semibold text-gray-800 mb-1 line-clamp-2 leading-snug">
                       {recipe.title}
                     </h3>
@@ -144,10 +135,19 @@ export default function Home() {
                       {recipe.description}
                     </p>
                     <RecipeBadges recipe={recipe} />
+                    {(recipe.averageRating ?? 0) > 0 && (
+                      <div className="mt-2.5">
+                        <ReviewSummary
+                          averageRating={recipe.averageRating ?? 0}
+                          ratingsCount={recipe.ratingsCount ?? 0}
+                          compact
+                        />
+                      </div>
+                    )}
                   </div>
                 </Link>
 
-                <div className="absolute top-2.5 right-2.5 flex items-center bg-white/90 rounded-full px-2 py-1 shadow-sm">
+                <div className="rcard-fav absolute top-2.5 right-2.5 flex items-center bg-white/90 rounded-full px-2 py-1 shadow-sm">
                   <FavoriteButton
                     recipeId={recipe._id}
                     initialFavorited={recipe.isFavorited ?? false}

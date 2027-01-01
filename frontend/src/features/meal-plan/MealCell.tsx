@@ -1,6 +1,6 @@
 import { useState } from "react"
 import type { Meal } from "./contract"
-import RecipeThumbnail from "./RecipeThumbnail"
+import RecipeThumbnail from "@recipes/RecipeThumbnail"
 
 type Props = {
   label: string

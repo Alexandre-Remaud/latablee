@@ -87,7 +87,8 @@ describe("RecipesController", () => {
         0,
         20,
         undefined,
-        ["rapide", "végétarien"]
+        ["rapide", "végétarien"],
+        undefined
       )
     })
 
@@ -102,9 +103,25 @@ describe("RecipesController", () => {
         0,
         20,
         undefined,
+        undefined,
         undefined
       )
       expect(result).toEqual(paginatedResult)
+    })
+
+    it("should pass the sort to the service", async () => {
+      const none = undefined
+      await controller.findAll(none, none, none, none, none, none, "rating")
+
+      expect(mockRecipesService.findAll).toHaveBeenCalledWith(
+        none,
+        none,
+        0,
+        20,
+        none,
+        none,
+        "rating"
+      )
     })
 
     it("should call service.findAll with category", async () => {
@@ -117,6 +134,7 @@ describe("RecipesController", () => {
         undefined,
         0,
         20,
+        undefined,
         undefined,
         undefined
       )
@@ -133,6 +151,7 @@ describe("RecipesController", () => {
         0,
         20,
         undefined,
+        undefined,
         undefined
       )
     })
@@ -148,6 +167,7 @@ describe("RecipesController", () => {
         20,
         10,
         undefined,
+        undefined,
         undefined
       )
     })
@@ -162,6 +182,7 @@ describe("RecipesController", () => {
         undefined,
         40,
         20,
+        undefined,
         undefined,
         undefined
       )

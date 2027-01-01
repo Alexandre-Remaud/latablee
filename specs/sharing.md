@@ -48,7 +48,7 @@ Aucun nouveau modèle. Les métadonnées sont générées dynamiquement à parti
   - `og:url` : URL canonique
   - `og:type` : article
   - `twitter:card` : summary_large_image
-- Implémentation via un service de prerendering ou react-helmet-async
+- Le serveur qui sert le site écrit ces balises dans le HTML de `/recipes/:id`
 
 ## Critères d'acceptance
 

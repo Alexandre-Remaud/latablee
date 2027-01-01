@@ -86,10 +86,8 @@ export default function MyProfile() {
   }, [user, isLoading, recipesPage, navigate, loadRecipes])
 
   useEffect(() => {
-    if (user && activeTab === "favorites") {
-      void loadFavorites()
-    }
-  }, [user, activeTab, loadFavorites])
+    if (user) void loadFavorites()
+  }, [user, loadFavorites])
 
   if (isLoading || !user) {
     return (
@@ -166,6 +164,12 @@ export default function MyProfile() {
           >
             Changer le mot de passe
           </button>
+          <Link
+            to="/collections"
+            className="px-4 py-2 text-sm font-medium text-gray-600 border border-gray-200 rounded-xl hover:bg-gray-50 transition-colors"
+          >
+            Mes collections
+          </Link>
         </div>
       </div>
 
@@ -180,7 +184,7 @@ export default function MyProfile() {
                 : "text-gray-400 hover:text-gray-600"
             }`}
           >
-            Mes recettes
+            Mes recettes ({recipesTotal})
           </button>
           <button
             type="button"
@@ -194,7 +198,7 @@ export default function MyProfile() {
                 : "text-gray-400 hover:text-gray-600"
             }`}
           >
-            Mes favoris
+            Mes favoris ({favoritesTotal})
           </button>
         </div>
 

@@ -43,7 +43,8 @@ const mockShoppingListModel = {
 }
 
 const mockRecipeModel = {
-  find: jest.fn()
+  find: jest.fn(),
+  findById: jest.fn()
 }
 
 describe("ShoppingListsService", () => {
@@ -246,33 +247,82 @@ describe("ShoppingListsService", () => {
   })
 
   describe("addRecipe", () => {
-    it("should add recipe and re-aggregate", async () => {
-      const NEW_RECIPE_ID = new Types.ObjectId().toString()
-      const newRecipe = {
-        _id: new Types.ObjectId(NEW_RECIPE_ID),
-        servings: 2,
-        ingredients: [{ name: "Beurre", quantity: 50, unit: "g" }]
-      }
-      const listWithSave = {
+    const addRecipe = async (
+      list: { recipeIds: string[]; items: object[]; overrides?: object[] },
+      recipe: object | null,
+      servings?: number
+    ) => {
+      const saved = {
         ...mockList,
-        recipeIds: [new Types.ObjectId(RECIPE_ID)],
-        servingsOverrides: [],
+        items: list.items as { name: string }[],
+        recipeIds: list.recipeIds.map((id) => new Types.ObjectId(id)),
+        servingsOverrides: list.overrides ?? [],
         save: jest.fn().mockResolvedValue(undefined)
       }
       mockShoppingListModel.findById.mockReturnValue({
-        exec: jest.fn().mockResolvedValue(listWithSave)
+        exec: jest.fn().mockResolvedValue(saved)
       })
-      mockRecipeModel.find.mockReturnValue({
-        exec: jest.fn().mockResolvedValue([mockRecipe, newRecipe])
+      mockRecipeModel.findById.mockReturnValue({
+        exec: jest.fn().mockResolvedValue(recipe)
       })
+      await service.addRecipe(USER_ID, LIST_ID, {
+        recipeId: RECIPE_ID,
+        servings
+      })
+      expect(saved.save).toHaveBeenCalled()
+      return saved
+    }
+    const recipe = {
+      _id: new Types.ObjectId(RECIPE_ID),
+      servings: 2,
+      ingredients: [
+        { name: "Beurre", quantity: 50, unit: "g" },
+        { name: "Ail", quantity: 1, unit: "clove" }
+      ]
+    }
 
-      await service.addRecipe(USER_ID, LIST_ID, { recipeId: NEW_RECIPE_ID })
-
-      expect(listWithSave.save).toHaveBeenCalled()
-      const names = (listWithSave.items as { name: string }[]).map(
-        (i) => i.name
+    it("should keep the other items, checked or not", async () => {
+      const list = await addRecipe(
+        {
+          recipeIds: [],
+          items: [{ name: "Farine", quantity: 200, unit: "g", checked: true }]
+        },
+        recipe
       )
-      expect(names).toContain("Beurre")
+
+      expect(list.items).toEqual([
+        { name: "Ail", quantity: 1, unit: "clove", checked: false },
+        { name: "Beurre", quantity: 50, unit: "g", checked: false },
+        { name: "Farine", quantity: 200, unit: "g", checked: true }
+      ])
+    })
+
+    it("should sum the quantities, and uncheck what is missing again", async () => {
+      const list = await addRecipe(
+        {
+          recipeIds: [RECIPE_ID],
+          items: [{ name: "beurre", quantity: 50, unit: "g", checked: true }]
+        },
+        recipe,
+        4
+      )
+
+      expect(list.items[1]).toEqual({
+        name: "beurre",
+        quantity: 150,
+        unit: "g",
+        checked: false
+      })
+      expect(list.recipeIds).toHaveLength(1)
+      expect(list.servingsOverrides).toEqual([
+        { recipeId: recipe._id, servings: 6 }
+      ])
+    })
+
+    it("should throw NotFoundException if the recipe does not exist", async () => {
+      await expect(
+        addRecipe({ recipeIds: [], items: [] }, null)
+      ).rejects.toThrow(NotFoundException)
     })
   })
 

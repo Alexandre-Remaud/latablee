@@ -18,7 +18,7 @@ export interface CollectionRecipe {
   _id: string
   title: string
   imageUrl?: string
-  thumbnailUrl?: string
+  imageThumbnailUrl?: string
   category?: string
   servings?: number
 }

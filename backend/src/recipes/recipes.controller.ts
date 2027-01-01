@@ -18,6 +18,7 @@ import { UpdateRecipeDto } from "./dto/update-recipe.dto"
 import { Public } from "../auth/decorators/public.decorator"
 import { CurrentUser } from "../auth/decorators/current-user.decorator"
 import { Role } from "../auth/role.enum"
+import { escapeHtml, recipeMetadata } from "./recipe-metadata"
 import { normalizeTags } from "../tags/normalize-tags"
 
 @Controller("recipes")
@@ -35,7 +36,8 @@ export class RecipesController {
     @Query("skip") skip?: string,
     @Query("limit") limit?: string,
     @Query("tags") tagsParam?: string | string[],
-    @CurrentUser("sub") userId?: string
+    @CurrentUser("sub") userId?: string,
+    @Query("sort") sort?: string
   ) {
     const tags = tagsParam
       ? normalizeTags(String(tagsParam).split(","))
@@ -46,7 +48,8 @@ export class RecipesController {
       skip ? parseInt(skip, 10) : 0,
       limit ? parseInt(limit, 10) : 20,
       userId,
-      tags
+      tags,
+      sort
     )
   }
 
@@ -54,41 +57,16 @@ export class RecipesController {
   @Get(":id/og")
   async getOpenGraph(@Param("id") id: string, @Res() res: Response) {
     const recipe = await this.recipesService.findOne(id)
-    const frontendUrl = this.configService.get<string>("FRONTEND_URL")
-    const description = recipe.description
-      ? recipe.description.length > 160
-        ? recipe.description.slice(0, 157) + "..."
-        : recipe.description
-      : ""
-    const image = recipe.imageMediumUrl || recipe.imageUrl || ""
-    const recipeUrl = `${frontendUrl}/recipes/${id}`
-    const escHtml = (s: string) =>
-      s
-        .replace(/&/g, "&amp;")
-        .replace(/"/g, "&quot;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-
+    const url = `${this.configService.get<string>("FRONTEND_URL")}/recipes/${id}`
     const html = `<!DOCTYPE html>
 <html lang="fr">
 <head>
 <meta charset="UTF-8" />
-<title>${escHtml(recipe.title)} — La tablée</title>
-<meta property="og:title" content="${escHtml(recipe.title)}" />
-<meta property="og:description" content="${escHtml(description)}" />
-${image ? `<meta property="og:image" content="${escHtml(image)}" />` : ""}
-<meta property="og:url" content="${escHtml(recipeUrl)}" />
-<meta property="og:type" content="article" />
-<meta property="og:site_name" content="La tablée" />
-<meta property="og:locale" content="fr_FR" />
-<meta name="twitter:card" content="summary_large_image" />
-<meta name="twitter:title" content="${escHtml(recipe.title)}" />
-<meta name="twitter:description" content="${escHtml(description)}" />
-${image ? `<meta name="twitter:image" content="${escHtml(image)}" />` : ""}
-<meta http-equiv="refresh" content="0;url=${escHtml(recipeUrl)}" />
+${recipeMetadata(recipe, url)}
+<meta http-equiv="refresh" content="0;url=${escapeHtml(url)}" />
 </head>
 <body>
-<p>Redirection vers <a href="${escHtml(recipeUrl)}">${escHtml(recipe.title)}</a>...</p>
+<p>Redirection vers <a href="${escapeHtml(url)}">${escapeHtml(recipe.title)}</a>...</p>
 </body>
 </html>`
 
@@ -120,7 +98,9 @@ ${image ? `<meta name="twitter:image" content="${escHtml(image)}" />` : ""}
   ) {
     const recipe = await this.recipesService.findOne(id)
     if (recipe.userId.toString() !== userId && role !== Role.ADMIN) {
-      throw new ForbiddenException("You can only update your own recipes")
+      throw new ForbiddenException(
+        "Vous ne pouvez modifier que vos propres recettes"
+      )
     }
     return this.recipesService.update(id, updateRecipeDto)
   }
@@ -133,7 +113,9 @@ ${image ? `<meta name="twitter:image" content="${escHtml(image)}" />` : ""}
   ) {
     const recipe = await this.recipesService.findOne(id)
     if (recipe.userId.toString() !== userId && role !== Role.ADMIN) {
-      throw new ForbiddenException("You can only delete your own recipes")
+      throw new ForbiddenException(
+        "Vous ne pouvez supprimer que vos propres recettes"
+      )
     }
     return this.recipesService.remove(id)
   }

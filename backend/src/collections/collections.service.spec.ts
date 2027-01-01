@@ -1,6 +1,7 @@
 import { Test, TestingModule } from "@nestjs/testing"
 import { getModelToken } from "@nestjs/mongoose"
 import {
+  BadRequestException,
   NotFoundException,
   ConflictException,
   ForbiddenException
@@ -72,16 +73,36 @@ describe("CollectionsService", () => {
   })
 
   describe("findMine", () => {
-    it("should return paginated user collections", async () => {
+    it("counts the existing recipes, and uses the first photo as the cover", async () => {
+      const deletedId = new Types.ObjectId(OTHER_ID)
+      const collection = {
+        ...mockCollection,
+        recipeIds: [deletedId, mockRecipe._id]
+      }
       mockCollectionModel.find.mockReturnValue({
         sort: jest.fn().mockReturnThis(),
         skip: jest.fn().mockReturnThis(),
         limit: jest.fn().mockReturnThis(),
-        exec: jest.fn().mockResolvedValue([mockCollection])
+        exec: jest
+          .fn()
+          .mockResolvedValue([{ ...collection, toObject: () => collection }])
       })
       mockCollectionModel.countDocuments.mockResolvedValue(1)
+      mockRecipeModel.find.mockReturnValue({
+        select: jest.fn().mockReturnThis(),
+        exec: jest
+          .fn()
+          .mockResolvedValue([{ ...mockRecipe, imageMediumUrl: "photo.jpg" }])
+      })
+
       const result = await service.findMine(USER_ID, 0, 20)
-      expect(result).toEqual({ data: [mockCollection], total: 1 })
+
+      expect(result.total).toBe(1)
+      expect(result.data[0]).toMatchObject({
+        name: "Ma collection",
+        recipeIds: [mockRecipe._id],
+        coverImage: "photo.jpg"
+      })
     })
   })
 
@@ -245,6 +266,46 @@ describe("CollectionsService", () => {
       })
       await service.removeRecipe(COLL_ID, USER_ID, RECIPE_ID)
       expect(collWithRecipe.save).toHaveBeenCalled()
+    })
+  })
+
+  describe("reorder", () => {
+    const [a, b, c] = [RECIPE_ID, OTHER_ID, COLL_ID]
+
+    function givenRecipes(...ids: string[]) {
+      const collection = {
+        ...mockCollection,
+        recipeIds: ids.map((id) => new Types.ObjectId(id)),
+        save: jest.fn().mockResolvedValue(undefined)
+      }
+      mockCollectionModel.findById.mockReturnValue({
+        exec: jest.fn().mockResolvedValue(collection)
+      })
+      mockRecipeModel.find.mockReturnValue({
+        exec: jest.fn().mockResolvedValue([])
+      })
+      return collection
+    }
+
+    it("saves the new order, and keeps the recipes it does not mention", async () => {
+      const collection = givenRecipes(a, b, c)
+      await service.reorder(COLL_ID, USER_ID, [c, a])
+      expect(collection.recipeIds.map(String)).toEqual([c, a, b])
+      expect(collection.save).toHaveBeenCalled()
+    })
+
+    it("refuses a recipe that is not in the collection", async () => {
+      givenRecipes(a)
+      await expect(service.reorder(COLL_ID, USER_ID, [b])).rejects.toThrow(
+        BadRequestException
+      )
+    })
+
+    it("is only for the owner", async () => {
+      givenRecipes(a)
+      await expect(service.reorder(COLL_ID, OTHER_ID, [a])).rejects.toThrow(
+        ForbiddenException
+      )
     })
   })
 })

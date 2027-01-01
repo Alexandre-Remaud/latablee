@@ -21,7 +21,7 @@ function getPageTitle(category?: string, search?: string) {
 }
 
 export default function Recipes() {
-  const { category, search, tags: tagsParam } = Route.useSearch()
+  const { category, search, tags: tagsParam, sort } = Route.useSearch()
   const navigate = useNavigate()
   const selectedTags = tagsParam ? tagsParam.split(",").filter(Boolean) : []
   const { data: popularTagsData } = usePopularTags()
@@ -45,7 +45,8 @@ export default function Recipes() {
         search,
         0,
         LIMIT,
-        tagsParam ? tagsParam.split(",").filter(Boolean) : undefined
+        tagsParam ? tagsParam.split(",").filter(Boolean) : undefined,
+        sort
       )
       .then(({ data, total }) => {
         setRecipes(data)
@@ -54,7 +55,7 @@ export default function Recipes() {
       })
       .catch((err) => setError(err.message))
       .finally(() => setLoading(false))
-  }, [category, search, tagsParam])
+  }, [category, search, tagsParam, sort])
 
   async function handleLoadMore() {
     setLoadingMore(true)
@@ -64,7 +65,8 @@ export default function Recipes() {
         search,
         skip,
         LIMIT,
-        selectedTags.length ? selectedTags : undefined
+        selectedTags.length ? selectedTags : undefined,
+        sort
       )
       setRecipes((prev) => [...prev, ...data])
       setTotal(newTotal)
@@ -145,11 +147,29 @@ export default function Recipes() {
 
   return (
     <div className="max-w-5xl mx-auto">
-      <div className="flex items-center gap-3 mb-6">
-        <span className="w-6 h-px bg-warm-400" />
+      <div className="flex flex-wrap items-center gap-3 mb-6">
         <h1 className="font-display text-2xl font-bold text-gray-800">
           {getPageTitle(category, search)}
         </h1>
+        <label className="ml-auto flex items-center gap-2 text-sm text-gray-600">
+          Trier par
+          <select
+            value={sort ?? ""}
+            onChange={(e) =>
+              navigate({
+                to: "/recipes",
+                search: (prev) => ({
+                  ...prev,
+                  sort: e.target.value === "rating" ? "rating" : undefined
+                })
+              })
+            }
+            className="select-field w-auto"
+          >
+            <option value="">Plus récentes</option>
+            <option value="rating">Mieux notées</option>
+          </select>
+        </label>
       </div>
 
       {visibleTags.length > 0 && (
@@ -180,18 +200,18 @@ export default function Recipes() {
 
       {!loading && recipes.length === 0 && renderEmptyState()}
 
-      <ul className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+      <ul className="rgrid grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
         {recipes.map((recipe) => (
           <li
             key={recipe._id}
-            className="group relative bg-white border border-gray-100 rounded-2xl overflow-hidden hover:shadow-lg hover:-translate-y-0.5 transition-all duration-300"
+            className="rcard group relative bg-white border border-gray-100 rounded-2xl overflow-hidden hover:shadow-lg hover:-translate-y-0.5 transition-all duration-300"
           >
             <Link
               to="/recipes/$id"
               params={{ id: recipe._id }}
               className="block"
             >
-              <div className="relative aspect-4/3 bg-warm-100 overflow-hidden">
+              <div className="rcard-img relative aspect-4/3 bg-warm-100 overflow-hidden">
                 {recipe.imageThumbnailUrl ? (
                   <img
                     src={recipe.imageThumbnailUrl}
@@ -220,7 +240,7 @@ export default function Recipes() {
                   </div>
                 )}
               </div>
-              <div className="p-4">
+              <div className="rcard-body p-4">
                 <h2 className="font-display text-base font-semibold text-gray-800 mb-1 line-clamp-2 leading-snug">
                   {recipe.title}
                 </h2>
@@ -240,7 +260,7 @@ export default function Recipes() {
               </div>
             </Link>
 
-            <div className="absolute top-2.5 right-2.5 flex items-center bg-white/90 rounded-full px-2 py-1 shadow-sm">
+            <div className="rcard-fav absolute top-2.5 right-2.5 flex items-center bg-white/90 rounded-full px-2 py-1 shadow-sm">
               <FavoriteButton
                 recipeId={recipe._id}
                 initialFavorited={recipe.isFavorited ?? false}

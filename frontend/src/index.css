@@ -1,20 +1,43 @@
 @import "tailwindcss";
-@import url("https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Instrument+Sans:ital,wght@0,400..700;1,400&family=Young+Serif&display=swap");
+@import "./site.css";
 
 @theme {
-  --color-warm-50: #fdf8f3;
-  --color-warm-100: #faeee0;
-  --color-warm-200: #f5dcc1;
-  --color-warm-300: #eebd8a;
-  --color-warm-400: #e6a05e;
-  --color-warm-500: #df8a3c;
-  --color-warm-600: #c96f2e;
-  --color-warm-700: #a75728;
-  --color-warm-800: #874727;
-  --color-warm-900: #6d3b22;
+  --color-warm-50: #eef4ef;
+  --color-warm-100: #dfeae2;
+  --color-warm-200: #c6d9cf;
+  --color-warm-300: #86b5a3;
+  --color-warm-400: #3f8a70;
+  --color-warm-500: #2c6a55;
+  --color-warm-600: #1d5040;
+  --color-warm-700: #12382c;
+  --color-warm-800: #0c281f;
+  --color-warm-900: #081c16;
+  --color-gray-50: #f3f7f4;
+  --color-gray-100: #dfe8e1;
+  --color-gray-200: #c6d4c9;
+  --color-gray-300: #6b8578;
+  --color-gray-400: #567066;
+  --color-gray-500: #4a6559;
+  --color-gray-600: #395548;
+  --color-gray-700: #26463a;
+  --color-gray-800: #12382c;
+  --color-gray-900: #12382c;
+  --font-sans: "Instrument Sans", "Helvetica Neue", sans-serif;
+  --font-display: "Young Serif", Georgia, serif;
+  --radius-lg: 6px;
+  --radius-xl: 8px;
+  --radius-2xl: 8px;
+  --color-accent: #f5d565;
 
-  --font-sans: "Outfit", system-ui, sans-serif;
-  --font-display: "Playfair Display", Georgia, serif;
+  --text-xs: 0.8125rem;
+  --text-sm: 0.9375rem;
+  --text-base: 1.0625rem;
+  --text-lg: 1.25rem;
+  --text-2xl: 2.25rem;
+  --container-2xl: 48rem;
+  --container-4xl: 72rem;
+  --container-5xl: 72rem;
 }
 
 @layer base {
@@ -24,11 +47,8 @@
   }
 
   body {
-    @apply bg-warm-50 text-gray-800 font-sans leading-relaxed;
+    @apply bg-white text-gray-800 font-sans leading-relaxed;
     min-height: 100vh;
-    background-image:
-      radial-gradient(ellipse 65% 45% at 100% 0%, rgba(230, 160, 94, 0.10) 0%, transparent 100%),
-      radial-gradient(ellipse 45% 30% at 0% 100%, rgba(167, 87, 40, 0.07) 0%, transparent 100%);
   }
 
   ::selection {

@@ -8,10 +8,15 @@ import {
 } from "@nestjs/common"
 import { InjectModel } from "@nestjs/mongoose"
 import { Model, Types, isValidObjectId } from "mongoose"
-import { Collection } from "./entities/collection.entity"
+import { Collection, CollectionDocument } from "./entities/collection.entity"
 import { Recipe } from "../recipes/entities/recipe.entity"
 import { CreateCollectionDto } from "./dto/create-collection.dto"
 import { UpdateCollectionDto } from "./dto/update-collection.dto"
+
+function getFirstPhoto(recipes: Recipe[]): string | undefined {
+  const recipe = recipes.find((r) => r.imageMediumUrl || r.imageUrl)
+  return recipe?.imageMediumUrl || recipe?.imageUrl
+}
 
 @Injectable()
 export class CollectionsService {
@@ -22,7 +27,25 @@ export class CollectionsService {
 
   private validateObjectId(id: string): void {
     if (!isValidObjectId(id)) {
-      throw new BadRequestException("Invalid ID format")
+      throw new BadRequestException("Format d'identifiant invalide")
+    }
+  }
+
+  // The recipes in the order chosen by the owner, without the deleted ones
+  private async withRecipes(collection: CollectionDocument) {
+    const recipes = await this.recipeModel
+      .find({ _id: { $in: collection.recipeIds } })
+      .exec()
+    const recipeMap = new Map(recipes.map((r) => [r._id.toString(), r]))
+    const ordered = collection.recipeIds
+      .map((id) => recipeMap.get(id.toString()))
+      .filter((recipe) => recipe !== undefined)
+
+    return {
+      ...collection.toObject(),
+      recipeIds: ordered.map((recipe) => recipe._id),
+      coverImage: collection.coverImage || getFirstPhoto(ordered),
+      recipes: ordered
     }
   }
 
@@ -48,14 +71,32 @@ export class CollectionsService {
         .exec(),
       this.collectionModel.countDocuments(filter)
     ])
-    return { data, total }
+    return { data: await this.withCovers(data), total }
+  }
+
+  private async withCovers(collections: CollectionDocument[]) {
+    const recipes = await this.recipeModel
+      .find({ _id: { $in: collections.flatMap((c) => c.recipeIds) } })
+      .select("imageMediumUrl imageUrl")
+      .exec()
+    const recipeMap = new Map(recipes.map((r) => [r._id.toString(), r]))
+    return collections.map((collection) => {
+      const existing = collection.recipeIds
+        .map((id) => recipeMap.get(id.toString()))
+        .filter((recipe) => recipe !== undefined)
+      return {
+        ...collection.toObject(),
+        recipeIds: existing.map((recipe) => recipe._id),
+        coverImage: collection.coverImage || getFirstPhoto(existing)
+      }
+    })
   }
 
   async findOne(collectionId: string, requestUserId: string | undefined) {
     this.validateObjectId(collectionId)
     const safeId = new Types.ObjectId(collectionId)
     const collection = await this.collectionModel.findById(safeId).exec()
-    if (!collection) throw new NotFoundException("Collection not found")
+    if (!collection) throw new NotFoundException("Collection introuvable")
 
     const isOwner =
       requestUserId && collection.userId.toString() === requestUserId
@@ -63,28 +104,19 @@ export class CollectionsService {
       throw new UnauthorizedException()
     }
     if (!collection.isPublic && !isOwner) {
-      throw new ForbiddenException("Collection is private")
+      throw new ForbiddenException("Cette collection est privée")
     }
 
-    const recipes = await this.recipeModel
-      .find({ _id: { $in: collection.recipeIds } })
-      .exec()
-
-    const recipeMap = new Map(recipes.map((r) => [r._id.toString(), r]))
-    const orderedRecipes = collection.recipeIds
-      .map((id) => recipeMap.get(id.toString()))
-      .filter(Boolean)
-
-    return { ...collection.toObject(), recipes: orderedRecipes }
+    return this.withRecipes(collection)
   }
 
   async update(collectionId: string, userId: string, dto: UpdateCollectionDto) {
     this.validateObjectId(collectionId)
     const safeId = new Types.ObjectId(collectionId)
     const collection = await this.collectionModel.findById(safeId).exec()
-    if (!collection) throw new NotFoundException("Collection not found")
+    if (!collection) throw new NotFoundException("Collection introuvable")
     if (collection.userId.toString() !== userId) {
-      throw new ForbiddenException("Not the owner")
+      throw new ForbiddenException("Cette collection ne vous appartient pas")
     }
 
     if (dto.name !== undefined) collection.name = dto.name
@@ -100,9 +132,9 @@ export class CollectionsService {
     this.validateObjectId(collectionId)
     const safeId = new Types.ObjectId(collectionId)
     const collection = await this.collectionModel.findById(safeId).exec()
-    if (!collection) throw new NotFoundException("Collection not found")
+    if (!collection) throw new NotFoundException("Collection introuvable")
     if (collection.userId.toString() !== userId) {
-      throw new ForbiddenException("Not the owner")
+      throw new ForbiddenException("Cette collection ne vous appartient pas")
     }
     await this.collectionModel.findByIdAndDelete(safeId).exec()
     return { deleted: true }
@@ -117,31 +149,24 @@ export class CollectionsService {
     const collection = await this.collectionModel
       .findById(safeCollectionId)
       .exec()
-    if (!collection) throw new NotFoundException("Collection not found")
+    if (!collection) throw new NotFoundException("Collection introuvable")
     if (collection.userId.toString() !== userId) {
-      throw new ForbiddenException("Not the owner")
+      throw new ForbiddenException("Cette collection ne vous appartient pas")
     }
 
     const recipe = await this.recipeModel.findById(safeRecipeId).exec()
-    if (!recipe) throw new NotFoundException("Recipe not found")
+    if (!recipe) throw new NotFoundException("Recette introuvable")
 
     const alreadyIn = collection.recipeIds.some(
       (id) => id.toString() === safeRecipeId.toString()
     )
-    if (alreadyIn) throw new ConflictException("Recipe already in collection")
+    if (alreadyIn)
+      throw new ConflictException("Cette recette est déjà dans la collection")
 
     collection.recipeIds.push(safeRecipeId)
     await collection.save()
 
-    const recipes = await this.recipeModel
-      .find({ _id: { $in: collection.recipeIds } })
-      .exec()
-    const recipeMap = new Map(recipes.map((r) => [r._id.toString(), r]))
-    const orderedRecipes = collection.recipeIds
-      .map((id) => recipeMap.get(id.toString()))
-      .filter(Boolean)
-
-    return { ...collection.toObject(), recipes: orderedRecipes }
+    return this.withRecipes(collection)
   }
 
   async removeRecipe(collectionId: string, userId: string, recipeId: string) {
@@ -152,9 +177,9 @@ export class CollectionsService {
     const collection = await this.collectionModel
       .findById(safeCollectionId)
       .exec()
-    if (!collection) throw new NotFoundException("Collection not found")
+    if (!collection) throw new NotFoundException("Collection introuvable")
     if (collection.userId.toString() !== userId) {
-      throw new ForbiddenException("Not the owner")
+      throw new ForbiddenException("Cette collection ne vous appartient pas")
     }
 
     collection.recipeIds = collection.recipeIds.filter(
@@ -162,14 +187,32 @@ export class CollectionsService {
     )
     await collection.save()
 
-    const recipes = await this.recipeModel
-      .find({ _id: { $in: collection.recipeIds } })
-      .exec()
-    const recipeMap = new Map(recipes.map((r) => [r._id.toString(), r]))
-    const orderedRecipes = collection.recipeIds
-      .map((id) => recipeMap.get(id.toString()))
-      .filter(Boolean)
+    return this.withRecipes(collection)
+  }
 
-    return { ...collection.toObject(), recipes: orderedRecipes }
+  async reorder(collectionId: string, userId: string, recipeIds: string[]) {
+    this.validateObjectId(collectionId)
+    const collection = await this.collectionModel
+      .findById(new Types.ObjectId(collectionId))
+      .exec()
+    if (!collection) throw new NotFoundException("Collection introuvable")
+    if (collection.userId.toString() !== userId) {
+      throw new ForbiddenException("Cette collection ne vous appartient pas")
+    }
+
+    const current = collection.recipeIds.map(String)
+    if (!recipeIds.every((id) => current.includes(id))) {
+      throw new BadRequestException(
+        "Cette recette n'est pas dans la collection"
+      )
+    }
+    // A recipe added meanwhile in another tab stays, at the end
+    const rest = current.filter((id) => !recipeIds.includes(id))
+    collection.recipeIds = [...recipeIds, ...rest].map(
+      (id) => new Types.ObjectId(id)
+    )
+    await collection.save()
+
+    return this.withRecipes(collection)
   }
 }

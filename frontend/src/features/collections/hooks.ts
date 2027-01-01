@@ -30,11 +30,6 @@ export function useMyCollections() {
     return created
   }
 
-  async function removeCollection(collectionId: string) {
-    await collectionsApi.remove(collectionId)
-    setCollections((prev) => prev.filter((c) => c._id !== collectionId))
-  }
-
   async function addRecipeToCollection(collectionId: string, recipeId: string) {
     return collectionsApi.addRecipe(collectionId, recipeId)
   }
@@ -44,7 +39,6 @@ export function useMyCollections() {
     loading,
     error,
     createCollection,
-    removeCollection,
     addRecipeToCollection,
     refresh: load
   }
@@ -90,12 +84,34 @@ export function useCollection(collectionId: string) {
     setCollection(updated)
   }
 
+  async function addRecipe(recipeId: string) {
+    setCollection(await collectionsApi.addRecipe(collectionId, recipeId))
+  }
+
+  async function moveRecipe(from: number, to: number) {
+    if (!collection || from === to) return
+    const recipes = [...collection.recipes]
+    recipes.splice(to, 0, ...recipes.splice(from, 1))
+    setCollection({ ...collection, recipes })
+    try {
+      await collectionsApi.reorder(
+        collectionId,
+        recipes.map(({ _id }) => _id)
+      )
+    } catch (err) {
+      setCollection(collection)
+      throw err
+    }
+  }
+
   return {
     collection,
     loading,
     error,
     updateCollection,
+    addRecipe,
     removeRecipe,
+    moveRecipe,
     refresh: load
   }
 }

@@ -169,7 +169,8 @@ export default function CookingSession({ recipe, servings }: Props) {
 
   return (
     <div
-      className={`fixed inset-0 z-50 flex flex-col ${
+      data-dark={isDark || undefined}
+      className={`cook fixed inset-0 z-50 flex flex-col ${
         isDark ? "bg-gray-950 text-white" : "bg-white text-gray-900"
       }`}
     >

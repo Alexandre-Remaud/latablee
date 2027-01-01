@@ -1,6 +1,11 @@
+import type { ReactNode } from "react"
 import { describe, it, expect, vi, beforeEach } from "vitest"
 import { render, screen } from "@testing-library/react"
 import ReviewList from "./ReviewList"
+
+vi.mock("@tanstack/react-router", () => ({
+  Link: ({ children }: { children: ReactNode }) => <a href="/">{children}</a>
+}))
 
 vi.mock("@/features/auth/hooks", () => ({
   useAuth: vi.fn()

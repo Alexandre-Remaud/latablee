@@ -1,4 +1,5 @@
 import { useState } from "react"
+import { Link } from "@tanstack/react-router"
 import { useAuth } from "@/features/auth/hooks"
 import { useSubmitReview } from "./hooks"
 import StarRating from "./StarRating"
@@ -104,7 +105,17 @@ export default function ReviewList({
                     )}
                     <div>
                       <p className="text-sm font-medium text-gray-800">
-                        {review.user?.name ?? "Utilisateur"}
+                        {review.user ? (
+                          <Link
+                            to="/users/$id"
+                            params={{ id: review.userId }}
+                            className="hover:text-warm-600 transition-colors"
+                          >
+                            {review.user.name}
+                          </Link>
+                        ) : (
+                          "Utilisateur"
+                        )}
                       </p>
                       <p className="text-xs text-gray-400">
                         {formatDate(review.createdAt)}

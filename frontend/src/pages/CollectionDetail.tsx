@@ -1,14 +1,33 @@
-import { useParams } from "@tanstack/react-router"
-import { useCollection } from "@/features/collections/hooks"
-import { useAuth } from "@/features/auth/hooks"
-import { uploadService } from "@/features/upload/api"
-import { Link } from "@tanstack/react-router"
+import { useState } from "react"
+import { useNavigate, useParams } from "@tanstack/react-router"
 import toast from "react-hot-toast"
+import ConfirmDialog from "@/components/ConfirmDialog"
+import Modal from "@/components/Modal"
+import { useAuth } from "@/features/auth/hooks"
+import { collectionsApi } from "@/features/collections/api"
+import CollectionRecipes from "@/features/collections/components/CollectionRecipes"
+import EditCollectionModal from "@/features/collections/components/EditCollectionModal"
+import { useCollection } from "@/features/collections/hooks"
+import { uploadService } from "@/features/upload/api"
+import type { Recipe } from "@recipes/contract"
+import RecipePicker from "@recipes/RecipePicker"
+
+const ACTION_CLASS =
+  "px-4 py-2 text-sm font-medium text-gray-700 border border-gray-200 rounded-xl hover:bg-gray-50 transition-colors"
 
 export default function CollectionDetail() {
   const { collectionId } = useParams({ from: "/collections/$collectionId" })
-  const { collection, loading, error, removeRecipe, updateCollection } =
-    useCollection(collectionId)
+  const {
+    collection,
+    loading,
+    error,
+    addRecipe,
+    removeRecipe,
+    moveRecipe,
+    updateCollection
+  } = useCollection(collectionId)
+  const [dialog, setDialog] = useState<"add" | "edit" | "delete" | null>(null)
+  const navigate = useNavigate()
   const { user } = useAuth()
 
   if (loading) {
@@ -29,6 +48,7 @@ export default function CollectionDetail() {
 
   if (!collection) return null
 
+  const closeDialog = () => setDialog(null)
   const isOwner = user?._id === collection.userId
 
   async function handleShare() {
@@ -48,6 +68,44 @@ export default function CollectionDetail() {
           ? "Collection rendue privée"
           : "Collection rendue publique"
       )
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Erreur")
+    }
+  }
+
+  async function handleAdd(recipe: Recipe) {
+    try {
+      await addRecipe(recipe._id)
+      toast.success(`${recipe.title} ajoutée à la collection`)
+      setDialog(null)
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Erreur")
+    }
+  }
+
+  async function handleMove(from: number, to: number) {
+    try {
+      await moveRecipe(from, to)
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Erreur")
+    }
+  }
+
+  async function handleEdit(data: { name: string; description: string }) {
+    try {
+      await updateCollection(data)
+      toast.success("Collection modifiée")
+      setDialog(null)
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Erreur")
+    }
+  }
+
+  async function handleDelete() {
+    try {
+      await collectionsApi.remove(collectionId)
+      toast.success("Collection supprimée")
+      await navigate({ to: "/collections" })
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Erreur")
     }
@@ -115,134 +173,103 @@ export default function CollectionDetail() {
       </div>
 
       {/* Header */}
-      <div className="flex items-start justify-between mb-2">
+      <div className="flex flex-wrap items-start justify-between gap-4 mb-8">
         <div>
-          <div className="flex items-center gap-3 mb-1">
-            <span className="w-6 h-px bg-warm-400" />
-            <h1 className="font-display text-2xl font-bold text-gray-800">
-              {collection.name}
-            </h1>
-            {collection.isPublic && (
-              <span className="text-xs font-medium text-warm-700 bg-warm-100 px-2 py-0.5 rounded-full">
-                Publique
-              </span>
-            )}
-          </div>
+          <h1 className="font-display text-2xl text-gray-800">
+            {collection.name}
+          </h1>
           {collection.description && (
-            <p className="text-sm text-gray-500 ml-9">
-              {collection.description}
-            </p>
+            <p className="text-gray-600 mt-1">{collection.description}</p>
           )}
+          <p className="text-sm text-gray-500 mt-1">
+            {collection.recipes.length} recette
+            {collection.recipes.length !== 1 ? "s" : ""}
+            {collection.isPublic ? ", publique" : ", privée"}
+          </p>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           {isOwner && (
             <button
               type="button"
-              onClick={handleTogglePublic}
-              className="text-xs text-gray-400 hover:text-warm-600 transition-colors"
+              onClick={() => setDialog("add")}
+              className="px-4 py-2 text-sm font-medium text-white bg-warm-600 rounded-xl hover:bg-warm-700 transition-colors"
             >
-              {collection.isPublic ? "Rendre privée" : "Rendre publique"}
+              Ajouter une recette
             </button>
           )}
           {collection.isPublic && (
             <button
               type="button"
               onClick={handleShare}
-              className="flex items-center gap-1 text-sm text-gray-400 hover:text-warm-600 transition-colors"
-              aria-label="Partager"
+              className={ACTION_CLASS}
             >
-              <svg
-                width="16"
-                height="16"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              >
-                <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8" />
-                <polyline points="16 6 12 2 8 6" />
-                <line x1="12" x2="12" y1="2" y2="15" />
-              </svg>
               Partager
             </button>
+          )}
+          {isOwner && (
+            <>
+              <button
+                type="button"
+                onClick={handleTogglePublic}
+                className={ACTION_CLASS}
+              >
+                {collection.isPublic ? "Rendre privée" : "Rendre publique"}
+              </button>
+              <button
+                type="button"
+                onClick={() => setDialog("edit")}
+                className={ACTION_CLASS}
+              >
+                Modifier
+              </button>
+              <button
+                type="button"
+                onClick={() => setDialog("delete")}
+                className="px-4 py-2 text-sm font-medium text-red-600 border border-red-200 rounded-xl hover:bg-red-50 transition-colors"
+              >
+                Supprimer
+              </button>
+            </>
           )}
         </div>
       </div>
 
-      <p className="text-xs text-gray-400 ml-9 mb-6">
-        {collection.recipes.length} recette
-        {collection.recipes.length !== 1 ? "s" : ""}
-      </p>
-
-      {/* Recipe grid */}
       {collection.recipes.length === 0 ? (
-        <div className="text-center py-16 text-gray-400 text-sm">
+        <p className="text-center py-16 text-gray-500">
           Aucune recette dans cette collection.
-        </div>
+        </p>
       ) : (
-        <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
-          {collection.recipes.map((recipe) => (
-            <div key={recipe._id} className="relative group">
-              <Link
-                to="/recipes/$id"
-                params={{ id: recipe._id }}
-                className="block rounded-2xl overflow-hidden border border-gray-100 hover:border-warm-300 transition-all duration-150 bg-white"
-              >
-                <div className="aspect-[4/3] bg-warm-50 overflow-hidden">
-                  {recipe.thumbnailUrl || recipe.imageUrl ? (
-                    <img
-                      src={recipe.thumbnailUrl ?? recipe.imageUrl}
-                      alt={recipe.title}
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                    />
-                  ) : (
-                    <div className="w-full h-full flex items-center justify-center text-warm-200">
-                      <svg
-                        width="32"
-                        height="32"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="1.5"
-                        strokeLinecap="round"
-                      >
-                        <path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Z" />
-                        <path d="M12 8v4l3 3" />
-                      </svg>
-                    </div>
-                  )}
-                </div>
-                <div className="p-3">
-                  <p className="text-sm font-medium text-gray-800 truncate">
-                    {recipe.title}
-                  </p>
-                </div>
-              </Link>
-              {isOwner && (
-                <button
-                  type="button"
-                  onClick={() => handleRemoveRecipe(recipe._id)}
-                  className="absolute top-2 left-2 w-6 h-6 bg-white/90 rounded-full flex items-center justify-center text-gray-400 hover:text-red-500 transition-colors opacity-0 group-hover:opacity-100"
-                  aria-label="Retirer de la collection"
-                >
-                  <svg
-                    width="12"
-                    height="12"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2.5"
-                    strokeLinecap="round"
-                  >
-                    <path d="M18 6 6 18M6 6l12 12" />
-                  </svg>
-                </button>
-              )}
-            </div>
-          ))}
-        </div>
+        <CollectionRecipes
+          recipes={collection.recipes}
+          isOwner={isOwner}
+          onMove={handleMove}
+          onRemove={handleRemoveRecipe}
+        />
+      )}
+
+      {dialog === "add" && (
+        <Modal title="Ajouter une recette" onClose={closeDialog}>
+          <RecipePicker
+            excludedIds={collection.recipes.map(({ _id }) => _id)}
+            onSelect={handleAdd}
+          />
+        </Modal>
+      )}
+      {dialog === "edit" && (
+        <EditCollectionModal
+          name={collection.name}
+          description={collection.description}
+          onSave={handleEdit}
+          onClose={closeDialog}
+        />
+      )}
+      {dialog === "delete" && (
+        <ConfirmDialog
+          title="Supprimer la collection"
+          message="Les recettes qu'elle contient ne sont pas supprimées."
+          onConfirm={handleDelete}
+          onCancel={closeDialog}
+        />
       )}
     </div>
   )

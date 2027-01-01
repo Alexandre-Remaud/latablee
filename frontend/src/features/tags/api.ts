@@ -10,6 +10,13 @@ export const tagsService = {
     })
   },
 
+  async deleteTag(name: string) {
+    return apiFetch<{ affectedRecipes: number }>(
+      `${API_URL}/tags/${encodeURIComponent(name)}`,
+      { method: "DELETE", credentials: "include" }
+    )
+  },
+
   async getPopularTags(): Promise<Tag[]> {
     return apiFetch<Tag[]>(`${API_URL}/tags/popular`, {
       credentials: "include"

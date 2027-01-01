@@ -3,6 +3,7 @@ import { useForm, useFieldArray } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useNavigate } from "@tanstack/react-router"
 import toast from "react-hot-toast"
+import { useAuth } from "@/features/auth/hooks"
 import { recipeFormSchema, type RecipeFormData } from "@recipes/schema"
 import { createIngredient } from "@recipes/factories/ingredient.factory"
 import { createStep } from "@recipes/factories/step.factory"
@@ -12,6 +13,9 @@ import { recipeToFormData } from "@recipes/recipeToFormData"
 
 export function useRecipeForm(recipeId?: string) {
   const navigate = useNavigate()
+  const { user } = useAuth()
+  const userId = user?._id
+  const isAdmin = user?.role === "admin"
   const isEditMode = Boolean(recipeId)
   const [isLoading, setIsLoading] = useState(isEditMode)
   const [hadImage, setHadImage] = useState(false)
@@ -38,17 +42,27 @@ export function useRecipeForm(recipeId?: string) {
     recipeService
       .getRecipe(recipeId)
       .then((recipe) => {
+        if (recipe.userId !== userId && !isAdmin) {
+          toast.error("Vous ne pouvez modifier que vos propres recettes")
+          void navigate({
+            to: "/recipes/$id",
+            params: { id: recipeId },
+            replace: true
+          })
+          return
+        }
         const formData = recipeToFormData(recipe)
         setHadImage(Boolean(formData.image))
         form.reset(formData)
+        setIsLoading(false)
       })
       .catch((err) => {
         toast.error(
           err instanceof Error ? err.message : "Erreur lors du chargement"
         )
+        void navigate({ to: "/recipes", replace: true })
       })
-      .finally(() => setIsLoading(false))
-  }, [recipeId, form])
+  }, [recipeId, form, userId, isAdmin, navigate])
 
   const ingredients = useFieldArray({
     control: form.control,

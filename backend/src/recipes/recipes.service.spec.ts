@@ -141,6 +141,30 @@ describe("RecipesService", () => {
   })
 
   describe("findAll", () => {
+    it("sorts by date, or by rating on request, in a stable order", async () => {
+      mockRecipeModel.find.mockReturnValue(mockFind([]))
+      mockRecipeModel.countDocuments.mockResolvedValue(0)
+
+      await service.findAll()
+      await service.findAll(
+        undefined,
+        undefined,
+        0,
+        20,
+        undefined,
+        undefined,
+        "rating"
+      )
+
+      const orders = mockSortFn.mock.calls.map(([sort]) =>
+        Object.keys(sort as object)
+      )
+      expect(orders).toEqual([
+        ["createdAt", "_id"],
+        ["averageRating", "ratingsCount", "createdAt", "_id"]
+      ])
+    })
+
     it("should return paginated recipes with total when no category", async () => {
       const recipes = [mockRecipe]
       mockRecipeModel.find.mockReturnValue(mockFind(recipes))

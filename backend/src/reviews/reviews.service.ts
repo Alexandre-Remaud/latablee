@@ -24,7 +24,7 @@ export class ReviewsService {
 
   private validateObjectId(id: string): void {
     if (!isValidObjectId(id)) {
-      throw new BadRequestException("Invalid ID format")
+      throw new BadRequestException("Format d'identifiant invalide")
     }
   }
 
@@ -33,11 +33,13 @@ export class ReviewsService {
 
     const recipe = await this.recipeModel.findById(recipeId).exec()
     if (!recipe) {
-      throw new NotFoundException("Recipe not found")
+      throw new NotFoundException("Recette introuvable")
     }
 
     if (recipe.userId && recipe.userId.toString() === userId) {
-      throw new ForbiddenException("Cannot review your own recipe")
+      throw new ForbiddenException(
+        "Vous ne pouvez pas noter votre propre recette"
+      )
     }
 
     const existing = await this.reviewModel
@@ -48,7 +50,9 @@ export class ReviewsService {
       .exec()
 
     if (existing) {
-      throw new ConflictException("You have already reviewed this recipe")
+      throw new ConflictException(
+        "Vous avez déjà donné votre avis sur cette recette"
+      )
     }
 
     const review = await this.reviewModel.create({
@@ -68,11 +72,13 @@ export class ReviewsService {
 
     const review = await this.reviewModel.findById(reviewId).exec()
     if (!review) {
-      throw new NotFoundException("Review not found")
+      throw new NotFoundException("Avis introuvable")
     }
 
     if (review.userId.toString() !== userId) {
-      throw new ForbiddenException("You can only edit your own reviews")
+      throw new ForbiddenException(
+        "Vous ne pouvez modifier que vos propres avis"
+      )
     }
 
     if (dto.rating !== undefined) review.rating = dto.rating
@@ -90,11 +96,13 @@ export class ReviewsService {
 
     const review = await this.reviewModel.findById(reviewId).exec()
     if (!review) {
-      throw new NotFoundException("Review not found")
+      throw new NotFoundException("Avis introuvable")
     }
 
     if (review.userId.toString() !== userId && role !== Role.ADMIN) {
-      throw new ForbiddenException("You can only delete your own reviews")
+      throw new ForbiddenException(
+        "Vous ne pouvez supprimer que vos propres avis"
+      )
     }
 
     const recipeId = review.recipeId
