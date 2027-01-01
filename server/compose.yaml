@@ -28,6 +28,10 @@ services:
       JWT_SECRET: ${JWT_SECRET}
       FRONTEND_URL: ${APP_URL}
       BACKEND_URL: ${APP_URL}/api
+      SMTP_HOST: smtp.mail.ovh.net
+      # Without them, the site sends no email and does not ask to confirm the addresses
+      MAIL_ADDRESS: ${MAIL_ADDRESS:-}
+      MAIL_PASSWORD: ${MAIL_PASSWORD:-}
       # Caddy
       TRUST_PROXY: 1
     volumes:

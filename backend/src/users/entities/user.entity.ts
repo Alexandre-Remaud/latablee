@@ -11,6 +11,11 @@ export class User {
   @Prop({ required: true, unique: true })
   email: string
 
+  // Only `false` blocks the account. Nothing is set on the accounts created before
+  // the confirmation by email, or while the site could not send any.
+  @Prop()
+  emailVerified?: boolean
+
   @Prop({ required: true })
   password: string
 

@@ -1,9 +1,15 @@
 import { Test, TestingModule } from "@nestjs/testing"
 import { getModelToken } from "@nestjs/mongoose"
 import { JwtService } from "@nestjs/jwt"
-import { ConflictException, UnauthorizedException } from "@nestjs/common"
+import {
+  ConflictException,
+  ForbiddenException,
+  UnauthorizedException
+} from "@nestjs/common"
 import * as bcrypt from "bcrypt"
 import { createHash } from "node:crypto"
+import { MailService } from "../mail/mail.service"
+import { AccountLinksService } from "./account-links.service"
 import { AuthService } from "./auth.service"
 import { User } from "../users/entities/user.entity"
 import { RefreshToken } from "./entities/refresh-token.entity"
@@ -19,6 +25,8 @@ describe("AuthService", () => {
   let service: AuthService
   let userModel: Record<string, jest.Mock>
   let refreshTokenModel: Record<string, jest.Mock>
+  const mail = { isAvailable: jest.fn(), claim: jest.fn() }
+  const accountLinks = { sendConfirmation: jest.fn(), revokeAll: jest.fn() }
   let jwtService: { sign: jest.Mock; verify: jest.Mock }
 
   const mockUserId = new Types.ObjectId()
@@ -39,7 +47,12 @@ describe("AuthService", () => {
   }
 
   beforeEach(async () => {
+    mail.isAvailable.mockReset().mockReturnValue(false)
+    mail.claim.mockReset()
+    accountLinks.sendConfirmation.mockReset()
+    accountLinks.revokeAll.mockReset()
     userModel = {
+      deleteOne: jest.fn(),
       exists: jest.fn().mockReturnValue({ lean: jest.fn() }),
       create: jest.fn(),
       findOne: jest.fn(),
@@ -63,7 +76,9 @@ describe("AuthService", () => {
           provide: getModelToken(RefreshToken.name),
           useValue: refreshTokenModel
         },
-        { provide: JwtService, useValue: jwtService }
+        { provide: JwtService, useValue: jwtService },
+        { provide: MailService, useValue: mail },
+        { provide: AccountLinksService, useValue: accountLinks }
       ]
     }).compile()
 
@@ -86,6 +101,7 @@ describe("AuthService", () => {
         name: "Test User"
       })
 
+      if ("confirmationSent" in result) throw new Error("No session")
       expect(result.user).toBeDefined()
       expect(result.user).not.toHaveProperty("password")
       expect(result.user).not.toHaveProperty("__v")
@@ -97,6 +113,55 @@ describe("AuthService", () => {
           name: "Test User"
         })
       )
+      expect(userModel.create).not.toHaveBeenCalledWith(
+        expect.objectContaining({ emailVerified: false })
+      )
+    })
+
+    describe("when the site can send emails", () => {
+      const dto = {
+        email: "test@example.com",
+        password: "Password1",
+        name: "Test User"
+      }
+
+      beforeEach(() => {
+        mail.isAvailable.mockReturnValue(true)
+        userModel.exists.mockReturnValue({
+          lean: jest.fn().mockResolvedValue(null)
+        })
+        userModel.create.mockResolvedValue(mockUser)
+      })
+
+      it("should send a link instead of opening a session", async () => {
+        const result = await service.register(dto)
+
+        expect(result).toEqual({ confirmationSent: true })
+        expect(userModel.create).toHaveBeenCalledWith(
+          expect.objectContaining({ emailVerified: false })
+        )
+        expect(accountLinks.sendConfirmation).toHaveBeenCalledWith(
+          mockUser,
+          "test@example.com"
+        )
+        expect(refreshTokenModel.create).not.toHaveBeenCalled()
+      })
+
+      it("should not keep the account when the email cannot be sent", async () => {
+        accountLinks.sendConfirmation.mockRejectedValue(new Error("SMTP"))
+
+        await expect(service.register(dto)).rejects.toThrow("SMTP")
+        expect(userModel.deleteOne).toHaveBeenCalledWith({ _id: mockUserId })
+      })
+
+      it("should not create an account above the limit of emails", async () => {
+        mail.claim.mockImplementation(() => {
+          throw new Error("limit")
+        })
+
+        await expect(service.register(dto)).rejects.toThrow("limit")
+        expect(userModel.create).not.toHaveBeenCalled()
+      })
     })
 
     it("should throw ConflictException if email already exists", async () => {
@@ -147,6 +212,17 @@ describe("AuthService", () => {
       await expect(
         service.login({ email: "test@example.com", password: "Wrong1234" })
       ).rejects.toThrow(UnauthorizedException)
+    })
+
+    it("should refuse an account whose address is not confirmed", async () => {
+      userModel.findOne.mockResolvedValue({ ...mockUser, emailVerified: false })
+      ;(bcrypt.compare as jest.Mock).mockResolvedValue(true)
+      const dto = { email: "test@example.com", password: "Password1" }
+
+      await expect(service.login(dto)).rejects.toThrow(ForbiddenException)
+      // Without the right password, nothing tells that the account exists
+      ;(bcrypt.compare as jest.Mock).mockResolvedValue(false)
+      await expect(service.login(dto)).rejects.toThrow(UnauthorizedException)
     })
 
     it("should keep the sessions of the other devices", async () => {
@@ -257,6 +333,7 @@ describe("AuthService", () => {
       expect(refreshTokenModel.deleteMany).toHaveBeenCalledWith({
         userId: mockUserId.toString()
       })
+      expect(accountLinks.revokeAll).toHaveBeenCalledWith(mockUserId.toString())
       expect(refreshTokenModel.create).toHaveBeenCalledTimes(1)
       expect(result).toEqual({
         accessToken: "mock-token",

@@ -3,11 +3,13 @@ import { useForm } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { Link, useNavigate } from "@tanstack/react-router"
 import toast from "react-hot-toast"
+import ConfirmationNotice from "@/features/auth/ConfirmationNotice"
 import { useAuth } from "@/features/auth/hooks"
 import { registerSchema, type RegisterFormData } from "@/features/auth/schema"
 
 export default function RegisterPage() {
   const [isLoading, setIsLoading] = useState(false)
+  const [unconfirmedEmail, setUnconfirmedEmail] = useState<string | null>(null)
   const { register: registerUser } = useAuth()
   const navigate = useNavigate()
 
@@ -22,7 +24,15 @@ export default function RegisterPage() {
   async function onSubmit(data: RegisterFormData) {
     setIsLoading(true)
     try {
-      await registerUser(data.email, data.password, data.name)
+      const isLoggedIn = await registerUser(
+        data.email,
+        data.password,
+        data.name
+      )
+      if (!isLoggedIn) {
+        setUnconfirmedEmail(data.email)
+        return
+      }
       toast.success("Compte créé avec succès")
       navigate({ to: "/" })
     } catch (error) {
@@ -32,6 +42,17 @@ export default function RegisterPage() {
     } finally {
       setIsLoading(false)
     }
+  }
+
+  if (unconfirmedEmail) {
+    return (
+      <div className="auth mx-auto max-w-md px-4 py-12">
+        <h1 className="mb-8 text-3xl font-bold text-gray-900">
+          Plus qu&apos;un clic
+        </h1>
+        <ConfirmationNotice email={unconfirmedEmail} />
+      </div>
+    )
   }
 
   return (

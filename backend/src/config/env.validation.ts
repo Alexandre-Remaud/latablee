@@ -16,6 +16,11 @@ const envSchema = z.object({
   FRONTEND_DIR: z.string().optional(),
   TRUST_PROXY: z.coerce.number().int().min(0).default(0),
   JWT_SECRET: z.string().min(32),
+  // The mailbox that sends the emails, over TLS. Without it, no email is sent.
+  SMTP_HOST: z.string().optional(),
+  SMTP_PORT: z.coerce.number().int().min(1).max(65535).default(465),
+  MAIL_ADDRESS: z.union([z.email(), z.literal("")]).optional(),
+  MAIL_PASSWORD: z.string().optional(),
   STORAGE_PROVIDER: z.enum(["local", "s3"]).default("local"),
   S3_BUCKET: z.string().optional(),
   S3_REGION: z.string().optional(),

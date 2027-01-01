@@ -112,10 +112,10 @@ export default function MyProfile() {
     newEmail: string
     password: string
   }) {
-    await profileApi.changeEmail(data)
+    const { message } = await profileApi.changeEmail(data)
     await refreshUser()
     setShowChangeEmail(false)
-    toast.success("Email mis à jour")
+    toast.success(message)
   }
 
   async function handleChangePassword(data: {

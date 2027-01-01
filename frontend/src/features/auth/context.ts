@@ -5,7 +5,8 @@ export interface AuthContextType {
   user: User | null
   isLoading: boolean
   login: (email: string, password: string) => Promise<void>
-  register: (email: string, password: string, name: string) => Promise<void>
+  /** Tells whether the user is logged in, or must first confirm the address. */
+  register: (email: string, password: string, name: string) => Promise<boolean>
   logout: () => Promise<void>
   refreshUser: () => Promise<void>
 }

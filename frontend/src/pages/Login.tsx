@@ -3,11 +3,14 @@ import { useForm } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { Link, useNavigate } from "@tanstack/react-router"
 import toast from "react-hot-toast"
+import ConfirmationNotice from "@/features/auth/ConfirmationNotice"
 import { useAuth } from "@/features/auth/hooks"
+import { ApiError } from "@/lib/api-client"
 import { loginSchema, type LoginFormData } from "@/features/auth/schema"
 
 export default function LoginPage() {
   const [isLoading, setIsLoading] = useState(false)
+  const [unconfirmedEmail, setUnconfirmedEmail] = useState<string | null>(null)
   const { login } = useAuth()
   const navigate = useNavigate()
 
@@ -21,11 +24,17 @@ export default function LoginPage() {
 
   async function onSubmit(data: LoginFormData) {
     setIsLoading(true)
+    setUnconfirmedEmail(null)
     try {
       await login(data.email, data.password)
       toast.success("Connexion réussie")
       navigate({ to: "/" })
     } catch (error) {
+      // The password is right, but the address is not confirmed yet
+      if (error instanceof ApiError && error.status === 403) {
+        setUnconfirmedEmail(data.email)
+        return
+      }
       toast.error(
         error instanceof Error ? error.message : "Erreur de connexion"
       )
@@ -37,6 +46,12 @@ export default function LoginPage() {
   return (
     <div className="auth mx-auto max-w-md px-4 py-12">
       <h1 className="mb-8 text-3xl font-bold text-gray-900">Connexion</h1>
+
+      {unconfirmedEmail && (
+        <div className="mb-8">
+          <ConfirmationNotice email={unconfirmedEmail} />
+        </div>
+      )}
 
       <form
         onSubmit={handleSubmit(onSubmit)}
@@ -84,6 +99,12 @@ export default function LoginPage() {
               {errors.password.message}
             </p>
           )}
+          <Link
+            to="/forgot-password"
+            className="mt-3 inline-block text-sm font-medium text-warm-600 hover:text-warm-500"
+          >
+            Mot de passe oublié ?
+          </Link>
         </div>
 
         <button

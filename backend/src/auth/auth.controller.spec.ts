@@ -1,6 +1,8 @@
 import { Test, TestingModule } from "@nestjs/testing"
 import { HttpStatus } from "@nestjs/common"
 import { AuthController } from "./auth.controller"
+import { MailService } from "../mail/mail.service"
+import { AccountLinksService } from "./account-links.service"
 import { AuthService } from "./auth.service"
 import { Role } from "./role.enum"
 import type { Response, Request } from "express"
@@ -22,6 +24,11 @@ import {
 describe("AuthController", () => {
   let controller: AuthController
   let authService: Record<string, jest.Mock>
+  const mail = { assertAvailable: jest.fn() }
+  const accountLinks = {
+    sendPasswordReset: jest.fn(),
+    resendConfirmation: jest.fn()
+  }
 
   const mockRes = {
     cookie: jest.fn(),
@@ -48,14 +55,43 @@ describe("AuthController", () => {
 
     const module: TestingModule = await Test.createTestingModule({
       controllers: [AuthController],
-      providers: [{ provide: AuthService, useValue: authService }]
+      providers: [
+        { provide: AuthService, useValue: authService },
+        { provide: AccountLinksService, useValue: accountLinks },
+        { provide: MailService, useValue: mail }
+      ]
     }).compile()
 
     controller = module.get<AuthController>(AuthController)
     jest.clearAllMocks()
   })
 
+  describe("forgotPassword", () => {
+    it("should answer the same when nothing can be sent", async () => {
+      accountLinks.sendPasswordReset.mockResolvedValueOnce(undefined)
+      const sent = controller.forgotPassword({ email: "a@example.com" })
+      accountLinks.sendPasswordReset.mockRejectedValueOnce(new Error("limit"))
+      const notSent = controller.forgotPassword({ email: "b@example.com" })
+      await Promise.resolve()
+
+      expect(notSent).toEqual(sent)
+    })
+  })
+
   describe("register", () => {
+    it("should not set cookies while the address is not confirmed", async () => {
+      authService.register.mockResolvedValue({ confirmationSent: true })
+
+      const result = await controller.register(
+        { email: "test@example.com", password: "Password1", name: "Test" },
+        mockRes
+      )
+
+      expect(result).toEqual({ confirmationSent: true })
+      expect(setAuthCookies).not.toHaveBeenCalled()
+      expect(setRefreshCookie).not.toHaveBeenCalled()
+    })
+
     it("should register and set cookies", async () => {
       authService.register.mockResolvedValue({
         user: mockUser,

@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest"
-import { registerSchema, loginSchema } from "./schema"
+import { registerSchema, loginSchema, resetPasswordSchema } from "./schema"
 
 describe("registerSchema", () => {
   it("should accept valid registration data", () => {
@@ -72,5 +72,16 @@ describe("loginSchema", () => {
   it("should reject missing fields", () => {
     const result = loginSchema.safeParse({})
     expect(result.success).toBe(false)
+  })
+})
+
+describe("resetPasswordSchema", () => {
+  it("should ask for a strong password, typed twice", () => {
+    const isValid = (password: string, confirmation = password) =>
+      resetPasswordSchema.safeParse({ password, confirmation }).success
+
+    expect(isValid("Password1")).toBe(true)
+    expect(isValid("password1")).toBe(false)
+    expect(isValid("Password1", "Password2")).toBe(false)
   })
 })
