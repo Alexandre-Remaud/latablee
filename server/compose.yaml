@@ -10,7 +10,7 @@ x-tools: &tools
   <<: *restrictions
   # Compose cannot write the scripts below in a read-only container
   read_only: false
-  image: mongo:8
+  image: mongo:7.0
   user: 1000:1000
   volumes:
     - ./data:/data
@@ -52,7 +52,8 @@ services:
   # Only reachable by the services of this file
   mongo:
     <<: *restrictions
-    image: mongo:8
+    # MongoDB 8 refuses to start on the Linux 7.0.0 of the server (SERVER-125742)
+    image: mongo:7.0
     user: mongodb
     command: [--quiet, --wiredTigerCacheSizeGB, '0.25', --bind_ip_all]
     restart: unless-stopped
@@ -109,7 +110,7 @@ configs:
       [ -f "$$copy" ] || { echo "No such copy: $$1" >&2; exit 1; }
       bash /backup.sh "before-restore-$$(date -u +%Y-%m-%dT%H-%M-%S)"
       mongorestore --quiet --host mongo --drop --gzip --archive="$$copy"
-      cp -r --update=none /backups/uploads/. /data/uploads/
+      cp -rn /backups/uploads/. /data/uploads/
       echo "Restored: $$1"
 
 volumes:
