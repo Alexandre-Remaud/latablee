@@ -20,3 +20,6 @@ export interface AuthResponse {
   user: User
   accessToken: string
 }
+
+/** Without a user, the address must first be confirmed by email. */
+export type RegisterResponse = AuthResponse | { confirmationSent: true }

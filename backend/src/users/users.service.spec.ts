@@ -8,6 +8,8 @@ import {
 } from "@nestjs/common"
 import * as bcrypt from "bcrypt"
 import { Types } from "mongoose"
+import { AccountLinksService } from "../auth/account-links.service"
+import { MailService } from "../mail/mail.service"
 import { UsersService } from "./users.service"
 import { User } from "./entities/user.entity"
 import { Recipe } from "../recipes/entities/recipe.entity"
@@ -18,6 +20,8 @@ describe("UsersService", () => {
   let service: UsersService
   let userModel: Record<string, jest.Mock>
   let recipeModel: Record<string, jest.Mock>
+  const mail = { isAvailable: jest.fn(), claim: jest.fn() }
+  const accountLinks = { sendConfirmation: jest.fn() }
 
   const mockUserId = new Types.ObjectId()
   const mockUser = {
@@ -56,7 +60,9 @@ describe("UsersService", () => {
       providers: [
         UsersService,
         { provide: getModelToken(User.name), useValue: userModel },
-        { provide: getModelToken(Recipe.name), useValue: recipeModel }
+        { provide: getModelToken(Recipe.name), useValue: recipeModel },
+        { provide: MailService, useValue: mail },
+        { provide: AccountLinksService, useValue: accountLinks }
       ]
     }).compile()
 
@@ -189,6 +195,30 @@ describe("UsersService", () => {
           password: "WrongPass1"
         })
       ).rejects.toThrow(ForbiddenException)
+    })
+
+    it("should wait for the new address to be confirmed", async () => {
+      const user = { ...mockUser, email: "alice@example.com", save: jest.fn() }
+      mail.isAvailable.mockReturnValueOnce(true)
+      userModel.findById.mockReturnValue({
+        exec: jest.fn().mockResolvedValue(user)
+      })
+      ;(bcrypt.compare as jest.Mock).mockResolvedValue(true)
+      userModel.exists.mockReturnValue({
+        lean: jest.fn().mockResolvedValue(null)
+      })
+
+      await service.changeEmail(mockUserId.toString(), {
+        newEmail: "NEW@example.com",
+        password: "Password1"
+      })
+
+      expect(accountLinks.sendConfirmation).toHaveBeenCalledWith(
+        user,
+        "new@example.com"
+      )
+      expect(user.email).toBe("alice@example.com")
+      expect(user.save).not.toHaveBeenCalled()
     })
 
     it("should throw ConflictException for duplicate email", async () => {

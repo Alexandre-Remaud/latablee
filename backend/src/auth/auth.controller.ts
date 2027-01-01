@@ -6,13 +6,19 @@ import {
   HttpStatus,
   Res,
   Get,
-  Req
+  Req,
+  Logger
 } from "@nestjs/common"
 import { Throttle } from "@nestjs/throttler"
 import type { Response, Request } from "express"
+import { MailService } from "../mail/mail.service"
+import { AccountLinksService } from "./account-links.service"
 import { AuthService } from "./auth.service"
 import { RegisterDto } from "./dto/register.dto"
 import { LoginDto } from "./dto/login.dto"
+import { EmailDto } from "./dto/email.dto"
+import { ResetPasswordDto } from "./dto/reset-password.dto"
+import { TokenDto } from "./dto/token.dto"
 import { Public } from "./decorators/public.decorator"
 import { CurrentUser } from "./decorators/current-user.decorator"
 import {
@@ -25,7 +31,13 @@ import type { JwtPayload } from "./auth.service"
 
 @Controller("auth")
 export class AuthController {
-  constructor(private readonly authService: AuthService) {}
+  private readonly logger = new Logger(AuthController.name)
+
+  constructor(
+    private readonly authService: AuthService,
+    private readonly accountLinks: AccountLinksService,
+    private readonly mail: MailService
+  ) {}
 
   @Public()
   @Throttle({ default: { limit: 10, ttl: 60000 } })
@@ -35,6 +47,7 @@ export class AuthController {
     @Res({ passthrough: true }) res: Response
   ) {
     const result = await this.authService.register(registerDto)
+    if ("confirmationSent" in result) return result
     setAuthCookies(res, result.accessToken)
     setRefreshCookie(res, result.refreshToken)
     return { user: result.user }
@@ -74,6 +87,53 @@ export class AuthController {
     setAuthCookies(res, tokens.accessToken)
     setRefreshCookie(res, tokens.refreshToken)
     return { message: "Tokens refreshed" }
+  }
+
+  @Public()
+  @Throttle({ default: { limit: 5, ttl: 60000 } })
+  @Post("forgot-password")
+  @HttpCode(HttpStatus.OK)
+  forgotPassword(@Body() { email }: EmailDto) {
+    this.mail.assertAvailable()
+    this.runInBackground(this.accountLinks.sendPasswordReset(email))
+    return {
+      message: "Si un compte existe avec cette adresse, un email est parti"
+    }
+  }
+
+  @Public()
+  @Throttle({ default: { limit: 10, ttl: 60000 } })
+  @Post("reset-password")
+  @HttpCode(HttpStatus.OK)
+  async resetPassword(@Body() { token, password }: ResetPasswordDto) {
+    await this.accountLinks.resetPassword(token, password)
+    return { message: "Mot de passe mis à jour avec succès" }
+  }
+
+  @Public()
+  @Throttle({ default: { limit: 5, ttl: 60000 } })
+  @Post("resend-confirmation")
+  @HttpCode(HttpStatus.OK)
+  resendConfirmation(@Body() { email }: EmailDto) {
+    this.mail.assertAvailable()
+    this.runInBackground(this.accountLinks.resendConfirmation(email))
+    return { message: "Si cette adresse reste à confirmer, un email est parti" }
+  }
+
+  @Public()
+  @Throttle({ default: { limit: 10, ttl: 60000 } })
+  @Post("confirm-email")
+  @HttpCode(HttpStatus.OK)
+  async confirmEmail(@Body() { token }: TokenDto) {
+    await this.accountLinks.confirmEmail(token)
+    return { message: "Adresse confirmée" }
+  }
+
+  // Neither the answer nor the time it takes may tell whether the account exists
+  private runInBackground(task: Promise<void>): void {
+    task.catch((error: unknown) =>
+      this.logger.warn(error instanceof Error ? error.message : "Unknown error")
+    )
   }
 
   @Post("logout")

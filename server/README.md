@@ -13,6 +13,8 @@ sudo site add latableedecarole recettes.example.com latableedecarole/server
 
 `JWT_SECRET` est demandé une fois : colle le résultat de `openssl rand -hex 32`. L'adresse donnée ici devient `FRONTEND_URL`.
 
+`MAIL_ADDRESS` et `MAIL_PASSWORD` sont l'adresse et le mot de passe de la boîte OVH qui envoie les emails (confirmation d'adresse, mot de passe oublié). Le mot de passe ne doit pas contenir d'apostrophe. Tant qu'ils ne sont pas donnés, le site marche sans email : les comptes s'ouvrent sans confirmation, et « Mot de passe oublié » répond que l'envoi n'est pas disponible.
+
 ## Mises à jour
 
 Après une fusion sur `main`, la CI publie l'image sur le registre de GitHub. Le serveur la cherche toutes les deux minutes, et remet la version précédente si la nouvelle ne démarre pas en 90 secondes. L'image publiée est celle qui a été testée, et le dernier job de la CI (`Live`) attend que le site réponde avec cette version : il a besoin de la variable `SITE_URL` du dépôt (l'adresse du site). La publication est active tant que la variable `PUBLISH_IMAGE` du dépôt vaut `true`.

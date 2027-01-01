@@ -43,7 +43,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   async function register(email: string, password: string, name: string) {
     const response = await authApi.register({ email, password, name })
+    if ("confirmationSent" in response) return false
     setUser(response.user)
+    return true
   }
 
   async function logout() {

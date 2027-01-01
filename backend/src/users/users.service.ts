@@ -8,6 +8,8 @@ import {
 import { InjectModel } from "@nestjs/mongoose"
 import { Model, Types, isValidObjectId } from "mongoose"
 import * as bcrypt from "bcrypt"
+import { AccountLinksService } from "../auth/account-links.service"
+import { MailService } from "../mail/mail.service"
 import { User, UserDocument } from "./entities/user.entity"
 import { Recipe } from "../recipes/entities/recipe.entity"
 import { UpdateProfileDto } from "./dto/update-profile.dto"
@@ -18,7 +20,9 @@ import { ChangePasswordDto } from "./dto/change-password.dto"
 export class UsersService {
   constructor(
     @InjectModel(User.name) private userModel: Model<UserDocument>,
-    @InjectModel(Recipe.name) private recipeModel: Model<Recipe>
+    @InjectModel(Recipe.name) private recipeModel: Model<Recipe>,
+    private mail: MailService,
+    private accountLinks: AccountLinksService
   ) {}
 
   private validateObjectId(id: string): void {
@@ -89,11 +93,22 @@ export class UsersService {
       throw new ConflictException("Cet email est déjà utilisé")
     }
 
-    user.email = newEmail
-    await user.save()
+    const mustConfirm = this.mail.isAvailable()
+    if (mustConfirm) {
+      this.mail.claim(newEmail)
+      await this.accountLinks.sendConfirmation(user, newEmail)
+    } else {
+      user.email = newEmail
+      await user.save()
+    }
 
     const { password: _password, __v: _v, ...rest } = user.toObject()
-    return { message: "Email mis à jour avec succès", user: rest }
+    return {
+      message: mustConfirm
+        ? "Ouvrez le lien envoyé à votre nouvelle adresse pour la confirmer"
+        : "Email mis à jour avec succès",
+      user: rest
+    }
   }
 
   async changePassword(userId: string, dto: ChangePasswordDto) {

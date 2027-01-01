@@ -30,6 +30,17 @@ describe("env.validation", () => {
     expect(result.PORT).toBe(3000)
   })
 
+  it("should start without a mailbox, as Compose gives empty variables", () => {
+    const config = {
+      MONGO_URI: "mongodb://localhost:27017/test",
+      JWT_SECRET: VALID_JWT_SECRET,
+      MAIL_ADDRESS: "",
+      MAIL_PASSWORD: ""
+    }
+
+    expect(validate(config)).toMatchObject({ MAIL_ADDRESS: "", SMTP_PORT: 465 })
+  })
+
   it("should throw if MONGO_URI is missing", () => {
     expect(() => validate({ JWT_SECRET: VALID_JWT_SECRET })).toThrow(
       "Environment validation failed"

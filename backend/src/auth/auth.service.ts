@@ -1,7 +1,8 @@
 import {
   Injectable,
   UnauthorizedException,
-  ConflictException
+  ConflictException,
+  ForbiddenException
 } from "@nestjs/common"
 import { JwtService } from "@nestjs/jwt"
 import { InjectModel } from "@nestjs/mongoose"
@@ -13,6 +14,8 @@ import {
   RefreshToken,
   RefreshTokenDocument
 } from "./entities/refresh-token.entity"
+import { MailService } from "../mail/mail.service"
+import { AccountLinksService } from "./account-links.service"
 import { RegisterDto } from "./dto/register.dto"
 import { LoginDto } from "./dto/login.dto"
 import { Role } from "./role.enum"
@@ -43,7 +46,9 @@ export class AuthService {
     @InjectModel(User.name) private userModel: Model<UserDocument>,
     @InjectModel(RefreshToken.name)
     private refreshTokenModel: Model<RefreshTokenDocument>,
-    private jwtService: JwtService
+    private jwtService: JwtService,
+    private mail: MailService,
+    private accountLinks: AccountLinksService
   ) {}
 
   private getRefreshTokenExpiry(): Date {
@@ -107,14 +112,26 @@ export class AuthService {
       throw new ConflictException("Cet email est déjà utilisé")
     }
 
+    const mustConfirm = this.mail.isAvailable()
+    if (mustConfirm) this.mail.claim(email)
+
     const hashedPassword = await bcrypt.hash(registerDto.password, 10)
     const user = await this.userModel.create({
       email,
       name: registerDto.name.trim(),
-      password: hashedPassword
+      password: hashedPassword,
+      ...(mustConfirm && { emailVerified: false })
     })
+    if (!mustConfirm) return this.generateAuthResponse(user)
 
-    return this.generateAuthResponse(user)
+    try {
+      await this.accountLinks.sendConfirmation(user, email)
+    } catch (error) {
+      // Else the address would be taken by an account that nobody can open
+      await this.userModel.deleteOne({ _id: user._id })
+      throw error
+    }
+    return { confirmationSent: true as const }
   }
 
   async login(loginDto: LoginDto) {
@@ -130,6 +147,12 @@ export class AuthService {
     )
     if (!isPasswordValid) {
       throw new UnauthorizedException("Identifiants invalides")
+    }
+
+    if (user.emailVerified === false) {
+      throw new ForbiddenException(
+        "Confirmez d'abord votre adresse avec le lien reçu par email"
+      )
     }
 
     return this.generateAuthResponse(user)
@@ -201,13 +224,14 @@ export class AuthService {
     }
   }
 
-  // Closes the sessions of every device and opens a new one
+  // Closes the sessions of every device, cancels the links sent by email and opens a new one
   async renewSession(userId: string): Promise<AuthTokens> {
     const user = await this.userModel.findById(userId)
     if (!user) {
       throw new UnauthorizedException("Utilisateur non trouvé")
     }
     await this.invalidateRefreshTokens(userId)
+    await this.accountLinks.revokeAll(userId)
     const { accessToken, refreshToken } = await this.generateAuthResponse(user)
     return { accessToken, refreshToken }
   }

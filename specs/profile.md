@@ -19,6 +19,7 @@ Page de profil permettant à un utilisateur de consulter et modifier ses informa
 
 - Le changement de mot de passe nécessite la saisie de l'ancien mot de passe.
 - Le changement d'email nécessite la saisie du mot de passe pour confirmation.
+- Le nouvel email n'est pris en compte qu'une fois confirmé avec le lien qu'il a reçu (si l'envoi d'emails est réglé).
 - Le nouvel email doit être unique (pas déjà utilisé par un autre compte).
 - L'avatar est optionnel. Si absent, afficher les initiales ou un placeholder.
 - Le profil public affiche : nom, avatar, date d'inscription, nombre de recettes, recettes publiées.

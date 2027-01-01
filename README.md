@@ -41,6 +41,10 @@ Variables d'environnement backend :
 | `BACKEND_URL` | URL de l'API, avec son chemin s'il y en a un | `http://localhost:5000` |
 | `FRONTEND_DIR` | Dossier du frontend compilé, à servir avec l'API (image de production) | |
 | `TRUST_PROXY` | Nombre de proxys devant l'API, pour limiter les requêtes par visiteur | `0` |
+| `SMTP_HOST` | Serveur d'envoi des emails, en TLS. Sans les trois variables d'email, ils s'affichent dans la console en développement | `smtp.example.com` |
+| `SMTP_PORT` | Port de ce serveur | `465` |
+| `MAIL_ADDRESS` | Boîte qui envoie les emails | `contact@example.com` |
+| `MAIL_PASSWORD` | Mot de passe de cette boîte | |
 
 Le frontend utilise `VITE_API_URL` (défaut : `http://localhost:5000`).
 
