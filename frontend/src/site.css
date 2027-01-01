@@ -1037,14 +1037,21 @@ select option {
   font-weight: 600;
   font-size: 1rem;
   border-radius: 99px;
-  background: var(--color-warm-50);
+  /* Not the shorthand, which would remove the arrow of .select-field */
+  background-color: var(--color-warm-50);
   cursor: pointer;
   border: 0;
 }
-.filters select {
+.filters > button,
+.filters select,
+.more-menu summary {
   width: auto;
   padding-right: 40px;
-  background-color: var(--color-warm-50);
+  text-align: left;
+}
+/* As wide as the chosen option, so that the arrow stays next to the text */
+.filters select {
+  field-sizing: content;
 }
 .filters > button b {
   display: inline-grid;

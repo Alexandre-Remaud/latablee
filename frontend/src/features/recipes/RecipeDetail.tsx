@@ -193,7 +193,7 @@ export default function RecipeDetail() {
             initialCount={recipe.favoritesCount ?? 0}
           />
           <details className="more-menu">
-            <summary>Plus…</summary>
+            <summary className="select-field">Plus</summary>
             <div
               onClick={(e) =>
                 ((e.currentTarget.parentElement as HTMLDetailsElement).open =
