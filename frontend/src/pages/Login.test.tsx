@@ -31,7 +31,7 @@ it("offers another link when the address is not confirmed", async () => {
   login.mockRejectedValue(new ApiError("À confirmer", 403))
   submit()
 
-  expect(await screen.findByText("Renvoyer le lien")).toBeInTheDocument()
+  expect(await screen.findByText("Renvoyer le mail")).toBeInTheDocument()
   expect(navigate).not.toHaveBeenCalled()
 })
 
@@ -40,7 +40,7 @@ it("offers a new password, but no confirmation, on a wrong one", async () => {
   submit()
 
   await vi.waitFor(() => expect(login).toHaveBeenCalled())
-  expect(screen.queryByText("Renvoyer le lien")).not.toBeInTheDocument()
+  expect(screen.queryByText("Renvoyer le mail")).not.toBeInTheDocument()
   expect(screen.getByText("Mot de passe oublié ?")).toHaveAttribute(
     "href",
     "/forgot-password"

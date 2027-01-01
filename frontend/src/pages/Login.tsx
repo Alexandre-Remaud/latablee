@@ -3,7 +3,7 @@ import { useForm } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { Link, useNavigate } from "@tanstack/react-router"
 import toast from "react-hot-toast"
-import ConfirmationNotice from "@/features/auth/ConfirmationNotice"
+import ConfirmationSent from "@/features/auth/ConfirmationSent"
 import { useAuth } from "@/features/auth/hooks"
 import { ApiError } from "@/lib/api-client"
 import { loginSchema, type LoginFormData } from "@/features/auth/schema"
@@ -24,7 +24,6 @@ export default function LoginPage() {
 
   async function onSubmit(data: LoginFormData) {
     setIsLoading(true)
-    setUnconfirmedEmail(null)
     try {
       await login(data.email, data.password)
       toast.success("Connexion réussie")
@@ -43,15 +42,18 @@ export default function LoginPage() {
     }
   }
 
+  if (unconfirmedEmail) {
+    return (
+      <ConfirmationSent
+        email={unconfirmedEmail}
+        onChangeAddress={() => setUnconfirmedEmail(null)}
+      />
+    )
+  }
+
   return (
     <div className="auth mx-auto max-w-md px-4 py-12">
       <h1 className="mb-8 text-3xl font-bold text-gray-900">Connexion</h1>
-
-      {unconfirmedEmail && (
-        <div className="mb-8">
-          <ConfirmationNotice email={unconfirmedEmail} />
-        </div>
-      )}
 
       <form
         onSubmit={handleSubmit(onSubmit)}
