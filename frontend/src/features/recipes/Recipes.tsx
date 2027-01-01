@@ -136,14 +136,17 @@ export default function Recipes() {
         <span className="count">
           {total} recette{total > 1 ? "s" : ""}
         </span>
-        <button
-          type="button"
-          aria-expanded={showTags}
-          onClick={() => setShowTags((s) => !s)}
-        >
-          Filtrer par tag
-          {selectedTags.length > 0 && <b>{selectedTags.length}</b>}
-        </button>
+        {visibleTags.length > 0 && (
+          <button
+            type="button"
+            className="select-field"
+            aria-expanded={showTags}
+            onClick={() => setShowTags((s) => !s)}
+          >
+            Filtrer par tag
+            {selectedTags.length > 0 && <b>{selectedTags.length}</b>}
+          </button>
+        )}
         <select
           aria-label="Trier par"
           value={sort ?? ""}
