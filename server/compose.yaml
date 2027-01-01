@@ -35,6 +35,9 @@ services:
       # Without them, the site sends no email and does not ask to confirm the addresses
       MAIL_ADDRESS: ${MAIL_ADDRESS:-}
       MAIL_PASSWORD: ${MAIL_PASSWORD:-}
+      # Without them, or for any other account, the photos of recipes are not read
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      RECIPE_PHOTOS_EMAIL: ${RECIPE_PHOTOS_EMAIL:-}
       # Caddy
       TRUST_PROXY: 1
     volumes:

@@ -42,6 +42,7 @@ pnpm build            # tsc + vite build
 - **Database**: MongoDB via Mongoose. Schemas in `entities/` with decorators (`@Schema`, `@Prop`)
 - **Auth**: JWT in httpOnly cookies (access 15min, refresh 7d). `@Public()` decorator exempts routes from auth. Refresh tokens are single-use and stored as SHA-256. `@Roles()` + `RolesGuard` for RBAC (USER, ADMIN). `JwtStrategy` extracts token from cookies
 - **Emails**: `mail/` (nodemailer). `AccountLinksService` sends the links that confirm an address or reset a password. They work once and are stored as SHA-256. Without `SMTP_HOST`, `MAIL_ADDRESS` and `MAIL_PASSWORD`, emails go to the console, and are off in production. `MailService` caps the emails sent per hour, with a separate share for sign-ups (`signup`) and for members (`member`)
+- **Recipe photos**: `recipe-photos/` asks the Claude API to fill in the recipe form from up to 4 photos, which are not kept. Only the account of `RECIPE_PHOTOS_EMAIL` can use it, whatever its role, as each photo is paid. Off without `ANTHROPIC_API_KEY`
 - **Limits**: `resizeImage` handles one photo at a time, as the container has 512 MB. `DiskSpaceGuard` refuses writes in production when the disk is nearly full
 - **Validation**: `class-validator` + `class-transformer` on DTOs. Zod for env validation (`config/env.validation.ts`)
 - **Image processing**: Sharp for resizing/thumbnails in `upload/`
@@ -58,7 +59,7 @@ pnpm build            # tsc + vite build
 - **Path aliases**: `@/*` = `src/*`, `@recipes/*` = `src/features/recipes/*`
 
 ### Environment Variables
-- Backend: `MONGO_URI`, `PORT`, `JWT_SECRET` (min 32 chars), `FRONTEND_URL`, `BACKEND_URL` (its path prefixes every route), `FRONTEND_DIR` and `TRUST_PROXY` (production image), `SMTP_HOST`, `SMTP_PORT`, `MAIL_ADDRESS` and `MAIL_PASSWORD` (emails)
+- Backend: `MONGO_URI`, `PORT`, `JWT_SECRET` (min 32 chars), `FRONTEND_URL`, `BACKEND_URL` (its path prefixes every route), `FRONTEND_DIR` and `TRUST_PROXY` (production image), `SMTP_HOST`, `SMTP_PORT`, `MAIL_ADDRESS` and `MAIL_PASSWORD` (emails), `ANTHROPIC_API_KEY` and `RECIPE_PHOTOS_EMAIL` (recipe photos)
 - Frontend: `VITE_API_URL` (defaults to `http://localhost:5000`)
 
 ## Production

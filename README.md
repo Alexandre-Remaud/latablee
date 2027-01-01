@@ -45,6 +45,8 @@ Variables d'environnement backend :
 | `SMTP_PORT` | Port de ce serveur | `465` |
 | `MAIL_ADDRESS` | Boîte qui envoie les emails | `contact@example.com` |
 | `MAIL_PASSWORD` | Mot de passe de cette boîte | |
+| `ANTHROPIC_API_KEY` | Clé de l'API Claude, pour remplir une recette à partir de sa photo. Facultative | `sk-ant-...` |
+| `RECIPE_PHOTOS_EMAIL` | Adresse du seul compte qui peut faire lire une photo | `moi@example.com` |
 
 Le frontend utilise `VITE_API_URL` (défaut : `http://localhost:5000`).
 
