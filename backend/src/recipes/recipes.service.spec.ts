@@ -267,6 +267,22 @@ describe("RecipesService", () => {
     })
   })
 
+  describe("findAllForSitemap", () => {
+    it("lists the recipes with what the sitemap needs", async () => {
+      const query = {
+        select: jest.fn().mockReturnThis(),
+        sort: jest.fn().mockReturnThis(),
+        lean: jest.fn().mockReturnThis(),
+        exec: jest.fn().mockResolvedValue([mockRecipe])
+      }
+      mockRecipeModel.find.mockReturnValue(query)
+
+      expect(await service.findAllForSitemap()).toEqual([mockRecipe])
+      expect(mockRecipeModel.find).toHaveBeenCalledWith(PUBLISHED)
+      expect(query.select).toHaveBeenCalledWith("category updatedAt")
+    })
+  })
+
   describe("findOne", () => {
     it("should return a recipe by id with favorites data", async () => {
       const recipeWithToObject = {

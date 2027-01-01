@@ -20,6 +20,7 @@ it("keeps a draft for its author until it is published", () => {
   cy.location("pathname").then((path) => {
     cy.request("/api/recipes?search=Gratin").its("body.total").should("eq", 0)
     cy.request(path).its("body").should("not.contain", "Gratin secret")
+    cy.request("/sitemap.xml").its("body").should("not.contain", path)
 
     // Also with an expired session
     cy.clearCookie("access_token")

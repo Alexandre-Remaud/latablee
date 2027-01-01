@@ -112,6 +112,22 @@ describe("CollectionsService", () => {
     })
   })
 
+  describe("findAllForSitemap", () => {
+    it("lists only the public collections with a recipe", async () => {
+      mockCollectionModel.find.mockReturnValue({
+        select: jest.fn().mockReturnThis(),
+        lean: jest.fn().mockReturnThis(),
+        exec: jest.fn().mockResolvedValue([mockCollection])
+      })
+
+      expect(await service.findAllForSitemap()).toEqual([mockCollection])
+      expect(mockCollectionModel.find).toHaveBeenCalledWith({
+        isPublic: true,
+        "recipeIds.0": { $exists: true }
+      })
+    })
+  })
+
   describe("findPublic", () => {
     const query = (result: unknown[]) => ({
       select: jest.fn().mockReturnThis(),

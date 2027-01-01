@@ -5,12 +5,14 @@ import { collectionsApi } from "@/features/collections/api"
 import CollectionCard from "@/features/collections/components/CollectionCard"
 import CollectionTabs from "@/features/collections/components/CollectionTabs"
 import type { PublicCollection } from "@/features/collections/contract"
+import { usePageTitle } from "@/lib/usePageTitle"
 import { Route } from "@/routes/collections/index"
 
 const LIMIT = 21
 
 export default function PublicCollections() {
   const { search = "" } = Route.useSearch()
+  usePageTitle("Collections à découvrir")
   // A new search starts again from an empty list
   return <PublicCollectionsList key={search} search={search} />
 }

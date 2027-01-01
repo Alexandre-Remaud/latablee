@@ -31,6 +31,8 @@ Un changement dans ce dossier ne part pas avec l'image : relance `site add`.
 - Le serveur met MongoDB à jour chaque nuit, dans la version 7.0 donnée par `compose.yaml`, et remet la précédente si la nouvelle ne démarre pas.
 - Les photos sont dans `/srv/sites/latableedecarole/data/uploads`. Le stockage S3 reste possible, mais n'est pas nécessaire ici.
 - La base et les photos sont copiées toutes les heures dans `/srv/sites/latableedecarole/backups`, et gardées une semaine. Le serveur les envoie ensuite ailleurs, chiffrées, si `site backup-setup` a été fait.
+- Une base sans aucun compte n'est pas copiée : sur un serveur réinstallé, elle cacherait les vraies copies.
+- `sudo site restore-test latableedecarole` restaure la dernière copie envoyée, à part et sans toucher au site, puis compare son contenu avec le site.
 - Une alerte part si aucune copie n'a réussi depuis 3 heures (date de `backups/.last-success`), ou si le disque est plein à 80 %. Sous 5 Go libres, le site refuse les nouveaux contenus, mais reste lisible.
 
 ```sh

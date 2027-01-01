@@ -132,6 +132,16 @@ export class RecipesService {
     return { data: enriched, total }
   }
 
+  // Every public recipe, for the search engines
+  async findAllForSitemap() {
+    return this.recipeModel
+      .find(PUBLISHED)
+      .select("category updatedAt")
+      .sort(BY_DATE)
+      .lean()
+      .exec()
+  }
+
   async findOne(id: string, userId?: string) {
     this.validateObjectId(id)
     const recipe = await this.recipeModel.findById(id).exec()
