@@ -1,4 +1,4 @@
-FROM node:24-trixie-slim AS build
+FROM node:26-trixie-slim AS build
 ENV CYPRESS_INSTALL_BINARY=0
 RUN npm install -g pnpm@10
 WORKDIR /app
@@ -10,7 +10,7 @@ COPY . .
 RUN VITE_API_URL=/api pnpm build
 RUN pnpm --filter backend deploy --prod --legacy /backend
 
-FROM node:24-trixie-slim
+FROM node:26-trixie-slim
 ENV NODE_ENV=production PORT=5000 FRONTEND_DIR=/app/frontend TZ=Europe/Paris
 COPY --from=build /backend/node_modules /app/backend/node_modules
 COPY --from=build /backend/package.json /app/backend/
