@@ -1,6 +1,11 @@
 import { createFileRoute } from "@tanstack/react-router"
-import Collections from "@/pages/Collections"
+import PublicCollections from "@/pages/PublicCollections"
+
+type CollectionsSearch = { search?: string }
 
 export const Route = createFileRoute("/collections/")({
-  component: Collections
+  validateSearch: (search: Record<string, unknown>): CollectionsSearch => ({
+    search: typeof search.search === "string" ? search.search : undefined
+  }),
+  component: PublicCollections
 })

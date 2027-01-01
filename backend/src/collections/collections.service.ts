@@ -10,6 +10,7 @@ import { InjectModel } from "@nestjs/mongoose"
 import { Model, Types, isValidObjectId } from "mongoose"
 import { Collection, CollectionDocument } from "./entities/collection.entity"
 import { Recipe } from "../recipes/entities/recipe.entity"
+import { User } from "../users/entities/user.entity"
 import { CreateCollectionDto } from "./dto/create-collection.dto"
 import { UpdateCollectionDto } from "./dto/update-collection.dto"
 
@@ -22,7 +23,8 @@ function getFirstPhoto(recipes: Recipe[]): string | undefined {
 export class CollectionsService {
   constructor(
     @InjectModel(Collection.name) private collectionModel: Model<Collection>,
-    @InjectModel(Recipe.name) private recipeModel: Model<Recipe>
+    @InjectModel(Recipe.name) private recipeModel: Model<Recipe>,
+    @InjectModel(User.name) private userModel: Model<User>
   ) {}
 
   private validateObjectId(id: string): void {
@@ -72,6 +74,46 @@ export class CollectionsService {
       this.collectionModel.countDocuments(filter)
     ])
     return { data: await this.withCovers(data), total }
+  }
+
+  // The public collections of everyone, without those that have nothing to show
+  async findPublic(search?: string, skip = 0, limit = 20) {
+    const safeSkip = Math.max(0, skip)
+    const safeLimit = Math.min(Math.max(1, limit), 100)
+    const filter: Record<string, unknown> = {
+      isPublic: true,
+      recipeIds: { $in: await this.recipeModel.distinct("_id").exec() }
+    }
+    const name = search?.trim()
+    if (name) {
+      const escaped = name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
+      filter.name = { $regex: escaped, $options: "i" }
+    }
+    const [collections, total] = await Promise.all([
+      this.collectionModel
+        .find(filter)
+        // `_id` keeps the order stable from one page to the next
+        .sort({ createdAt: -1, _id: -1 })
+        .skip(safeSkip)
+        .limit(safeLimit)
+        .exec(),
+      this.collectionModel.countDocuments(filter)
+    ])
+    const [data, authors] = await Promise.all([
+      this.withCovers(collections),
+      this.userModel
+        .find({ _id: { $in: collections.map((c) => c.userId) } })
+        .select("name")
+        .exec()
+    ])
+    const names = new Map(authors.map((a) => [a._id.toString(), a.name]))
+    return {
+      data: data.map((collection) => ({
+        ...collection,
+        authorName: names.get(collection.userId.toString())
+      })),
+      total
+    }
   }
 
   private async withCovers(collections: CollectionDocument[]) {

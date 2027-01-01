@@ -51,7 +51,7 @@ const ICONS = {
 }
 
 const PERSONAL = [
-  ["/collections", "Collections", "collections"],
+  ["/collections/mine", "Collections", "collections"],
   ["/meal-plan", "Planning", "plan"],
   ["/shopping-lists", "Courses", "lists"]
 ] as const
@@ -114,6 +114,9 @@ export default function SiteHeader() {
     }
   }
 
+  // The section, so that a collection or a list also lights up its link
+  const isIn = (to: string) =>
+    pathname.startsWith(`/${to.split("/")[1]}`) || undefined
   const inRecipes = pathname === "/" || pathname.startsWith("/recipes")
   let account: ReactNode = null
   if (!isLoading)
@@ -186,17 +189,19 @@ export default function SiteHeader() {
             ))}
             <OtherTypes current={current} />
           </nav>
-          {user && (
+          {user ? (
             <nav className="s-nav s-mine" aria-label="Mon espace">
               {PERSONAL.map(([to, label]) => (
-                <Link
-                  key={to}
-                  to={to}
-                  data-on={pathname.startsWith(to) || undefined}
-                >
+                <Link key={to} to={to} data-on={isIn(to)}>
                   {label}
                 </Link>
               ))}
+            </nav>
+          ) : (
+            <nav className="s-nav s-mine" aria-label="Découvrir">
+              <Link to="/collections" data-on={isIn("/collections")}>
+                Collections
+              </Link>
             </nav>
           )}
           <SearchForm id="search-head" />
@@ -214,11 +219,7 @@ export default function SiteHeader() {
         {user ? (
           <>
             {PERSONAL.map(([to, label, icon]) => (
-              <Link
-                key={to}
-                to={to}
-                data-on={pathname.startsWith(to) || undefined}
-              >
+              <Link key={to} to={to} data-on={isIn(to)}>
                 <Icon name={icon} size={24} />
                 {label}
               </Link>
@@ -232,10 +233,16 @@ export default function SiteHeader() {
             </Link>
           </>
         ) : (
-          <Link to="/login">
-            <Icon name="user" size={24} />
-            Connexion
-          </Link>
+          <>
+            <Link to="/collections" data-on={isIn("/collections")}>
+              <Icon name="collections" size={24} />
+              Collections
+            </Link>
+            <Link to="/login">
+              <Icon name="user" size={24} />
+              Connexion
+            </Link>
+          </>
         )}
       </nav>
     </>

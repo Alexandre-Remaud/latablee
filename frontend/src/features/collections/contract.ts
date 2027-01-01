@@ -28,6 +28,16 @@ export interface CollectionsResponse {
   total: number
 }
 
+export interface PublicCollection extends Collection {
+  /** Missing when the account no longer exists */
+  authorName?: string
+}
+
+export interface PublicCollectionsResponse {
+  data: PublicCollection[]
+  total: number
+}
+
 export interface CreateCollectionPayload {
   name: string
   description?: string
