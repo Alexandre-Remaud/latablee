@@ -12,6 +12,7 @@ import { uploadService } from "@/features/upload/api"
 import type { Recipe } from "@recipes/contract"
 import RecipeAuthor from "@recipes/RecipeAuthor"
 import RecipePicker from "@recipes/RecipePicker"
+import { usePageTitle } from "@/lib/usePageTitle"
 
 const ACTION_CLASS =
   "px-4 py-2 text-sm font-medium text-gray-700 border border-gray-200 rounded-xl hover:bg-gray-50 transition-colors"
@@ -30,6 +31,7 @@ export default function CollectionDetail() {
   const [dialog, setDialog] = useState<"add" | "edit" | "delete" | null>(null)
   const navigate = useNavigate()
   const { user } = useAuth()
+  usePageTitle(collection?.name)
 
   if (loading) {
     return (

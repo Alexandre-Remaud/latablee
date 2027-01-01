@@ -3,11 +3,13 @@ import { Link, useNavigate } from "@tanstack/react-router"
 import toast from "react-hot-toast"
 import { recipeService } from "@recipes/api"
 import { CATEGORIES } from "@recipes/constants/categories"
+import { DISH_TYPES } from "@recipes/constants/dish-types"
 import type { Recipe } from "@recipes/contract"
 import RecipeFacts from "@recipes/RecipeFacts"
 import { Route } from "@/routes/recipes/index"
 import FavoriteButton from "@/features/favorites/FavoriteButton"
 import { usePopularTags } from "@/features/tags/hooks"
+import { usePageTitle } from "@/lib/usePageTitle"
 
 const LIMIT = 21
 
@@ -17,9 +19,16 @@ function getPageTitle(category?: string, search?: string) {
   return CATEGORIES.find((c) => c.value === category)?.label ?? "Recettes"
 }
 
+// Same titles as the ones sent by the server (website-pages.ts)
+function getTabTitle(category?: string) {
+  const label = DISH_TYPES.find(([value]) => value === category)?.[1]
+  return label ? `${label} : recettes maison` : "Recettes maison"
+}
+
 export default function Recipes() {
   const { category, search, tags: tagsParam, sort } = Route.useSearch()
   const navigate = useNavigate()
+  usePageTitle(getTabTitle(category))
   const selectedTags = tagsParam ? tagsParam.split(",").filter(Boolean) : []
   const { data: popularTagsData } = usePopularTags()
   const [recipes, setRecipes] = useState<Recipe[]>([])
