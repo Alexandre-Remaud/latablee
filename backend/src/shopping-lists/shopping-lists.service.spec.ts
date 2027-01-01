@@ -44,7 +44,7 @@ const mockShoppingListModel = {
 
 const mockRecipeModel = {
   find: jest.fn(),
-  findById: jest.fn()
+  findOne: jest.fn()
 }
 
 describe("ShoppingListsService", () => {
@@ -262,7 +262,7 @@ describe("ShoppingListsService", () => {
       mockShoppingListModel.findById.mockReturnValue({
         exec: jest.fn().mockResolvedValue(saved)
       })
-      mockRecipeModel.findById.mockReturnValue({
+      mockRecipeModel.findOne.mockReturnValue({
         exec: jest.fn().mockResolvedValue(recipe)
       })
       await service.addRecipe(USER_ID, LIST_ID, {

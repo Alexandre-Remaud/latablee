@@ -1,13 +1,14 @@
 import {
   Injectable,
   NotFoundException,
-  BadRequestException
+  BadRequestException,
+  UnauthorizedException
 } from "@nestjs/common"
 import { CreateRecipeDto } from "./dto/create-recipe.dto"
 import { UpdateRecipeDto } from "./dto/update-recipe.dto"
 import { InjectModel } from "@nestjs/mongoose"
 import { Model, isValidObjectId, Types } from "mongoose"
-import { Recipe } from "./entities/recipe.entity"
+import { PUBLISHED, Recipe } from "./entities/recipe.entity"
 import { UploadService } from "../upload/upload.service"
 import { FavoritesService } from "../favorites/favorites.service"
 import { ReviewsService } from "../reviews/reviews.service"
@@ -27,7 +28,8 @@ const ALLOWED_UPDATE_FIELDS = [
   "servings",
   "difficulty",
   "category",
-  "tags"
+  "tags",
+  "isDraft"
 ]
 
 // `_id` keeps the order stable from one page to the next
@@ -61,7 +63,23 @@ export class RecipesService {
     return sanitized
   }
 
+  private assertComplete(
+    recipe: Pick<CreateRecipeDto, "description" | "ingredients" | "steps">
+  ): void {
+    const missing = [
+      !recipe.description?.trim() && "une description",
+      !recipe.ingredients?.length && "un ingrédient",
+      !recipe.steps?.length && "une étape"
+    ].filter(Boolean)
+    if (missing.length) {
+      throw new BadRequestException(
+        `Pour publier la recette, ajoutez ${missing.join(", ")}`
+      )
+    }
+  }
+
   async create(createRecipeDto: CreateRecipeDto, userId: string) {
+    if (!createRecipeDto.isDraft) this.assertComplete(createRecipeDto)
     return this.recipeModel.create({
       ...createRecipeDto,
       tags: normalizeTags(createRecipeDto.tags ?? []),
@@ -81,7 +99,7 @@ export class RecipesService {
     const safeSkip = Math.max(0, skip)
     const safeLimit = Math.min(Math.max(1, limit), 100)
 
-    const filter: Record<string, unknown> = {}
+    const filter: Record<string, unknown> = { ...PUBLISHED }
     if (category) filter.category = String(category)
     if (search) {
       const escaped = String(search).replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
@@ -120,6 +138,15 @@ export class RecipesService {
     if (!recipe) {
       throw new NotFoundException("Recette introuvable")
     }
+    if (recipe.isDraft) {
+      // The website renews an expired session on this answer
+      if (!userId) {
+        throw new UnauthorizedException("Connectez-vous pour voir ce brouillon")
+      }
+      if (recipe.userId.toString() !== userId) {
+        throw new NotFoundException("Recette introuvable")
+      }
+    }
 
     const favoritesCount = await this.favoritesService.getFavoritesCount(id)
     const isFavorited = userId
@@ -141,7 +168,19 @@ export class RecipesService {
       throw new NotFoundException("Recette introuvable")
     }
     const previousImageId = recipe.imagePublicId
+    const wasDraft = recipe.isDraft ?? false
+    if (sanitized.isDraft && !wasDraft) {
+      // It may be in the favorites or the collections of other people
+      throw new BadRequestException(
+        "Une recette publiée ne peut pas redevenir un brouillon"
+      )
+    }
     Object.assign(recipe, sanitized)
+    if (!recipe.isDraft) this.assertComplete(recipe)
+    if (wasDraft && !recipe.isDraft) {
+      // The latest recipes come first: it is new to everyone else
+      recipe.set("createdAt", new Date(), { overwriteImmutable: true })
+    }
     await recipe.save()
 
     if (previousImageId && previousImageId !== recipe.imagePublicId) {

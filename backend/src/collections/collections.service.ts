@@ -9,7 +9,7 @@ import {
 import { InjectModel } from "@nestjs/mongoose"
 import { Model, Types, isValidObjectId } from "mongoose"
 import { Collection, CollectionDocument } from "./entities/collection.entity"
-import { Recipe } from "../recipes/entities/recipe.entity"
+import { PUBLISHED, Recipe } from "../recipes/entities/recipe.entity"
 import { CreateCollectionDto } from "./dto/create-collection.dto"
 import { UpdateCollectionDto } from "./dto/update-collection.dto"
 
@@ -34,7 +34,7 @@ export class CollectionsService {
   // The recipes in the order chosen by the owner, without the deleted ones
   private async withRecipes(collection: CollectionDocument) {
     const recipes = await this.recipeModel
-      .find({ _id: { $in: collection.recipeIds } })
+      .find({ ...PUBLISHED, _id: { $in: collection.recipeIds } })
       .exec()
     const recipeMap = new Map(recipes.map((r) => [r._id.toString(), r]))
     const ordered = collection.recipeIds
@@ -76,7 +76,10 @@ export class CollectionsService {
 
   private async withCovers(collections: CollectionDocument[]) {
     const recipes = await this.recipeModel
-      .find({ _id: { $in: collections.flatMap((c) => c.recipeIds) } })
+      .find({
+        ...PUBLISHED,
+        _id: { $in: collections.flatMap((c) => c.recipeIds) }
+      })
       .select("imageMediumUrl imageUrl")
       .exec()
     const recipeMap = new Map(recipes.map((r) => [r._id.toString(), r]))
@@ -154,7 +157,9 @@ export class CollectionsService {
       throw new ForbiddenException("Cette collection ne vous appartient pas")
     }
 
-    const recipe = await this.recipeModel.findById(safeRecipeId).exec()
+    const recipe = await this.recipeModel
+      .findOne({ ...PUBLISHED, _id: safeRecipeId })
+      .exec()
     if (!recipe) throw new NotFoundException("Recette introuvable")
 
     const alreadyIn = collection.recipeIds.some(

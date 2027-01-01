@@ -97,7 +97,7 @@ ${recipeMetadata(recipe, url)}
     @CurrentUser("sub") userId: string,
     @CurrentUser("role") role: Role
   ) {
-    const recipe = await this.recipesService.findOne(id)
+    const recipe = await this.recipesService.findOne(id, userId)
     if (recipe.userId.toString() !== userId && role !== Role.ADMIN) {
       throw new ForbiddenException(
         "Vous ne pouvez modifier que vos propres recettes"
@@ -112,7 +112,7 @@ ${recipeMetadata(recipe, url)}
     @CurrentUser("sub") userId: string,
     @CurrentUser("role") role: Role
   ) {
-    const recipe = await this.recipesService.findOne(id)
+    const recipe = await this.recipesService.findOne(id, userId)
     if (recipe.userId.toString() !== userId && role !== Role.ADMIN) {
       throw new ForbiddenException(
         "Vous ne pouvez supprimer que vos propres recettes"

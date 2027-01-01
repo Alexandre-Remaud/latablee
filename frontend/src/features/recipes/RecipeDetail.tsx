@@ -6,6 +6,7 @@ import { DEFAULT_SERVINGS } from "@recipes/quantity"
 import { adjustIngredients } from "@recipes/adjustedIngredients"
 import IngredientList from "@recipes/IngredientList"
 import ServingsSelector from "@recipes/ServingsSelector"
+import DraftBanner from "@recipes/DraftBanner"
 import RecipeAuthor from "@recipes/RecipeAuthor"
 import RecipeBadges from "@recipes/RecipeBadges"
 import ConfirmDialog from "@/components/ConfirmDialog"
@@ -100,6 +101,12 @@ export default function RecipeDetail() {
       <PrintableRecipe sheet={sheet} />
       <div className="rd max-w-5xl mx-auto print:hidden">
         <RecipeHead recipe={recipe} />
+        {recipe.isDraft && (
+          <DraftBanner
+            recipeId={recipe._id}
+            onPublished={(published) => setRecipe({ ...recipe, ...published })}
+          />
+        )}
         <div className="bleed">
           <div
             className="rd-hero"
@@ -107,7 +114,9 @@ export default function RecipeDetail() {
           >
             <div className="rd-head">
               <Link
-                to="/recipes"
+                {...(recipe.isDraft
+                  ? { to: "/profile", search: { tab: "drafts" } }
+                  : { to: "/recipes" })}
                 className="inline-flex items-center gap-1 text-sm text-gray-500 hover:text-warm-600 transition-colors"
               >
                 <svg
@@ -122,7 +131,9 @@ export default function RecipeDetail() {
                 >
                   <path d="m15 18-6-6 6-6" />
                 </svg>
-                Retour aux recettes
+                {recipe.isDraft
+                  ? "Retour aux brouillons"
+                  : "Retour aux recettes"}
               </Link>
               <h1>{recipe.title}</h1>
               <p className="rd-desc">{recipe.description}</p>
@@ -140,28 +151,32 @@ export default function RecipeDetail() {
                     <dd>{recipe.cookTime} min</dd>
                   </div>
                 )}
-                <div>
-                  <dt>Avis</dt>
-                  <dd>
-                    <ReviewSummary
-                      averageRating={recipe.averageRating ?? 0}
-                      ratingsCount={recipe.ratingsCount ?? 0}
-                    />
-                  </dd>
-                </div>
+                {!recipe.isDraft && (
+                  <div>
+                    <dt>Avis</dt>
+                    <dd>
+                      <ReviewSummary
+                        averageRating={recipe.averageRating ?? 0}
+                        ratingsCount={recipe.ratingsCount ?? 0}
+                      />
+                    </dd>
+                  </div>
+                )}
               </dl>
               <RecipeBadges
                 recipe={{ ...recipe, cookTime: undefined }}
                 onTagClick={handleTagClick}
               />
-              <Link
-                to="/recipes/$id/cook"
-                params={{ id }}
-                search={servings !== originalServings ? { servings } : {}}
-                className="rd-cook inline-flex items-center gap-2 px-6 py-3 text-base font-medium text-white bg-warm-600 rounded-xl hover:bg-warm-700 transition-colors"
-              >
-                Mode cuisine
-              </Link>
+              {recipe.steps.length > 0 && (
+                <Link
+                  to="/recipes/$id/cook"
+                  params={{ id }}
+                  search={servings !== originalServings ? { servings } : {}}
+                  className="rd-cook inline-flex items-center gap-2 px-6 py-3 text-base font-medium text-white bg-warm-600 rounded-xl hover:bg-warm-700 transition-colors"
+                >
+                  Mode cuisine
+                </Link>
+              )}
             </div>
             {recipe.imageMediumUrl && (
               <div className="rd-photo">
@@ -171,27 +186,31 @@ export default function RecipeDetail() {
           </div>
         </div>
         <div className="rd-tools">
-          <AddToListButton
-            recipe={{
-              _id: recipe._id,
-              title: recipe.title,
-              servings: recipe.servings
-            }}
-            initialServings={servings}
-          />
-          <AddToCollectionButton
-            recipe={{ _id: recipe._id, title: recipe.title }}
-          />
-          <ShareButton
-            recipeId={recipe._id}
-            recipeTitle={recipe.title}
-            recipeDescription={recipe.description || ""}
-          />
-          <FavoriteButton
-            recipeId={recipe._id}
-            initialFavorited={recipe.isFavorited ?? false}
-            initialCount={recipe.favoritesCount ?? 0}
-          />
+          {!recipe.isDraft && (
+            <>
+              <AddToListButton
+                recipe={{
+                  _id: recipe._id,
+                  title: recipe.title,
+                  servings: recipe.servings
+                }}
+                initialServings={servings}
+              />
+              <AddToCollectionButton
+                recipe={{ _id: recipe._id, title: recipe.title }}
+              />
+              <ShareButton
+                recipeId={recipe._id}
+                recipeTitle={recipe.title}
+                recipeDescription={recipe.description || ""}
+              />
+              <FavoriteButton
+                recipeId={recipe._id}
+                initialFavorited={recipe.isFavorited ?? false}
+                initialCount={recipe.favoritesCount ?? 0}
+              />
+            </>
+          )}
           <details className="more-menu">
             <summary className="select-field">Plus</summary>
             <div
@@ -281,7 +300,9 @@ export default function RecipeDetail() {
                 ))}
               </ol>
             </section>
-            <ReviewsSection recipeId={recipe._id} isOwner={!!isOwner} />
+            {!recipe.isDraft && (
+              <ReviewsSection recipeId={recipe._id} isOwner={!!isOwner} />
+            )}
           </div>
         </div>
         {showDeleteDialog && (

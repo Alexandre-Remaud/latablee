@@ -8,6 +8,7 @@ import { recipeFormSchema, type RecipeFormData } from "@recipes/schema"
 import { createIngredient } from "@recipes/factories/ingredient.factory"
 import { createStep } from "@recipes/factories/step.factory"
 import { recipeService } from "@recipes/api"
+import { toDraft } from "@recipes/mapper"
 import { ApiError, NetworkError } from "@/lib/api-client"
 import { recipeToFormData } from "@recipes/recipeToFormData"
 
@@ -19,6 +20,9 @@ export function useRecipeForm(recipeId?: string) {
   const isEditMode = Boolean(recipeId)
   const [isLoading, setIsLoading] = useState(isEditMode)
   const [hadImage, setHadImage] = useState(false)
+  const [isSaving, setIsSaving] = useState(false)
+  // True too for a new recipe: nothing is public yet
+  const [isDraft, setIsDraft] = useState(!isEditMode)
 
   const form = useForm<RecipeFormData>({
     resolver: zodResolver(recipeFormSchema),
@@ -53,6 +57,7 @@ export function useRecipeForm(recipeId?: string) {
         }
         const formData = recipeToFormData(recipe)
         setHadImage(Boolean(formData.image))
+        setIsDraft(recipe.isDraft ?? false)
         form.reset(formData)
         setIsLoading(false)
       })
@@ -74,16 +79,28 @@ export function useRecipeForm(recipeId?: string) {
     name: "steps"
   })
 
-  const onSubmit = form.handleSubmit(async (data) => {
+  async function save(data: RecipeFormData, asDraft: boolean) {
+    setIsSaving(true)
     try {
       if (recipeId) {
         await recipeService.updateRecipe(
           recipeId,
           data,
-          hadImage && !data.image
+          hadImage && !data.image,
+          asDraft
         )
-        toast.success("Recette modifiée !")
+        toast.success(
+          asDraft
+            ? "Brouillon enregistré"
+            : isDraft
+              ? "Recette publiée !"
+              : "Recette modifiée !"
+        )
         navigate({ to: "/recipes/$id", params: { id: recipeId } })
+      } else if (asDraft) {
+        const { _id: id } = await recipeService.createRecipe(data, true)
+        toast.success("Brouillon enregistré")
+        navigate({ to: "/recipes/$id", params: { id } })
       } else {
         await recipeService.createRecipe(data)
         toast.success("Recette créée avec succès !")
@@ -98,14 +115,29 @@ export function useRecipeForm(recipeId?: string) {
       } else {
         toast.error("Une erreur inattendue est survenue.")
       }
+    } finally {
+      setIsSaving(false)
     }
-  })
+  }
+
+  const publish = form.handleSubmit((data) => save(data, false))
+
+  // The title is enough for a draft
+  async function saveDraft() {
+    form.clearErrors()
+    if (await form.trigger("title", { shouldFocus: true })) {
+      await save(toDraft(form.getValues()), true)
+    }
+  }
 
   return {
     form,
     ingredients,
     steps,
-    onSubmit,
+    publish,
+    saveDraft,
+    isSaving,
+    isDraft,
     isLoading,
     isEditMode,
     addIngredient: () => ingredients.append(createIngredient()),

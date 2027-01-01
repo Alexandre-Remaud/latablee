@@ -31,6 +31,7 @@ const mockFavoriteModel = {
 }
 
 const mockRecipeModel = {
+  findOne: jest.fn(),
   findById: jest.fn(),
   find: jest.fn()
 }
@@ -59,7 +60,7 @@ describe("FavoritesService", () => {
 
   describe("addFavorite", () => {
     it("should add a favorite and return result", async () => {
-      mockRecipeModel.findById.mockReturnValue({
+      mockRecipeModel.findOne.mockReturnValue({
         exec: jest.fn().mockResolvedValue(mockRecipe)
       })
       mockFavoriteModel.findOne.mockReturnValue({
@@ -71,7 +72,10 @@ describe("FavoritesService", () => {
       const result = await service.addFavorite(USER_ID, RECIPE_ID)
 
       expect(result).toEqual({ favorited: true, favoritesCount: 1 })
-      expect(mockRecipeModel.findById).toHaveBeenCalledWith(RECIPE_ID)
+      expect(mockRecipeModel.findOne).toHaveBeenCalledWith({
+        isDraft: { $ne: true },
+        _id: RECIPE_ID
+      })
       expect(mockFavoriteModel.create).toHaveBeenCalledWith({
         // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
         userId: expect.any(Types.ObjectId),
@@ -81,7 +85,7 @@ describe("FavoritesService", () => {
     })
 
     it("should throw NotFoundException if recipe not found", async () => {
-      mockRecipeModel.findById.mockReturnValue({
+      mockRecipeModel.findOne.mockReturnValue({
         exec: jest.fn().mockResolvedValue(null)
       })
 
@@ -91,7 +95,7 @@ describe("FavoritesService", () => {
     })
 
     it("should throw ConflictException if already favorited", async () => {
-      mockRecipeModel.findById.mockReturnValue({
+      mockRecipeModel.findOne.mockReturnValue({
         exec: jest.fn().mockResolvedValue(mockRecipe)
       })
       mockFavoriteModel.findOne.mockReturnValue({

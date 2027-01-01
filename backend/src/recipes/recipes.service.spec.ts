@@ -1,6 +1,10 @@
 import { Test, TestingModule } from "@nestjs/testing"
 import { getModelToken } from "@nestjs/mongoose"
-import { BadRequestException, NotFoundException } from "@nestjs/common"
+import {
+  BadRequestException,
+  NotFoundException,
+  UnauthorizedException
+} from "@nestjs/common"
 import { RecipesService } from "./recipes.service"
 import { Recipe } from "./entities/recipe.entity"
 import { CreateRecipeDto } from "./dto/create-recipe.dto"
@@ -11,6 +15,8 @@ import { ReviewsService } from "../reviews/reviews.service"
 
 const VALID_ID = "507f1f77bcf86cd799439011"
 const INVALID_ID = "not-a-valid-id"
+
+const PUBLISHED = { isDraft: { $ne: true } }
 
 const mockRecipe = {
   _id: VALID_ID,
@@ -177,8 +183,8 @@ describe("RecipesService", () => {
 
       const result = await service.findAll()
 
-      expect(mockRecipeModel.find).toHaveBeenCalledWith({})
-      expect(mockRecipeModel.countDocuments).toHaveBeenCalledWith({})
+      expect(mockRecipeModel.find).toHaveBeenCalledWith(PUBLISHED)
+      expect(mockRecipeModel.countDocuments).toHaveBeenCalledWith(PUBLISHED)
       expect(result).toEqual({
         data: recipes.map((r) => ({
           ...r,
@@ -196,8 +202,12 @@ describe("RecipesService", () => {
 
       const result = await service.findAll("dessert")
 
-      expect(mockRecipeModel.find).toHaveBeenCalledWith({ category: "dessert" })
+      expect(mockRecipeModel.find).toHaveBeenCalledWith({
+        ...PUBLISHED,
+        category: "dessert"
+      })
       expect(mockRecipeModel.countDocuments).toHaveBeenCalledWith({
+        ...PUBLISHED,
         category: "dessert"
       })
       expect(result).toEqual({
@@ -238,6 +248,7 @@ describe("RecipesService", () => {
       ])
 
       expect(mockRecipeModel.find).toHaveBeenCalledWith({
+        ...PUBLISHED,
         tags: { $in: ["végétarien"] }
       })
     })
@@ -249,6 +260,7 @@ describe("RecipesService", () => {
       await service.findAll("dessert", undefined, 0, 20, undefined, ["rapide"])
 
       expect(mockRecipeModel.find).toHaveBeenCalledWith({
+        ...PUBLISHED,
         category: "dessert",
         tags: { $in: ["rapide"] }
       })
@@ -354,6 +366,85 @@ describe("RecipesService", () => {
       await expect(
         service.update(INVALID_ID, { title: "Test" })
       ).rejects.toThrow(BadRequestException)
+    })
+  })
+
+  describe("drafts", () => {
+    const OWNER_ID = "507f1f77bcf86cd799439012"
+    const OTHER_ID = "507f1f77bcf86cd799439013"
+    const empty = { description: "", ingredients: [], steps: [] }
+
+    function givenRecipe(fields: object) {
+      const recipe = {
+        ...mockRecipe,
+        userId: OWNER_ID,
+        ...fields,
+        save: jest.fn(),
+        set: jest.fn()
+      }
+      mockRecipeModel.findById.mockReturnValue({
+        exec: jest.fn().mockResolvedValue(withToObject(recipe))
+      })
+      return recipe
+    }
+
+    it("accepts an incomplete draft, not an incomplete recipe", async () => {
+      await service.create(
+        { title: "Soupe", ...empty, isDraft: true },
+        OWNER_ID
+      )
+      expect(mockRecipeModel.create).toHaveBeenCalledTimes(1)
+
+      await expect(
+        service.create({ title: "Soupe", ...empty }, OWNER_ID)
+      ).rejects.toThrow(
+        "Pour publier la recette, ajoutez une description, un ingrédient, une étape"
+      )
+      expect(mockRecipeModel.create).toHaveBeenCalledTimes(1)
+    })
+
+    it("shows a draft to its author only", async () => {
+      givenRecipe({ isDraft: true })
+
+      await expect(service.findOne(VALID_ID, OWNER_ID)).resolves.toMatchObject({
+        title: mockRecipe.title
+      })
+      await expect(service.findOne(VALID_ID, OTHER_ID)).rejects.toThrow(
+        NotFoundException
+      )
+      // An expired session: the website renews it on a 401
+      await expect(service.findOne(VALID_ID)).rejects.toThrow(
+        UnauthorizedException
+      )
+    })
+
+    it("publishes a complete draft with the date of the day", async () => {
+      const { set } = givenRecipe({ isDraft: true })
+
+      const result = await service.update(VALID_ID, { isDraft: false })
+
+      expect(result.isDraft).toBe(false)
+      expect(set).toHaveBeenCalledWith("createdAt", expect.any(Date), {
+        overwriteImmutable: true
+      })
+    })
+
+    it("refuses to publish an incomplete draft", async () => {
+      const { save } = givenRecipe({ isDraft: true, steps: [] })
+
+      await expect(
+        service.update(VALID_ID, { isDraft: false })
+      ).rejects.toThrow("Pour publier la recette, ajoutez une étape")
+      expect(save).not.toHaveBeenCalled()
+    })
+
+    it("does not turn a published recipe back into a draft", async () => {
+      const { save } = givenRecipe({})
+
+      await expect(service.update(VALID_ID, { isDraft: true })).rejects.toThrow(
+        BadRequestException
+      )
+      expect(save).not.toHaveBeenCalled()
     })
   })
 

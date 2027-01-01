@@ -33,6 +33,7 @@ export type Recipe = {
   averageRating?: number
   ratingsCount?: number
   tags?: string[]
+  isDraft?: boolean
 }
 
 export type PaginatedRecipes = {
@@ -65,4 +66,5 @@ export type CreateRecipeContract = {
   difficulty?: "easy" | "medium" | "hard"
   category?: string
   tags?: string[]
+  isDraft?: boolean
 }

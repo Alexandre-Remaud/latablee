@@ -7,7 +7,7 @@ import {
 import { InjectModel } from "@nestjs/mongoose"
 import { Model, Types, isValidObjectId } from "mongoose"
 import { ShoppingList, ShoppingItem } from "./entities/shopping-list.entity"
-import { Recipe } from "../recipes/entities/recipe.entity"
+import { PUBLISHED, Recipe } from "../recipes/entities/recipe.entity"
 import { CreateShoppingListDto } from "./dto/create-shopping-list.dto"
 import { AddRecipeDto } from "./dto/add-recipe.dto"
 
@@ -49,7 +49,7 @@ export class ShoppingListsService {
     overrides: { recipeId: Types.ObjectId; servings: number }[]
   ): Promise<Omit<ShoppingItem, "_id">[]> {
     const recipes = await this.recipeModel
-      .find({ _id: { $in: recipeIds } })
+      .find({ ...PUBLISHED, _id: { $in: recipeIds } })
       .exec()
     return this.aggregateRecipes(recipes, overrides)
   }
@@ -151,7 +151,7 @@ export class ShoppingListsService {
     this.validateObjectId(dto.recipeId)
     const list = await this.assertOwner(userId, listId)
     const recipe = await this.recipeModel
-      .findById(new Types.ObjectId(dto.recipeId))
+      .findOne({ ...PUBLISHED, _id: new Types.ObjectId(dto.recipeId) })
       .exec()
     if (!recipe) throw new NotFoundException("Recette introuvable")
 

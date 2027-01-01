@@ -31,6 +31,7 @@ const mockReviewModel = {
 }
 
 const mockRecipeModel = {
+  findOne: jest.fn(),
   findById: jest.fn(),
   findByIdAndUpdate: jest.fn()
 }
@@ -70,7 +71,7 @@ describe("ReviewsService", () => {
 
     it("should create a review and recalculate rating", async () => {
       const recipeObjId = new Types.ObjectId(VALID_ID)
-      mockRecipeModel.findById.mockReturnValue({
+      mockRecipeModel.findOne.mockReturnValue({
         exec: jest.fn().mockResolvedValue({
           _id: recipeObjId,
           userId: new Types.ObjectId(VALID_ID_3)
@@ -104,7 +105,7 @@ describe("ReviewsService", () => {
     })
 
     it("should throw NotFoundException if recipe not found", async () => {
-      mockRecipeModel.findById.mockReturnValue({
+      mockRecipeModel.findOne.mockReturnValue({
         exec: jest.fn().mockResolvedValue(null)
       })
 
@@ -114,7 +115,7 @@ describe("ReviewsService", () => {
     })
 
     it("should throw ForbiddenException when reviewing own recipe", async () => {
-      mockRecipeModel.findById.mockReturnValue({
+      mockRecipeModel.findOne.mockReturnValue({
         exec: jest.fn().mockResolvedValue({
           _id: new Types.ObjectId(VALID_ID),
           userId: new Types.ObjectId(VALID_ID_2)
@@ -127,7 +128,7 @@ describe("ReviewsService", () => {
     })
 
     it("should throw ConflictException for duplicate review", async () => {
-      mockRecipeModel.findById.mockReturnValue({
+      mockRecipeModel.findOne.mockReturnValue({
         exec: jest.fn().mockResolvedValue({
           _id: new Types.ObjectId(VALID_ID),
           userId: new Types.ObjectId(VALID_ID_3)

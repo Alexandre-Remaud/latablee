@@ -3,7 +3,7 @@ import { InjectModel } from "@nestjs/mongoose"
 import { Model, Types } from "mongoose"
 import { Meal, MealPlan } from "./entities/meal-plan.entity"
 import { SaveMealPlanDto } from "./dto/save-meal-plan.dto"
-import { Recipe } from "../recipes/entities/recipe.entity"
+import { PUBLISHED, Recipe } from "../recipes/entities/recipe.entity"
 import { ShoppingListsService } from "../shopping-lists/shopping-lists.service"
 
 const DEFAULT_SERVINGS = 4
@@ -23,7 +23,7 @@ export class MealPlansService {
   // Recipes deleted since they were planned are left out
   private async attachRecipes(meals: Meal[]) {
     const recipes = await this.recipeModel
-      .find({ _id: { $in: meals.map((meal) => meal.recipeId) } })
+      .find({ ...PUBLISHED, _id: { $in: meals.map((meal) => meal.recipeId) } })
       .select("title imageThumbnailUrl servings")
       .exec()
     const recipeById = new Map(recipes.map((r) => [r._id.toString(), r]))

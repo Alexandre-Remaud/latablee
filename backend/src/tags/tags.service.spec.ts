@@ -37,6 +37,7 @@ describe("TagsService", () => {
       const result = await service.findAll(20)
 
       expect(mockRecipeModel.aggregate).toHaveBeenCalledWith([
+        { $match: { isDraft: { $ne: true } } },
         { $unwind: "$tags" },
         { $group: { _id: "$tags", count: { $sum: 1 } } },
         { $sort: { count: -1, _id: 1 } },

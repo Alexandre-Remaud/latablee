@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest"
-import toCreateRecipePayload from "./mapper"
+import toCreateRecipePayload, { toDraft } from "./mapper"
 import type { RecipeFormData } from "./schema"
 
 const baseFormData: RecipeFormData = {
@@ -85,5 +85,23 @@ describe("toCreateRecipePayload", () => {
     expect(toCreateRecipePayload({ ...baseFormData, tags: [] }).tags).toEqual(
       []
     )
+  })
+})
+
+describe("toDraft", () => {
+  it("leaves out the empty rows, and accepts a missing quantity", () => {
+    const draft = toDraft({
+      ...baseFormData,
+      ingredients: [
+        { id: "ing-1", name: "Sel", quantity: NaN, unit: "g" },
+        { id: "ing-2", name: " ", quantity: 1, unit: "g" }
+      ],
+      steps: [{ id: "step-1", order: 1, instruction: "" }]
+    })
+
+    expect(toCreateRecipePayload(draft)).toMatchObject({
+      ingredients: [{ name: "Sel", quantity: 0, unit: "g" }],
+      steps: []
+    })
   })
 })

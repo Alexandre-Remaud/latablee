@@ -316,6 +316,18 @@ describe("UsersService", () => {
       const result = await service.getUserRecipes(mockUserId.toString(), 0, 20)
 
       expect(result).toEqual({ data: mockRecipes, total: 10 })
+      const userId = new Types.ObjectId(mockUserId.toString())
+      expect(recipeModel.find).toHaveBeenLastCalledWith({
+        isDraft: { $ne: true },
+        userId
+      })
+
+      await service.getDrafts(mockUserId.toString(), 0, 20)
+
+      expect(recipeModel.find).toHaveBeenLastCalledWith({
+        isDraft: true,
+        userId
+      })
     })
 
     it("should throw BadRequestException for invalid ObjectId", async () => {

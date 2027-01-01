@@ -1,6 +1,17 @@
 import type { CreateRecipeContract } from "@recipes/contract"
 import type { RecipeFormData } from "@recipes/schema"
 
+// A draft keeps what is filled in: the empty rows of the form are left out
+export function toDraft(formData: RecipeFormData): RecipeFormData {
+  return {
+    ...formData,
+    ingredients: formData.ingredients
+      .filter((i) => i.name.trim())
+      .map((i) => ({ ...i, quantity: i.quantity || 0 })),
+    steps: formData.steps.filter((s) => s.instruction.trim())
+  }
+}
+
 function toCreateRecipePayload(formData: RecipeFormData): CreateRecipeContract {
   return {
     title: formData.title.trim(),

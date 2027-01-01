@@ -11,7 +11,7 @@ import * as bcrypt from "bcrypt"
 import { AccountLinksService } from "../auth/account-links.service"
 import { MailService } from "../mail/mail.service"
 import { User, UserDocument } from "./entities/user.entity"
-import { Recipe } from "../recipes/entities/recipe.entity"
+import { PUBLISHED, Recipe } from "../recipes/entities/recipe.entity"
 import { UpdateProfileDto } from "./dto/update-profile.dto"
 import { ChangeEmailDto } from "./dto/change-email.dto"
 import { ChangePasswordDto } from "./dto/change-password.dto"
@@ -45,6 +45,7 @@ export class UsersService {
     }
 
     const recipesCount = await this.recipeModel.countDocuments({
+      ...PUBLISHED,
       userId: new Types.ObjectId(id)
     })
 
@@ -131,13 +132,26 @@ export class UsersService {
     return { message: "Mot de passe mis à jour avec succès" }
   }
 
-  async getUserRecipes(userId: string, skip = 0, limit = 20) {
+  getUserRecipes(userId: string, skip?: number, limit?: number) {
+    return this.findRecipes(userId, PUBLISHED, skip, limit)
+  }
+
+  getDrafts(userId: string, skip?: number, limit?: number) {
+    return this.findRecipes(userId, { isDraft: true }, skip, limit)
+  }
+
+  private async findRecipes(
+    userId: string,
+    visibility: typeof PUBLISHED | { isDraft: true },
+    skip = 0,
+    limit = 20
+  ) {
     this.validateObjectId(userId)
 
     const safeSkip = Math.max(0, skip)
     const safeLimit = Math.min(Math.max(1, limit), 100)
 
-    const filter = { userId: new Types.ObjectId(userId) }
+    const filter = { ...visibility, userId: new Types.ObjectId(userId) }
 
     const [data, total] = await Promise.all([
       this.recipeModel

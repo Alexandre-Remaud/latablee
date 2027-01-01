@@ -32,7 +32,7 @@ it("follows Carole from her account to her first recipe", () => {
   cy.get('[aria-label="Nom de l\'ingrédient 1"]').type("Pomme")
   cy.get('[aria-label="Quantité de l\'ingrédient 1"]').clear().type("4")
   cy.get('[aria-label="Instruction de l\'étape 1"]').type("Éplucher")
-  cy.contains("button", "Enregistrer la recette").click()
+  cy.contains("button", "Publier la recette").click()
   cy.contains("Recette créée avec succès")
 
   cy.visit("/recipes")

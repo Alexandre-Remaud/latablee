@@ -39,6 +39,7 @@ const mockCollectionModel = {
 }
 
 const mockRecipeModel = {
+  findOne: jest.fn(),
   findById: jest.fn(),
   find: jest.fn()
 }
@@ -213,7 +214,7 @@ describe("CollectionsService", () => {
       mockCollectionModel.findById.mockReturnValue({
         exec: jest.fn().mockResolvedValue(mutableCollection)
       })
-      mockRecipeModel.findById.mockReturnValue({
+      mockRecipeModel.findOne.mockReturnValue({
         exec: jest.fn().mockResolvedValue(mockRecipe)
       })
       mockRecipeModel.find.mockReturnValue({
@@ -233,6 +234,22 @@ describe("CollectionsService", () => {
       ).rejects.toThrow(ForbiddenException)
     })
 
+    it("refuses a draft", async () => {
+      mockCollectionModel.findById.mockReturnValue({
+        exec: jest.fn().mockResolvedValue(mockCollection)
+      })
+      mockRecipeModel.findOne.mockReturnValue({
+        exec: jest.fn().mockResolvedValue(null)
+      })
+      await expect(
+        service.addRecipe(COLL_ID, USER_ID, RECIPE_ID)
+      ).rejects.toThrow(NotFoundException)
+      expect(mockRecipeModel.findOne).toHaveBeenCalledWith({
+        isDraft: { $ne: true },
+        _id: new Types.ObjectId(RECIPE_ID)
+      })
+    })
+
     it("should throw 409 if recipe already in collection", async () => {
       const collWithRecipe = {
         ...mockCollection,
@@ -242,7 +259,7 @@ describe("CollectionsService", () => {
       mockCollectionModel.findById.mockReturnValue({
         exec: jest.fn().mockResolvedValue(collWithRecipe)
       })
-      mockRecipeModel.findById.mockReturnValue({
+      mockRecipeModel.findOne.mockReturnValue({
         exec: jest.fn().mockResolvedValue(mockRecipe)
       })
       await expect(
