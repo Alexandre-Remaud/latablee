@@ -69,7 +69,7 @@ export default function RegisterPage() {
             id="name"
             type="text"
             {...register("name")}
-            className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 shadow-sm focus:border-warm-400 focus:outline-none focus:ring-1 focus:ring-warm-400"
+            className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 shadow-sm"
           />
           {errors.name && (
             <p className="mt-1 text-sm text-red-600">{errors.name.message}</p>
@@ -87,7 +87,7 @@ export default function RegisterPage() {
             id="email"
             type="email"
             {...register("email")}
-            className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 shadow-sm focus:border-warm-400 focus:outline-none focus:ring-1 focus:ring-warm-400"
+            className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 shadow-sm"
           />
           {errors.email && (
             <p className="mt-1 text-sm text-red-600">{errors.email.message}</p>
@@ -105,7 +105,7 @@ export default function RegisterPage() {
             id="password"
             type="password"
             {...register("password")}
-            className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 shadow-sm focus:border-warm-400 focus:outline-none focus:ring-1 focus:ring-warm-400"
+            className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 shadow-sm"
           />
           {errors.password && (
             <p className="mt-1 text-sm text-red-600">
@@ -117,7 +117,7 @@ export default function RegisterPage() {
         <button
           type="submit"
           disabled={isLoading}
-          className="w-full rounded-md bg-warm-600 px-4 py-2 font-medium text-white hover:bg-warm-700 focus:outline-none focus:ring-2 focus:ring-warm-500 focus:ring-offset-2 disabled:opacity-50"
+          className="w-full rounded-md bg-warm-600 px-4 py-2 font-medium text-white hover:bg-warm-700 disabled:opacity-50"
         >
           {isLoading ? "Création..." : "Créer un compte"}
         </button>

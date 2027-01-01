@@ -16,9 +16,23 @@ h3 {
   margin-top: -2rem;
   margin-bottom: 2.5rem;
 }
+/* The only focus style of the site. A second one on a component would show two frames. */
 :focus-visible {
   outline: 3px solid var(--color-warm-400);
   outline-offset: 2px;
+}
+/* Over the border of the field, so that nothing shows between the two */
+:is(input:not([type="checkbox"]), textarea, select):focus-visible {
+  outline-width: 2px;
+  outline-offset: -1px;
+}
+/* A field drawn by its parent, which also holds the tags */
+.input-field > input {
+  outline: none;
+}
+.input-field:has(> input:focus-visible) {
+  outline: 2px solid var(--color-warm-400);
+  outline-offset: -1px;
 }
 
 /* En-tête */
@@ -146,8 +160,8 @@ h3 {
   opacity: 1;
 }
 .s-search:focus-within {
-  outline: 3px solid var(--color-warm-400);
-  outline-offset: 1px;
+  outline: 2px solid var(--color-warm-400);
+  outline-offset: -1.5px;
 }
 .s-head .s-search {
   flex: 0 1 264px;

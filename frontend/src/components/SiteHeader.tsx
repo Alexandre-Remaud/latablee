@@ -144,8 +144,6 @@ export default function SiteHeader() {
             <div className="s-menu" onClick={() => setOpen(false)}>
               <p>
                 <b>{user.name}</b>
-                <br />
-                {user.email}
               </p>
               <Link to="/profile">Mon profil</Link>
               {user.role === Role.ADMIN && (

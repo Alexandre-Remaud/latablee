@@ -91,7 +91,7 @@ export default function ReviewForm({
           rows={3}
           maxLength={1000}
           placeholder="Partagez votre expérience..."
-          className="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-warm-500 focus:border-transparent resize-none"
+          className="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg resize-none"
         />
         {errors.comment && (
           <p className="text-xs text-red-500 mt-1">{errors.comment.message}</p>
