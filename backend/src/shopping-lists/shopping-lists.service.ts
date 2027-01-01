@@ -150,7 +150,9 @@ export class ShoppingListsService {
   async addRecipe(userId: string, listId: string, dto: AddRecipeDto) {
     this.validateObjectId(dto.recipeId)
     const list = await this.assertOwner(userId, listId)
-    const recipe = await this.recipeModel.findById(dto.recipeId).exec()
+    const recipe = await this.recipeModel
+      .findById(new Types.ObjectId(dto.recipeId))
+      .exec()
     if (!recipe) throw new NotFoundException("Recette introuvable")
 
     const defaultServings = recipe.servings ?? DEFAULT_SERVINGS
