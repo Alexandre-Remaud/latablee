@@ -18,6 +18,17 @@ export default defineConfig([
     languageOptions: {
       ecmaVersion: 2020,
       globals: globals.browser
+    },
+    rules: {
+      // The pages load their data in an effect: there is no query library here
+      "react-hooks/set-state-in-effect": "off"
+    }
+  },
+  {
+    // The router plugin handles the refresh of these files, which export a route
+    files: ["src/routes/**/*.tsx"],
+    rules: {
+      "react-refresh/only-export-components": "off"
     }
   }
 ])

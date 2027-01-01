@@ -59,7 +59,7 @@ pnpm build            # tsc + vite build
 
 ## Production
 - One Docker image serves the frontend and the API under `/api`, behind Caddy, with MongoDB beside it (`server/`)
-- `pnpm test:e2e` (`frontend/`) runs Cypress on that image. Node 24 and pnpm 10 in the CI and the image
+- `pnpm test:e2e` (`frontend/`) runs Cypress on that image. Node 26 and pnpm 10 in the CI and the image
 - Pull requests with a green CI are merged automatically unless `.github/scripts/needs-review.mjs` asks for a review
 
 ## Code Style

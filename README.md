@@ -12,7 +12,7 @@ Application web de partage de recettes de cuisine.
 
 ## Prérequis
 
-- Node.js >= 20
+- Node.js >= 24.9 (26 dans la CI et en production)
 - pnpm >= 9
 - MongoDB (local ou distant)
 
