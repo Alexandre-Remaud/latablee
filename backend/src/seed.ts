@@ -13,6 +13,9 @@ import {
 } from "./meal-plans/entities/meal-plan.entity"
 import { Role } from "./auth/role.enum"
 import { assertSeedAllowed } from "./seed-guard"
+import { buildActivity, spreadDates } from "./seed-data/activity"
+import { getPhotos } from "./seed-data/photos"
+import { MORE_RECIPES } from "./seed-data/recipes"
 
 // ─── Models ──────────────────────────────────────────────────────────────────
 
@@ -60,17 +63,43 @@ async function buildUsers() {
       role: Role.USER,
       bio: "Végétarienne convaincue, je prouve que manger sans viande c'est délicieux.",
       avatarUrl: "https://i.pravatar.cc/150?img=4"
+    },
+    {
+      email: "karim@example.fr",
+      password: hash,
+      name: "Karim Haddad",
+      role: Role.USER,
+      bio: "Les épices, le citron confit et les grandes tablées.",
+      avatarUrl: "https://i.pravatar.cc/150?img=12"
+    },
+    {
+      email: "giulia@example.fr",
+      password: hash,
+      name: "Giulia Rossi",
+      role: Role.USER,
+      bio: "Romaine installée à Lyon. Jamais de crème dans la carbonara.",
+      avatarUrl: "https://i.pravatar.cc/150?img=5"
+    },
+    {
+      email: "yann@example.fr",
+      password: hash,
+      name: "Yann Le Goff",
+      role: Role.USER,
+      bio: "Breton, donc beurre demi-sel.",
+      avatarUrl: "https://i.pravatar.cc/150?img=15"
+    },
+    {
+      email: "ines@example.fr",
+      password: hash,
+      name: "Inès Moreau",
+      role: Role.USER,
+      bio: "Pâtissière amateur, le four ne refroidit jamais.",
+      avatarUrl: "https://i.pravatar.cc/150?img=9"
     }
   ]
 }
 
 // ─── Recipe fixtures ──────────────────────────────────────────────────────────
-
-const IMG = "https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=800"
-const THUMB =
-  "https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=200"
-const MEDIUM =
-  "https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=400"
 
 function buildRecipes(userIds: Types.ObjectId[]) {
   const [caroleId, sophieId, lucasId, emmaId] = userIds
@@ -87,9 +116,6 @@ function buildRecipes(userIds: Types.ObjectId[]) {
       servings: 6,
       prepTime: 20,
       cookTime: 40,
-      imageUrl: IMG,
-      imageThumbnailUrl: THUMB,
-      imageMediumUrl: MEDIUM,
       averageRating: 0,
       ratingsCount: 0,
       ingredients: [
@@ -134,9 +160,6 @@ function buildRecipes(userIds: Types.ObjectId[]) {
       servings: 6,
       prepTime: 30,
       cookTime: 35,
-      imageUrl: IMG,
-      imageThumbnailUrl: THUMB,
-      imageMediumUrl: MEDIUM,
       averageRating: 0,
       ratingsCount: 0,
       ingredients: [
@@ -183,9 +206,6 @@ function buildRecipes(userIds: Types.ObjectId[]) {
       servings: 4,
       prepTime: 20,
       cookTime: 45,
-      imageUrl: IMG,
-      imageThumbnailUrl: THUMB,
-      imageMediumUrl: MEDIUM,
       averageRating: 0,
       ratingsCount: 0,
       ingredients: [
@@ -237,9 +257,6 @@ function buildRecipes(userIds: Types.ObjectId[]) {
       servings: 4,
       prepTime: 15,
       cookTime: 45,
-      imageUrl: IMG,
-      imageThumbnailUrl: THUMB,
-      imageMediumUrl: MEDIUM,
       averageRating: 0,
       ratingsCount: 0,
       ingredients: [
@@ -289,9 +306,6 @@ function buildRecipes(userIds: Types.ObjectId[]) {
       servings: 6,
       prepTime: 5,
       cookTime: 0,
-      imageUrl: IMG,
-      imageThumbnailUrl: THUMB,
-      imageMediumUrl: MEDIUM,
       averageRating: 0,
       ratingsCount: 0,
       ingredients: [
@@ -336,9 +350,6 @@ function buildRecipes(userIds: Types.ObjectId[]) {
       servings: 6,
       prepTime: 30,
       cookTime: 60,
-      imageUrl: IMG,
-      imageThumbnailUrl: THUMB,
-      imageMediumUrl: MEDIUM,
       averageRating: 0,
       ratingsCount: 0,
       ingredients: [
@@ -385,9 +396,6 @@ function buildRecipes(userIds: Types.ObjectId[]) {
       servings: 8,
       prepTime: 10,
       cookTime: 0,
-      imageUrl: IMG,
-      imageThumbnailUrl: THUMB,
-      imageMediumUrl: MEDIUM,
       averageRating: 0,
       ratingsCount: 0,
       ingredients: [
@@ -430,9 +438,6 @@ function buildRecipes(userIds: Types.ObjectId[]) {
       servings: 6,
       prepTime: 45,
       cookTime: 60,
-      imageUrl: IMG,
-      imageThumbnailUrl: THUMB,
-      imageMediumUrl: MEDIUM,
       averageRating: 0,
       ratingsCount: 0,
       ingredients: [
@@ -493,9 +498,6 @@ function buildRecipes(userIds: Types.ObjectId[]) {
       servings: 6,
       prepTime: 20,
       cookTime: 75,
-      imageUrl: IMG,
-      imageThumbnailUrl: THUMB,
-      imageMediumUrl: MEDIUM,
       averageRating: 0,
       ratingsCount: 0,
       ingredients: [
@@ -552,9 +554,6 @@ function buildRecipes(userIds: Types.ObjectId[]) {
       servings: 8,
       prepTime: 15,
       cookTime: 5,
-      imageUrl: IMG,
-      imageThumbnailUrl: THUMB,
-      imageMediumUrl: MEDIUM,
       averageRating: 0,
       ratingsCount: 0,
       ingredients: [
@@ -601,9 +600,6 @@ function buildRecipes(userIds: Types.ObjectId[]) {
       servings: 6,
       prepTime: 30,
       cookTime: 180,
-      imageUrl: IMG,
-      imageThumbnailUrl: THUMB,
-      imageMediumUrl: MEDIUM,
       averageRating: 0,
       ratingsCount: 0,
       ingredients: [
@@ -664,9 +660,6 @@ function buildRecipes(userIds: Types.ObjectId[]) {
       servings: 4,
       prepTime: 10,
       cookTime: 10,
-      imageUrl: IMG,
-      imageThumbnailUrl: THUMB,
-      imageMediumUrl: MEDIUM,
       averageRating: 0,
       ratingsCount: 0,
       ingredients: [
@@ -715,9 +708,6 @@ function buildRecipes(userIds: Types.ObjectId[]) {
       servings: 4,
       prepTime: 20,
       cookTime: 150,
-      imageUrl: IMG,
-      imageThumbnailUrl: THUMB,
-      imageMediumUrl: MEDIUM,
       averageRating: 0,
       ratingsCount: 0,
       ingredients: [
@@ -771,9 +761,6 @@ function buildRecipes(userIds: Types.ObjectId[]) {
       servings: 4,
       prepTime: 20,
       cookTime: 10,
-      imageUrl: IMG,
-      imageThumbnailUrl: THUMB,
-      imageMediumUrl: MEDIUM,
       averageRating: 0,
       ratingsCount: 0,
       ingredients: [
@@ -819,9 +806,6 @@ function buildRecipes(userIds: Types.ObjectId[]) {
       servings: 4,
       prepTime: 5,
       cookTime: 15,
-      imageUrl: IMG,
-      imageThumbnailUrl: THUMB,
-      imageMediumUrl: MEDIUM,
       averageRating: 0,
       ratingsCount: 0,
       ingredients: [
@@ -871,9 +855,6 @@ function buildRecipes(userIds: Types.ObjectId[]) {
       servings: 2,
       prepTime: 20,
       cookTime: 25,
-      imageUrl: IMG,
-      imageThumbnailUrl: THUMB,
-      imageMediumUrl: MEDIUM,
       averageRating: 0,
       ratingsCount: 0,
       ingredients: [
@@ -922,9 +903,6 @@ function buildRecipes(userIds: Types.ObjectId[]) {
       servings: 2,
       prepTime: 5,
       cookTime: 0,
-      imageUrl: IMG,
-      imageThumbnailUrl: THUMB,
-      imageMediumUrl: MEDIUM,
       averageRating: 0,
       ratingsCount: 0,
       ingredients: [
@@ -968,9 +946,6 @@ function buildRecipes(userIds: Types.ObjectId[]) {
       servings: 6,
       prepTime: 15,
       cookTime: 0,
-      imageUrl: IMG,
-      imageThumbnailUrl: THUMB,
-      imageMediumUrl: MEDIUM,
       averageRating: 0,
       ratingsCount: 0,
       ingredients: [
@@ -1019,9 +994,6 @@ function buildRecipes(userIds: Types.ObjectId[]) {
       servings: 6,
       prepTime: 20,
       cookTime: 10,
-      imageUrl: IMG,
-      imageThumbnailUrl: THUMB,
-      imageMediumUrl: MEDIUM,
       averageRating: 0,
       ratingsCount: 0,
       ingredients: [
@@ -1068,9 +1040,6 @@ function buildRecipes(userIds: Types.ObjectId[]) {
       servings: 8,
       prepTime: 30,
       cookTime: 0,
-      imageUrl: IMG,
-      imageThumbnailUrl: THUMB,
-      imageMediumUrl: MEDIUM,
       averageRating: 0,
       ratingsCount: 0,
       ingredients: [
@@ -1117,9 +1086,6 @@ function buildRecipes(userIds: Types.ObjectId[]) {
       servings: 4,
       prepTime: 10,
       cookTime: 30,
-      imageUrl: IMG,
-      imageThumbnailUrl: THUMB,
-      imageMediumUrl: MEDIUM,
       averageRating: 0,
       ratingsCount: 0,
       ingredients: [
@@ -1171,9 +1137,6 @@ function buildRecipes(userIds: Types.ObjectId[]) {
       servings: 12,
       prepTime: 15,
       cookTime: 12,
-      imageUrl: IMG,
-      imageThumbnailUrl: THUMB,
-      imageMediumUrl: MEDIUM,
       averageRating: 0,
       ratingsCount: 0,
       ingredients: [
@@ -1223,9 +1186,6 @@ function buildRecipes(userIds: Types.ObjectId[]) {
       servings: 4,
       prepTime: 10,
       cookTime: 0,
-      imageUrl: IMG,
-      imageThumbnailUrl: THUMB,
-      imageMediumUrl: MEDIUM,
       averageRating: 0,
       ratingsCount: 0,
       ingredients: [
@@ -1269,9 +1229,6 @@ function buildRecipes(userIds: Types.ObjectId[]) {
       servings: 6,
       prepTime: 25,
       cookTime: 120,
-      imageUrl: IMG,
-      imageThumbnailUrl: THUMB,
-      imageMediumUrl: MEDIUM,
       averageRating: 0,
       ratingsCount: 0,
       ingredients: [
@@ -1328,9 +1285,6 @@ function buildRecipes(userIds: Types.ObjectId[]) {
       servings: 4,
       prepTime: 10,
       cookTime: 25,
-      imageUrl: IMG,
-      imageThumbnailUrl: THUMB,
-      imageMediumUrl: MEDIUM,
       averageRating: 0,
       ratingsCount: 0,
       ingredients: [
@@ -2126,15 +2080,34 @@ async function main() {
 
   // Recipes
   console.log("Insertion des recettes…")
-  const recipeData = buildRecipes(userIds)
-  const recipes = await RecipeModel.insertMany(recipeData)
+  const moreRecipes = MORE_RECIPES.map(({ author, ...recipe }) => ({
+    ...recipe,
+    userId: users.find((user) => user.email.startsWith(`${author}@`))!._id
+  }))
+  const recipeData = [...buildRecipes(userIds), ...moreRecipes]
+  const dates = spreadDates(recipeData.length)
+  const recipes = await RecipeModel.insertMany(
+    recipeData.map((recipe, index) => ({
+      ...recipe,
+      ...getPhotos(recipe.title),
+      createdAt: dates[index]
+    }))
+  )
   const recipeIds = recipes.map((r) => r._id)
   console.log(`  ${recipes.length} recettes créées`)
 
   // Reviews
   console.log("Insertion des avis…")
   const reviewData = buildReviews(userIds, recipeIds)
-  const reviews = await ReviewModel.insertMany(reviewData)
+  const favoriteData = buildFavorites(userIds, recipeIds)
+  const activity = buildActivity(users, recipes, {
+    reviews: reviewData,
+    favorites: favoriteData
+  })
+  const reviews = await ReviewModel.insertMany([
+    ...reviewData,
+    ...activity.reviews
+  ])
   console.log(`  ${reviews.length} avis créés`)
 
   // Update averageRating + ratingsCount on each recipe
@@ -2165,8 +2138,10 @@ async function main() {
 
   // Favorites
   console.log("Insertion des favoris…")
-  const favoriteData = buildFavorites(userIds, recipeIds)
-  const favorites = await FavoriteModel.insertMany(favoriteData)
+  const favorites = await FavoriteModel.insertMany([
+    ...favoriteData,
+    ...activity.favorites
+  ])
   console.log(`  ${favorites.length} favoris créés`)
 
   // Shopping lists
@@ -2177,7 +2152,34 @@ async function main() {
 
   // Collections
   console.log("Insertion des collections…")
-  const collectionData = buildCollections(userIds, recipeIds)
+  const withTag = (...tags: string[]) =>
+    recipes
+      .filter((recipe) => recipe.tags.some((tag) => tags.includes(tag)))
+      .map((recipe) => recipe._id)
+  const collectionData = [
+    ...buildCollections(userIds, recipeIds),
+    {
+      userId: userIds[4],
+      name: "Soleil et épices",
+      description: "Du Maghreb au Levant, à poser au milieu de la table.",
+      isPublic: true,
+      recipeIds: withTag("maghreb", "libanais", "épicé")
+    },
+    {
+      userId: userIds[5],
+      name: "Une semaine en Italie",
+      description: "Pâtes, pizza, tiramisu et le reste.",
+      isPublic: true,
+      recipeIds: withTag("italien")
+    },
+    {
+      userId: userIds[7],
+      name: "Tout chocolat",
+      description: "Pour les jours où il n'y a que ça de vrai.",
+      isPublic: true,
+      recipeIds: withTag("chocolat")
+    }
+  ]
   const collections = await CollectionModel.insertMany(collectionData)
   console.log(`  ${collections.length} collections créées`)
 
