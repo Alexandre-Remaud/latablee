@@ -3,6 +3,7 @@ import { useNavigate } from "@tanstack/react-router"
 import { useMyCollections } from "@/features/collections/hooks"
 import { useAuth } from "@/features/auth/hooks"
 import CollectionCard from "@/features/collections/components/CollectionCard"
+import CollectionTabs from "@/features/collections/components/CollectionTabs"
 import { collectionsApi } from "@/features/collections/api"
 import toast from "react-hot-toast"
 
@@ -55,6 +56,7 @@ export default function Collections() {
 
   return (
     <div className="max-w-4xl mx-auto">
+      <CollectionTabs />
       <div className="flex items-center justify-between mb-6">
         <div className="flex items-center gap-3">
           <h1 className="font-display text-2xl font-bold text-gray-800">

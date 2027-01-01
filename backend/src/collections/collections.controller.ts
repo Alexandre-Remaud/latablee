@@ -14,6 +14,7 @@ import { CollectionsService } from "./collections.service"
 import { CreateCollectionDto } from "./dto/create-collection.dto"
 import { UpdateCollectionDto } from "./dto/update-collection.dto"
 import { GetCollectionsDto } from "./dto/get-collections.dto"
+import { GetPublicCollectionsDto } from "./dto/get-public-collections.dto"
 import { AddRecipeDto } from "./dto/add-recipe.dto"
 import { ReorderRecipesDto } from "./dto/reorder-recipes.dto"
 import { CurrentUser } from "../auth/decorators/current-user.decorator"
@@ -27,6 +28,14 @@ export class CollectionsController {
   @Post()
   create(@CurrentUser("sub") userId: string, @Body() dto: CreateCollectionDto) {
     return this.collectionsService.create(userId, dto)
+  }
+
+  @Public()
+  @Get()
+  findPublic(@Query() query: GetPublicCollectionsDto) {
+    const skip = toNumber(query.skip, 0)
+    const limit = toNumber(query.limit, 20)
+    return this.collectionsService.findPublic(query.search, skip, limit)
   }
 
   @Get("me")

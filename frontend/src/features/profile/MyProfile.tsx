@@ -165,7 +165,7 @@ export default function MyProfile() {
             Changer le mot de passe
           </button>
           <Link
-            to="/collections"
+            to="/collections/mine"
             className="px-4 py-2 text-sm font-medium text-gray-600 border border-gray-200 rounded-xl hover:bg-gray-50 transition-colors"
           >
             Mes collections
