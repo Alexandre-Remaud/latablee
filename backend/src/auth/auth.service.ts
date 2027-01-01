@@ -113,7 +113,7 @@ export class AuthService {
     }
 
     const mustConfirm = this.mail.isAvailable()
-    if (mustConfirm) this.mail.claim(email)
+    if (mustConfirm) this.mail.claim(email, "signup")
 
     const hashedPassword = await bcrypt.hash(registerDto.password, 10)
     const user = await this.userModel.create({

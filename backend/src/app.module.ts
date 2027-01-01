@@ -18,6 +18,7 @@ import { JwtAuthGuard } from "./auth/guards/jwt-auth.guard"
 import { RolesGuard } from "./auth/guards/roles.guard"
 import { validate } from "./config/env.validation"
 import { DuplicateKeyFilter } from "./common/duplicate-key.filter"
+import { DiskSpaceGuard } from "./common/disk-space.guard"
 import { AppController } from "./app.controller"
 
 @Module({
@@ -66,6 +67,10 @@ import { AppController } from "./app.controller"
     {
       provide: APP_GUARD,
       useClass: RolesGuard
+    },
+    {
+      provide: APP_GUARD,
+      useClass: DiskSpaceGuard
     }
   ]
 })

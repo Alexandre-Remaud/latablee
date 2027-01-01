@@ -95,7 +95,7 @@ export class UsersService {
 
     const mustConfirm = this.mail.isAvailable()
     if (mustConfirm) {
-      this.mail.claim(newEmail)
+      this.mail.claim(newEmail, "signup")
       await this.accountLinks.sendConfirmation(user, newEmail)
     } else {
       user.email = newEmail

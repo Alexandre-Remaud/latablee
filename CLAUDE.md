@@ -41,7 +41,8 @@ pnpm build            # tsc + vite build
 - **Modules**: `auth`, `recipes`, `users`, `upload`, `favorites` — each with controller/service/entity/dto pattern
 - **Database**: MongoDB via Mongoose. Schemas in `entities/` with decorators (`@Schema`, `@Prop`)
 - **Auth**: JWT in httpOnly cookies (access 15min, refresh 7d). `@Public()` decorator exempts routes from auth. Refresh tokens are single-use and stored as SHA-256. `@Roles()` + `RolesGuard` for RBAC (USER, ADMIN). `JwtStrategy` extracts token from cookies
-- **Emails**: `mail/` (nodemailer). `AccountLinksService` sends the links that confirm an address or reset a password. They work once and are stored as SHA-256. Without `SMTP_HOST`, `MAIL_ADDRESS` and `MAIL_PASSWORD`, emails go to the console, and are off in production
+- **Emails**: `mail/` (nodemailer). `AccountLinksService` sends the links that confirm an address or reset a password. They work once and are stored as SHA-256. Without `SMTP_HOST`, `MAIL_ADDRESS` and `MAIL_PASSWORD`, emails go to the console, and are off in production. `MailService` caps the emails sent per hour, with a separate share for sign-ups (`signup`) and for members (`member`)
+- **Limits**: `resizeImage` handles one photo at a time, as the container has 512 MB. `DiskSpaceGuard` refuses writes in production when the disk is nearly full
 - **Validation**: `class-validator` + `class-transformer` on DTOs. Zod for env validation (`config/env.validation.ts`)
 - **Image processing**: Sharp for resizing/thumbnails in `upload/`
 - **Security**: Helmet, CORS (FRONTEND_URL), ThrottlerGuard (100 req/60s global), `originCheck` (writes only accepted from FRONTEND_URL)

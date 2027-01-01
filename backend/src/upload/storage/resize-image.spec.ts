@@ -31,9 +31,40 @@ describe("resizeImage", () => {
     )
   })
 
-  it("should refuse an image with too many pixels", async () => {
-    const buffer = await photo(10000, 7000).png().toBuffer()
+  it("should refuse another format, whatever its first bytes", async () => {
+    const svg = Buffer.from(
+      '<!--    WEBP--><svg xmlns="http://www.w3.org/2000/svg" width="9" height="9"/>'
+    )
 
-    await expect(resizeImage(buffer)).rejects.toThrow(BadRequestException)
+    await expect(resizeImage(svg)).rejects.toThrow(BadRequestException)
+  })
+
+  it("should refuse more photos than it can hold, then work again", async () => {
+    const buffer = await photo(400, 400).jpeg().toBuffer()
+
+    const results = await Promise.allSettled(
+      Array.from({ length: 12 }, () => resizeImage(buffer))
+    )
+
+    expect(results.filter(({ status }) => status === "rejected")).toHaveLength(
+      2
+    )
+    await expect(resizeImage(buffer)).resolves.toBeDefined()
+  })
+
+  it("should only accept a very large photo when it takes little memory", async () => {
+    const large = photo(6000, 5000)
+
+    await expect(
+      resizeImage(await large.clone().jpeg().toBuffer())
+    ).resolves.toBeDefined()
+    for (const heavy of [
+      large.clone().jpeg({ progressive: true }),
+      large.clone().png()
+    ]) {
+      await expect(resizeImage(await heavy.toBuffer())).rejects.toThrow(
+        BadRequestException
+      )
+    }
   })
 })

@@ -29,6 +29,8 @@ import {
 } from "./utils/cookies.util"
 import type { JwtPayload } from "./auth.service"
 
+const HOUR_MS = 60 * 60 * 1000
+
 @Controller("auth")
 export class AuthController {
   private readonly logger = new Logger(AuthController.name)
@@ -40,7 +42,7 @@ export class AuthController {
   ) {}
 
   @Public()
-  @Throttle({ default: { limit: 10, ttl: 60000 } })
+  @Throttle({ default: { limit: 10, ttl: HOUR_MS } })
   @Post("register")
   async register(
     @Body() registerDto: RegisterDto,
@@ -90,11 +92,12 @@ export class AuthController {
   }
 
   @Public()
-  @Throttle({ default: { limit: 5, ttl: 60000 } })
+  @Throttle({ default: { limit: 5, ttl: HOUR_MS } })
   @Post("forgot-password")
   @HttpCode(HttpStatus.OK)
   forgotPassword(@Body() { email }: EmailDto) {
     this.mail.assertAvailable()
+    this.mail.assertShareLeft("member")
     this.runInBackground(this.accountLinks.sendPasswordReset(email))
     return {
       message: "Si un compte existe avec cette adresse, un email est parti"
@@ -111,11 +114,12 @@ export class AuthController {
   }
 
   @Public()
-  @Throttle({ default: { limit: 5, ttl: 60000 } })
+  @Throttle({ default: { limit: 5, ttl: HOUR_MS } })
   @Post("resend-confirmation")
   @HttpCode(HttpStatus.OK)
   resendConfirmation(@Body() { email }: EmailDto) {
     this.mail.assertAvailable()
+    this.mail.assertShareLeft("signup")
     this.runInBackground(this.accountLinks.resendConfirmation(email))
     return { message: "Si cette adresse reste à confirmer, un email est parti" }
   }
