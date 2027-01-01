@@ -10,8 +10,17 @@ import { createTransport } from "nodemailer"
 
 const HOUR_MS = 60 * 60 * 1000
 const MAX_PER_ADDRESS = 3
-// The mailbox is shared with another site: it must not be blocked for sending too much
-const MAX_IN_ALL = 60
+// The mailbox is shared with another site: it must not be blocked for sending too much.
+// New accounts have their own share, so that they cannot use up the one of the members.
+const MAX_IN_ALL = { signup: 40, member: 20 }
+
+export type MailShare = keyof typeof MAX_IN_ALL
+
+const newHour = (start: number) => ({
+  start,
+  totals: { signup: 0, member: 0 },
+  byAddress: new Map<string, number>()
+})
 
 interface Mail {
   to: string
@@ -22,7 +31,7 @@ interface Mail {
 @Injectable()
 export class MailService {
   private readonly logger = new Logger(MailService.name)
-  private hour = { start: 0, total: 0, byAddress: new Map<string, number>() }
+  private hour = newHour(0)
 
   constructor(private readonly config: ConfigService) {}
 
@@ -45,20 +54,26 @@ export class MailService {
     }
   }
 
+  /** Tells nothing about an address, so its error can be shown to anyone. */
+  assertShareLeft(share: MailShare): void {
+    if (Date.now() - this.hour.start >= HOUR_MS) this.hour = newHour(Date.now())
+    if (this.hour.totals[share] >= MAX_IN_ALL[share]) this.refuse()
+  }
+
   /** To be called before each email that a visitor asks for. */
-  claim(address: string): void {
-    if (Date.now() - this.hour.start >= HOUR_MS) {
-      this.hour = { start: Date.now(), total: 0, byAddress: new Map() }
-    }
+  claim(address: string, share: MailShare): void {
+    this.assertShareLeft(share)
     const count = this.hour.byAddress.get(address) ?? 0
-    if (count >= MAX_PER_ADDRESS || this.hour.total >= MAX_IN_ALL) {
-      throw new HttpException(
-        "Trop d'emails demandés, réessayez dans une heure",
-        HttpStatus.TOO_MANY_REQUESTS
-      )
-    }
-    this.hour.total++
+    if (count >= MAX_PER_ADDRESS) this.refuse()
+    this.hour.totals[share]++
     this.hour.byAddress.set(address, count + 1)
+  }
+
+  private refuse(): never {
+    throw new HttpException(
+      "Trop d'emails demandés, réessayez dans une heure",
+      HttpStatus.TOO_MANY_REQUESTS
+    )
   }
 
   getPageUrl(path: string, token: string): string {

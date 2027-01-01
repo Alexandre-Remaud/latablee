@@ -92,7 +92,7 @@ export class AccountLinksService {
       emailVerified: false
     })
     if (!user) return
-    this.mail.claim(email)
+    this.mail.claim(email, "signup")
     await this.sendConfirmation(user, email)
   }
 
@@ -110,7 +110,7 @@ export class AccountLinksService {
   async sendPasswordReset(email: string): Promise<void> {
     const user = await this.userModel.findOne({ email: { $eq: email } })
     if (!user) return
-    this.mail.claim(email)
+    this.mail.claim(email, "member")
     const token = await this.create(user, LinkPurpose.RESET_PASSWORD, email)
     await this.mail.send({
       to: email,

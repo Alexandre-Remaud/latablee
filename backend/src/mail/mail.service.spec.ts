@@ -69,19 +69,25 @@ describe("MailService", () => {
   it("should limit the emails of one address, for an hour", () => {
     jest.useFakeTimers()
     const service = create()
-    for (let i = 0; i < 3; i++) service.claim("a@example.com")
+    for (let i = 0; i < 3; i++) service.claim("a@example.com", "member")
 
-    expect(() => service.claim("a@example.com")).toThrow("Trop d'emails")
-    expect(() => service.claim("b@example.com")).not.toThrow()
+    expect(() => service.claim("a@example.com", "member")).toThrow(
+      "Trop d'emails"
+    )
+    expect(() => service.claim("b@example.com", "member")).not.toThrow()
     jest.advanceTimersByTime(60 * 60 * 1000)
-    expect(() => service.claim("a@example.com")).not.toThrow()
+    expect(() => service.claim("a@example.com", "member")).not.toThrow()
   })
 
-  it("should limit the emails of the whole site", () => {
+  it("should keep a share of the emails for the members", () => {
     const service = create()
-    for (let i = 0; i < 60; i++) service.claim(`${i}@example.com`)
+    for (let i = 0; i < 40; i++) service.claim(`${i}@example.com`, "signup")
 
-    expect(() => service.claim("new@example.com")).toThrow("Trop d'emails")
+    expect(() => service.claim("new@example.com", "signup")).toThrow(
+      "Trop d'emails"
+    )
+    expect(() => service.assertShareLeft("signup")).toThrow("Trop d'emails")
+    expect(() => service.claim("member@example.com", "member")).not.toThrow()
   })
 
   it("should link to the page of the site", () => {

@@ -24,7 +24,7 @@ import {
 describe("AuthController", () => {
   let controller: AuthController
   let authService: Record<string, jest.Mock>
-  const mail = { assertAvailable: jest.fn() }
+  const mail = { assertAvailable: jest.fn(), assertShareLeft: jest.fn() }
   const accountLinks = {
     sendPasswordReset: jest.fn(),
     resendConfirmation: jest.fn()

@@ -103,6 +103,8 @@ configs:
       # Each copy renews the date of the photos, so a deleted one goes away after a week
       cp -r /data/uploads/. /backups/uploads/
       find /backups -type f -mtime +7 -delete
+      # `site backup` raises an alert when this gets old
+      touch /backups/.last-success
   restore:
     content: |
       set -euo pipefail

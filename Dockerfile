@@ -8,7 +8,8 @@ COPY frontend/package.json frontend/
 RUN pnpm install --frozen-lockfile
 COPY . .
 RUN VITE_API_URL=/api pnpm build
-RUN pnpm --filter backend deploy --prod --legacy /backend
+# Without `--legacy`, which would look for newer versions than the ones of the lockfile
+RUN pnpm --filter backend --config.inject-workspace-packages=true deploy --prod /backend
 
 FROM node:26-trixie-slim
 ENV NODE_ENV=production PORT=5000 FRONTEND_DIR=/app/frontend TZ=Europe/Paris
