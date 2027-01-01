@@ -5,6 +5,7 @@ import { Link } from "@tanstack/react-router"
 import toast from "react-hot-toast"
 import { authApi } from "@/features/auth/api"
 import AuthField from "@/features/auth/AuthField"
+import MailSent from "@/features/auth/MailSent"
 import {
   forgotPasswordSchema,
   type ForgotPasswordFormData
@@ -31,59 +32,48 @@ export default function ForgotPasswordPage() {
     }
   }
 
+  if (sentTo) {
+    return (
+      <MailSent
+        email={sentTo}
+        onResend={() => authApi.forgotPassword(sentTo)}
+        onChangeAddress={() => setSentTo(null)}
+      >
+        Si un compte existe avec cette adresse, vous allez y recevoir un lien
+        pour choisir un nouveau mot de passe. Il est valable une heure.
+      </MailSent>
+    )
+  }
+
   return (
     <div className="auth mx-auto max-w-md px-4 py-12">
       <h1 className="mb-8 text-3xl font-bold text-gray-900">
         Mot de passe oublié
       </h1>
 
-      {sentTo ? (
-        <div role="status" className="space-y-3 text-gray-700">
-          <p>
-            Si un compte existe pour{" "}
-            <strong className="break-all">{sentTo}</strong>, un email vient de
-            partir. Ouvrez son lien dans l&apos;heure.
-          </p>
-          <p className="text-sm text-gray-500">
-            Rien reçu ? Regardez dans les indésirables.
-          </p>
-          <button
-            type="button"
-            onClick={() => setSentTo(null)}
-            className="text-sm font-medium text-warm-600 underline hover:text-warm-500"
-          >
-            Recommencer
-          </button>
-        </div>
-      ) : (
-        <form
-          onSubmit={handleSubmit(onSubmit)}
-          noValidate
-          className="space-y-6"
+      <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-6">
+        <p className="text-gray-600">
+          Indiquez l&apos;adresse de votre compte : vous recevrez un lien pour
+          choisir un nouveau mot de passe.
+        </p>
+        <AuthField
+          id="email"
+          label="Email"
+          type="email"
+          autoComplete="email"
+          error={errors.email?.message}
+          {...register("email")}
+        />
+        <button
+          type="submit"
+          disabled={isSubmitting}
+          className="w-full rounded-md bg-warm-600 px-4 py-2 font-medium text-white hover:bg-warm-700 focus:outline-none focus:ring-2 focus:ring-warm-500 focus:ring-offset-2 disabled:opacity-50"
         >
-          <p className="text-gray-600">
-            Indiquez l&apos;adresse de votre compte : vous recevrez un lien pour
-            choisir un nouveau mot de passe.
-          </p>
-          <AuthField
-            id="email"
-            label="Email"
-            type="email"
-            autoComplete="email"
-            error={errors.email?.message}
-            {...register("email")}
-          />
-          <button
-            type="submit"
-            disabled={isSubmitting}
-            className="w-full rounded-md bg-warm-600 px-4 py-2 font-medium text-white hover:bg-warm-700 focus:outline-none focus:ring-2 focus:ring-warm-500 focus:ring-offset-2 disabled:opacity-50"
-          >
-            {isSubmitting ? "Envoi..." : "Recevoir le lien"}
-          </button>
-        </form>
-      )}
+          {isSubmitting ? "Envoi..." : "Recevoir le lien"}
+        </button>
+      </form>
 
-      <p className="mt-6 text-center text-sm text-gray-600">
+      <p className="mt-6 text-sm text-gray-600">
         <Link
           to="/login"
           className="font-medium text-warm-600 hover:text-warm-500"
