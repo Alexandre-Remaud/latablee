@@ -1121,7 +1121,7 @@ select option {
 .more-menu button {
   width: 100%;
 }
-.rd-tools > *:first-child {
+.rd-tools > button:first-child {
   background: var(--color-gray-800) !important;
   color: var(--color-white) !important;
 }

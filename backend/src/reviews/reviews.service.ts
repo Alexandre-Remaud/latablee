@@ -8,7 +8,7 @@ import {
 import { InjectModel } from "@nestjs/mongoose"
 import { Model, Types, isValidObjectId } from "mongoose"
 import { Review } from "./entities/review.entity"
-import { Recipe } from "../recipes/entities/recipe.entity"
+import { PUBLISHED, Recipe } from "../recipes/entities/recipe.entity"
 import { User } from "../users/entities/user.entity"
 import { CreateReviewDto } from "./dto/create-review.dto"
 import { UpdateReviewDto } from "./dto/update-review.dto"
@@ -31,7 +31,9 @@ export class ReviewsService {
   async createReview(userId: string, recipeId: string, dto: CreateReviewDto) {
     this.validateObjectId(recipeId)
 
-    const recipe = await this.recipeModel.findById(recipeId).exec()
+    const recipe = await this.recipeModel
+      .findOne({ ...PUBLISHED, _id: recipeId })
+      .exec()
     if (!recipe) {
       throw new NotFoundException("Recette introuvable")
     }

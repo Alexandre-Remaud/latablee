@@ -46,7 +46,11 @@ export class Recipe {
   @Prop({ required: true })
   title: string
 
-  @Prop({ required: true })
+  @Prop({
+    required(this: Recipe) {
+      return !this.isDraft
+    }
+  })
   description: string
 
   @Prop({ type: [Ingredient], required: true })
@@ -100,6 +104,10 @@ export class Recipe {
   @Prop({ type: Types.ObjectId, ref: "User", required: true, index: true })
   userId: Types.ObjectId
 
+  // Only its author sees a draft, which may be incomplete
+  @Prop({ default: false })
+  isDraft?: boolean
+
   @Prop({ default: 0 })
   averageRating: number
 
@@ -111,6 +119,10 @@ export class Recipe {
 }
 
 export const RecipeSchema = SchemaFactory.createForClass(Recipe)
+
+// Every query that shows recipes to anyone else than their author needs it.
+// The recipes older than the drafts have no `isDraft`
+export const PUBLISHED = { isDraft: { $ne: true } } as const
 
 export function computeCookTime(
   steps: Pick<Step, "duration" | "durationUnit">[]

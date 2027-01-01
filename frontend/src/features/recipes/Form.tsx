@@ -17,7 +17,10 @@ export default function Form({ recipeId }: FormProps) {
     form,
     ingredients,
     steps,
-    onSubmit,
+    publish,
+    saveDraft,
+    isSaving,
+    isDraft,
     isLoading,
     isEditMode,
     addIngredient,
@@ -26,7 +29,7 @@ export default function Form({ recipeId }: FormProps) {
   const {
     register,
     control,
-    formState: { errors, isSubmitting }
+    formState: { errors }
   } = form
 
   const imageField = useController<RecipeFormData, "image">({
@@ -58,7 +61,15 @@ export default function Form({ recipeId }: FormProps) {
         </p>
       </div>
 
-      <form onSubmit={onSubmit} className="space-y-10">
+      <form
+        noValidate
+        onSubmit={(event) => {
+          event.preventDefault()
+          // The Enter key must not publish a draft
+          void (isDraft ? saveDraft() : publish())
+        }}
+        className="space-y-10"
+      >
         <section className="bg-white rounded-2xl p-6 sm:p-8 shadow-sm border border-gray-100">
           <h3 className="text-lg font-semibold text-gray-800 mb-6">
             Informations générales
@@ -288,16 +299,33 @@ export default function Form({ recipeId }: FormProps) {
           </button>
         </section>
 
+        {isDraft && (
+          <div>
+            <button
+              type="submit"
+              disabled={isSaving}
+              className="w-full py-4 text-warm-700 bg-warm-50 border border-warm-200 rounded-2xl hover:bg-warm-100 transition-colors font-semibold text-lg disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              Enregistrer le brouillon
+            </button>
+            <p className="text-sm text-gray-500 mt-2 text-center">
+              Vous seul verrez le brouillon, même incomplet. Il vous attendra
+              dans votre profil.
+            </p>
+          </div>
+        )}
+
         <button
-          type="submit"
-          disabled={isSubmitting}
+          type={isDraft ? "button" : "submit"}
+          onClick={isDraft ? () => void publish() : undefined}
+          disabled={isSaving}
           className="w-full py-4 bg-warm-600 text-white rounded-2xl hover:bg-warm-700 active:bg-warm-800 transition-colors font-semibold text-lg shadow-sm disabled:bg-gray-300 disabled:cursor-not-allowed"
         >
-          {isSubmitting
+          {isSaving
             ? "Enregistrement..."
-            : isEditMode
-              ? "Enregistrer les modifications"
-              : "Enregistrer la recette"}
+            : isDraft
+              ? "Publier la recette"
+              : "Enregistrer les modifications"}
         </button>
       </form>
     </div>

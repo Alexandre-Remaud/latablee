@@ -28,6 +28,9 @@ CRUD complet pour les recettes de cuisine. Les utilisateurs connectés peuvent c
 - La pagination est limitée à 100 résultats max par page (défaut : 20).
 - Seul le propriétaire ou un admin peut modifier/supprimer une recette.
 - Les champs modifiables sont whitelistés côté service (title, description, ingredients, steps, imageUrl, prepTime, cookTime, servings, difficulty, category).
+- Un brouillon (`isDraft`) n'est visible que par son auteur, même pour un admin. Il est absent des listes, de la recherche, des profils, des tags, des collections, des favoris, des avis, des menus et des listes de courses. Toute requête qui montre des recettes à d'autres que leur auteur utilise `PUBLISHED` (`recipe.entity.ts`).
+- Seul le titre est obligatoire pour un brouillon. La description, un ingrédient et une étape sont exigés à la publication.
+- À la publication, `createdAt` prend la date du jour. Une recette publiée ne peut pas redevenir un brouillon.
 - Les IDs sont validés au format ObjectId avant toute opération.
 
 ## Modèles de données
@@ -46,6 +49,7 @@ CRUD complet pour les recettes de cuisine. Les utilisateurs connectés peuvent c
 | servings    | number       | optional, min 1, max 100, default 4          |
 | difficulty  | enum         | easy \| medium \| hard, optional             |
 | category    | enum         | appetizer \| starter \| main_course \| side_dish \| dessert \| snack \| beverage \| sauce, optional |
+| isDraft     | boolean      | optional, default false (absent sur les anciennes recettes) |
 | userId      | ObjectId     | ref: User, required                          |
 | createdAt   | Date         | auto (timestamps)                            |
 | updatedAt   | Date         | auto (timestamps)                            |
@@ -80,7 +84,12 @@ CRUD complet pour les recettes de cuisine. Les utilisateurs connectés peuvent c
 ### GET /recipes/:id
 - **Auth** : public
 - **Réponse 200** : `Recipe`
-- **Erreurs** : 400 (ID invalide), 404 (non trouvé)
+- **Erreurs** : 400 (ID invalide), 401 (brouillon sans session), 404 (non trouvé, ou brouillon d'un autre)
+
+### GET /users/me/drafts
+- **Auth** : protégé
+- **Query params** : `skip?`, `limit?`
+- **Réponse 200** : `{ data: Recipe[], total: number }`, les brouillons de l'utilisateur
 
 ### POST /recipes
 - **Auth** : protégé (JWT requis)
@@ -125,6 +134,7 @@ CRUD complet pour les recettes de cuisine. Les utilisateurs connectés peuvent c
 - Chaque étape affiche durée, température et notes si présents
 - Labels d'unités en français
 - Actions : courses, collection, partage, favori ; menu "Plus…" avec impression, PDF et, pour le propriétaire/admin, Modifier/Supprimer
+- Brouillon : bandeau avec "Modifier" et "Publier", sans courses, collection, partage, favori ni avis. La liste est dans le profil, onglet "Mes brouillons"
 - Dialog de confirmation avant suppression
 
 ### Page Création (`/recipes/add`)
@@ -133,7 +143,7 @@ CRUD complet pour les recettes de cuisine. Les utilisateurs connectés peuvent c
 - Liste dynamique d'ingrédients (ajout/suppression, min 1) : nom, quantité, unité
 - Liste dynamique d'étapes (ajout/suppression, min 1) : ordre, instruction, durée optionnelle, température optionnelle, note optionnelle
 - Validation au submit
-- Redirection vers l'accueil après succès
+- "Enregistrer le brouillon" (aussi avec la touche Entrée) mène à la fiche, "Publier la recette" à l'accueil
 - Toast de confirmation
 
 ### Page Édition (`/recipes/:id/edit`)

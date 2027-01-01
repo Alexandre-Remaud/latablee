@@ -1,6 +1,7 @@
 import {
   IsString,
   IsArray,
+  IsBoolean,
   IsOptional,
   IsNumber,
   IsEnum,
@@ -10,7 +11,6 @@ import {
   Min,
   Max,
   ValidateNested,
-  ArrayMinSize,
   ArrayMaxSize,
   MinLength
 } from "class-validator"
@@ -72,22 +72,20 @@ export class CreateRecipeDto {
   @MaxLength(150)
   title: string
 
+  // A draft may lack these three: the service requires them to publish
   @IsString()
-  @IsNotEmpty()
   @MaxLength(2000)
   description: string
 
   @IsArray()
   @ValidateNested({ each: true })
   @Type(() => IngredientDto)
-  @ArrayMinSize(1)
   @ArrayMaxSize(100)
   ingredients: IngredientDto[]
 
   @IsArray()
   @ValidateNested({ each: true })
   @Type(() => StepDto)
-  @ArrayMinSize(1)
   @ArrayMaxSize(100)
   steps: StepDto[]
 
@@ -156,4 +154,8 @@ export class CreateRecipeDto {
   @MinLength(2, { each: true })
   @MaxLength(30, { each: true })
   tags?: string[]
+
+  @IsOptional()
+  @IsBoolean()
+  isDraft?: boolean
 }

@@ -7,7 +7,7 @@ import {
 import { InjectModel } from "@nestjs/mongoose"
 import { Model, Types, isValidObjectId } from "mongoose"
 import { Favorite } from "./entities/favorite.entity"
-import { Recipe } from "../recipes/entities/recipe.entity"
+import { PUBLISHED, Recipe } from "../recipes/entities/recipe.entity"
 
 @Injectable()
 export class FavoritesService {
@@ -24,7 +24,9 @@ export class FavoritesService {
 
   async addFavorite(userId: string, recipeId: string) {
     this.validateObjectId(recipeId)
-    const recipe = await this.recipeModel.findById(recipeId).exec()
+    const recipe = await this.recipeModel
+      .findOne({ ...PUBLISHED, _id: recipeId })
+      .exec()
     if (!recipe) {
       throw new NotFoundException("Recette introuvable")
     }

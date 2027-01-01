@@ -50,6 +50,13 @@ export const profileApi = {
     })
   },
 
+  async getMyDrafts(skip = 0, limit = 20): Promise<UserRecipesResponse> {
+    return apiFetch<UserRecipesResponse>(
+      `${API_URL}/users/me/drafts?skip=${skip}&limit=${limit}`,
+      { credentials: "include" }
+    )
+  },
+
   async getUserRecipes(
     id: string,
     skip = 0,

@@ -1,7 +1,7 @@
 import { Injectable } from "@nestjs/common"
 import { InjectModel } from "@nestjs/mongoose"
 import { Model } from "mongoose"
-import { Recipe } from "../recipes/entities/recipe.entity"
+import { PUBLISHED, Recipe } from "../recipes/entities/recipe.entity"
 
 @Injectable()
 export class TagsService {
@@ -10,6 +10,7 @@ export class TagsService {
   async findAll(limit = 20): Promise<{ name: string; count: number }[]> {
     const safeLimit = Math.min(Math.max(1, limit || 20), 100)
     return this.recipeModel.aggregate([
+      { $match: PUBLISHED },
       { $unwind: "$tags" },
       { $group: { _id: "$tags", count: { $sum: 1 } } },
       { $sort: { count: -1, _id: 1 } },

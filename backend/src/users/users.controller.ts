@@ -33,6 +33,19 @@ export class UsersController {
     )
   }
 
+  @Get("me/drafts")
+  getMyDrafts(
+    @CurrentUser("sub") userId: string,
+    @Query("skip") skip?: string,
+    @Query("limit") limit?: string
+  ) {
+    return this.usersService.getDrafts(
+      userId,
+      toNumber(skip, 0),
+      toNumber(limit, 20)
+    )
+  }
+
   @Public()
   @Get(":id/profile")
   getPublicProfile(@Param("id") id: string) {

@@ -8,10 +8,10 @@ export type RecipeSort = "rating"
 const API_URL = import.meta.env.VITE_API_URL || "http://localhost:5000"
 
 export const recipeService = {
-  async createRecipe(data: RecipeFormData) {
-    const payload = toCreateRecipePayload(data)
+  async createRecipe(data: RecipeFormData, isDraft = false) {
+    const payload = { ...toCreateRecipePayload(data), isDraft }
 
-    return apiFetch(`${API_URL}/recipes`, {
+    return apiFetch<Recipe>(`${API_URL}/recipes`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       credentials: "include",
@@ -47,9 +47,15 @@ export const recipeService = {
     })
   },
 
-  async updateRecipe(id: string, data: RecipeFormData, removeImage = false) {
+  async updateRecipe(
+    id: string,
+    data: RecipeFormData,
+    removeImage = false,
+    isDraft = false
+  ) {
     const payload = {
       ...toCreateRecipePayload(data),
+      isDraft,
       ...(removeImage && {
         imageUrl: null,
         imageThumbnailUrl: null,
@@ -62,6 +68,15 @@ export const recipeService = {
       headers: { "Content-Type": "application/json" },
       credentials: "include",
       body: JSON.stringify(payload)
+    })
+  },
+
+  async publishRecipe(id: string) {
+    return apiFetch<Recipe>(`${API_URL}/recipes/${id}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      credentials: "include",
+      body: JSON.stringify({ isDraft: false })
     })
   },
 

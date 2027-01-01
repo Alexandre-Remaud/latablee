@@ -212,7 +212,7 @@ describe("RecipesController", () => {
 
       const result = await controller.update(VALID_ID, dto, USER_ID, Role.USER)
 
-      expect(mockRecipesService.findOne).toHaveBeenCalledWith(VALID_ID)
+      expect(mockRecipesService.findOne).toHaveBeenCalledWith(VALID_ID, USER_ID)
       expect(mockRecipesService.update).toHaveBeenCalledWith(VALID_ID, dto)
       expect(result).toEqual(updated)
     })
@@ -242,7 +242,7 @@ describe("RecipesController", () => {
 
       const result = await controller.remove(VALID_ID, USER_ID, Role.USER)
 
-      expect(mockRecipesService.findOne).toHaveBeenCalledWith(VALID_ID)
+      expect(mockRecipesService.findOne).toHaveBeenCalledWith(VALID_ID, USER_ID)
       expect(mockRecipesService.remove).toHaveBeenCalledWith(VALID_ID)
       expect(result).toEqual(mockRecipe)
     })

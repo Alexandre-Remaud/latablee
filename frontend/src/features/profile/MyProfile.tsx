@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from "react"
-import { Link, useNavigate } from "@tanstack/react-router"
+import { Link, useNavigate, useSearch } from "@tanstack/react-router"
 import toast from "react-hot-toast"
 import { useAuth } from "@/features/auth/hooks"
 import { profileApi } from "./api"
@@ -7,9 +7,11 @@ import { favoritesApi } from "@/features/favorites/api"
 import type { UserRecipesResponse } from "./contract"
 import type { Recipe } from "@recipes/contract"
 import ProfileHeader from "./components/ProfileHeader"
+import DraftList from "./components/DraftList"
 import EditProfileModal from "./components/EditProfileModal"
 import ChangeEmailModal from "./components/ChangeEmailModal"
 import ChangePasswordModal from "./components/ChangePasswordModal"
+import { useDrafts } from "./useDrafts"
 import FavoriteButton from "@/features/favorites/FavoriteButton"
 
 const RECIPES_LIMIT = 10
@@ -21,7 +23,8 @@ export default function MyProfile() {
   const [recipesTotal, setRecipesTotal] = useState(0)
   const [recipesPage, setRecipesPage] = useState(0)
   const [recipesLoading, setRecipesLoading] = useState(true)
-  const [activeTab, setActiveTab] = useState<"recipes" | "favorites">("recipes")
+  const { tab: activeTab = "recipes" } = useSearch({ from: "/profile" })
+  const drafts = useDrafts(user?._id)
   const [favorites, setFavorites] = useState<Recipe[]>([])
   const [favoritesTotal, setFavoritesTotal] = useState(0)
   const [favoritesSkip, setFavoritesSkip] = useState(0)
@@ -174,10 +177,10 @@ export default function MyProfile() {
       </div>
 
       <div className="mt-8">
-        <div className="flex items-center gap-6 border-b border-gray-200 mb-6">
+        <div className="flex flex-wrap items-center gap-x-6 border-b border-gray-200 mb-6">
           <button
             type="button"
-            onClick={() => setActiveTab("recipes")}
+            onClick={() => navigate({ to: "/profile", replace: true })}
             className={`pb-3 text-sm font-medium ${
               activeTab === "recipes"
                 ? "text-warm-600 border-b-2 border-warm-600"
@@ -189,7 +192,11 @@ export default function MyProfile() {
           <button
             type="button"
             onClick={() => {
-              setActiveTab("favorites")
+              void navigate({
+                to: "/profile",
+                search: { tab: "favorites" },
+                replace: true
+              })
               setFavoritesSkip(0)
             }}
             className={`pb-3 text-sm font-medium ${
@@ -200,9 +207,30 @@ export default function MyProfile() {
           >
             Mes favoris ({favoritesTotal})
           </button>
+          {(drafts.total > 0 || activeTab === "drafts") && (
+            <button
+              type="button"
+              onClick={() =>
+                navigate({
+                  to: "/profile",
+                  search: { tab: "drafts" },
+                  replace: true
+                })
+              }
+              className={`pb-3 text-sm font-medium ${
+                activeTab === "drafts"
+                  ? "text-warm-600 border-b-2 border-warm-600"
+                  : "text-gray-400 hover:text-gray-600"
+              }`}
+            >
+              Mes brouillons ({drafts.total})
+            </button>
+          )}
         </div>
 
-        {activeTab === "favorites" ? (
+        {activeTab === "drafts" ? (
+          <DraftList {...drafts} />
+        ) : activeTab === "favorites" ? (
           favoritesLoading && favorites.length === 0 ? (
             <div className="text-center py-8 text-gray-500">Chargement...</div>
           ) : favorites.length === 0 ? (

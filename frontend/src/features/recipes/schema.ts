@@ -11,9 +11,12 @@ const stepSchema = z.object({
   id: z.string(),
   order: z.number(),
   instruction: z.string().min(1, "L'étape est requise"),
-  duration: z.number().optional(),
+  duration: z.number().min(0, "La durée doit être positive").optional(),
   durationUnit: z.enum(["min", "sec"]).optional(),
-  temperature: z.number().optional(),
+  temperature: z
+    .number()
+    .min(0, "La température doit être positive")
+    .optional(),
   temperatureUnit: z.enum(["C", "F"]).optional(),
   note: z.string().optional()
 })

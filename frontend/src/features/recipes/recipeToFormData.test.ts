@@ -129,4 +129,15 @@ describe("recipeToFormData", () => {
 
     expect(parsed.success).toBe(true)
   })
+
+  it("should start with an empty row when a draft has none", () => {
+    const { ingredients, steps } = recipeToFormData({
+      ...baseRecipe,
+      ingredients: [],
+      steps: []
+    })
+
+    expect(ingredients).toMatchObject([{ name: "" }])
+    expect(steps).toMatchObject([{ instruction: "" }])
+  })
 })
