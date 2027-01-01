@@ -67,7 +67,7 @@ it("gives the recipe to the search engines", () => {
         "@type": "Recipe",
         name: "Tarte aux pommes",
         author: { "@type": "Person", name: "Carole" },
-        recipeIngredient: ["4 Pomme"]
+        recipeIngredient: ["4 g Pomme"]
       })
     })
   })

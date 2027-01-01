@@ -4,6 +4,7 @@ import type {
   CollectionDetail,
   CollectionsResponse,
   CreateCollectionPayload,
+  PublicCollectionsResponse,
   UpdateCollectionPayload
 } from "./contract"
 
@@ -16,6 +17,22 @@ export const collectionsApi = {
       headers: { "Content-Type": "application/json" },
       credentials: "include",
       body: JSON.stringify(payload)
+    })
+  },
+
+  async getPublic(
+    search = "",
+    skip = 0,
+    limit = 20
+  ): Promise<PublicCollectionsResponse> {
+    const params = new URLSearchParams({
+      skip: String(skip),
+      limit: String(limit)
+    })
+    if (search) params.set("search", search)
+    return apiFetch<PublicCollectionsResponse>(`${BASE}?${params}`, {
+      method: "GET",
+      credentials: "include"
     })
   },
 

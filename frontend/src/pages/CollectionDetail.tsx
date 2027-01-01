@@ -10,6 +10,7 @@ import EditCollectionModal from "@/features/collections/components/EditCollectio
 import { useCollection } from "@/features/collections/hooks"
 import { uploadService } from "@/features/upload/api"
 import type { Recipe } from "@recipes/contract"
+import RecipeAuthor from "@recipes/RecipeAuthor"
 import RecipePicker from "@recipes/RecipePicker"
 import { usePageTitle } from "@/lib/usePageTitle"
 
@@ -107,7 +108,7 @@ export default function CollectionDetail() {
     try {
       await collectionsApi.remove(collectionId)
       toast.success("Collection supprimée")
-      await navigate({ to: "/collections" })
+      await navigate({ to: "/collections/mine" })
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Erreur")
     }
@@ -183,6 +184,7 @@ export default function CollectionDetail() {
           {collection.description && (
             <p className="text-gray-600 mt-1">{collection.description}</p>
           )}
+          {!isOwner && <RecipeAuthor userId={collection.userId} />}
           <p className="text-sm text-gray-500 mt-1">
             {collection.recipes.length} recette
             {collection.recipes.length !== 1 ? "s" : ""}

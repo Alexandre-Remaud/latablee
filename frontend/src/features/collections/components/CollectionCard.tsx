@@ -3,9 +3,11 @@ import type { Collection } from "../contract"
 
 interface Props {
   collection: Collection
+  /** Shown where the collections of several people are mixed */
+  author?: string
 }
 
-export default function CollectionCard({ collection }: Props) {
+export default function CollectionCard({ collection, author }: Props) {
   const recipeCount = collection.recipeIds.length
 
   return (
@@ -36,7 +38,7 @@ export default function CollectionCard({ collection }: Props) {
             </svg>
           </div>
         )}
-        {collection.isPublic && (
+        {collection.isPublic && !author && (
           <span className="absolute top-2 right-2 bg-white/90 text-warm-700 text-xs font-medium px-2 py-0.5 rounded-full">
             Publique
           </span>
@@ -48,6 +50,7 @@ export default function CollectionCard({ collection }: Props) {
         </p>
         <p className="text-xs text-gray-400 mt-1">
           {recipeCount} recette{recipeCount !== 1 ? "s" : ""}
+          {author && `, par ${author}`}
         </p>
       </div>
     </Link>
