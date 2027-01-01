@@ -5,33 +5,35 @@
 @import "./site.css";
 
 @theme {
-  --color-warm-50: #eef4ef;
-  --color-warm-100: #dfeae2;
-  --color-warm-200: #c6d9cf;
-  --color-warm-300: #86b5a3;
-  --color-warm-400: #3f8a70;
-  --color-warm-500: #2c6a55;
-  --color-warm-600: #1d5040;
-  --color-warm-700: #12382c;
-  --color-warm-800: #0c281f;
-  --color-warm-900: #081c16;
-  --color-gray-50: #f3f7f4;
-  --color-gray-100: #dfe8e1;
-  --color-gray-200: #c6d4c9;
-  --color-gray-300: #6b8578;
-  --color-gray-400: #567066;
-  --color-gray-500: #4a6559;
-  --color-gray-600: #395548;
-  --color-gray-700: #26463a;
-  --color-gray-800: #12382c;
-  --color-gray-900: #12382c;
+  --color-warm-50: #232120;
+  --color-warm-100: #2b2827;
+  --color-warm-200: #3a3634;
+  --color-warm-300: #6d6662;
+  --color-warm-400: #ff6b3d;
+  --color-warm-500: #ff8a63;
+  --color-warm-600: #f6f3ef;
+  --color-warm-700: #ffffff;
+  --color-warm-800: #fff;
+  --color-warm-900: #fff;
+  --color-gray-50: #1d1b1a;
+  --color-gray-100: #2b2827;
+  --color-gray-200: #3d3937;
+  --color-gray-300: #6d6662;
+  --color-gray-400: #a39c96;
+  --color-gray-500: #b3aca6;
+  --color-gray-600: #c9c3bd;
+  --color-gray-700: #e2ddd8;
+  --color-gray-800: #f6f3ef;
+  --color-gray-900: #fff;
   --font-sans: "Instrument Sans Variable", "Helvetica Neue", sans-serif;
   --font-display: "Young Serif", Georgia, serif;
-  --radius-lg: 6px;
-  --radius-xl: 8px;
-  --radius-2xl: 8px;
-  --color-accent: #f5d565;
+  --radius-lg: 8px;
+  --radius-xl: 10px;
+  --radius-2xl: 12px;
 
+  --color-white: #1d1b1a;
+  --color-red-500: #ff7468;
+  --color-red-50: #3a1d1a;
   --text-xs: 0.8125rem;
   --text-sm: 0.9375rem;
   --text-base: 1.0625rem;
@@ -43,9 +45,15 @@
 }
 
 @layer base {
+  :root {
+    --ground: #121110;
+    --star: #ff6b3d;
+  }
+
   html {
     @apply antialiased;
     font-size: 16px;
+    color-scheme: dark;
   }
 
   body {

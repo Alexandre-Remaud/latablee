@@ -102,22 +102,24 @@ CRUD complet pour les recettes de cuisine. Les utilisateurs connectés peuvent c
 ## Frontend
 
 ### Page Accueil (`/`)
-- Affiche les 10 dernières recettes
-- Bouton supprimer visible pour le propriétaire/admin
-- Lien vers la liste complète si plus de recettes existent
+
+- **Recette du jour** en grande photo, avec "Voir la recette" et "Cuisiner maintenant". Elle change chaque jour à minuit et tourne parmi 14 recettes avec photo : les mieux notées (4 et plus), complétées par les plus récentes
+- **Rail des types de plats** : une photo par catégorie, qui ouvre la liste filtrée
+- **Rangées à faire défiler** : mieux notées, dernières recettes, prêt en 30 minutes, plats, entrées, desserts, boissons. Une rangée vide n'est pas affichée
+- Sans aucune recette : message et bouton "Ajouter une recette" si connecté
 
 ### Page Liste (`/recipes`)
 - Paramètres URL : `category`, `search`
 - Pagination "Load More" (20 par page)
 - Filtrage par catégorie via navigation (Entrées, Plats, Desserts, Plus...)
 - Recherche par titre via barre de recherche dans le header
-- Bouton supprimer visible pour le propriétaire/admin
+- Une seule barre : nombre de recettes, "Filtrer par tag" (tags repliés) et tri. La suppression se fait depuis la fiche
 
 ### Page Détail (`/recipes/:id`)
 - Affichage complet : titre, description, badges (difficulté, portions, temps), ingrédients, étapes ordonnées
 - Chaque étape affiche durée, température et notes si présents
 - Labels d'unités en français
-- Boutons Modifier/Supprimer pour le propriétaire/admin
+- Actions : courses, collection, partage, favori ; menu "Plus…" avec impression, PDF et, pour le propriétaire/admin, Modifier/Supprimer
 - Dialog de confirmation avant suppression
 
 ### Page Création (`/recipes/add`)

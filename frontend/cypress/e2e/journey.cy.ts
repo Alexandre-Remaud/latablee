@@ -40,6 +40,7 @@ it("follows Carole from her account to her first recipe", () => {
   cy.contains("h1", "Tarte aux pommes")
   recipePhoto()
 
+  cy.contains("summary", "Plus…").click()
   cy.get('[aria-label="Télécharger la recette en PDF"]').click()
   cy.readFile(
     "cypress/downloads/recette-tarte-aux-pommes.pdf",

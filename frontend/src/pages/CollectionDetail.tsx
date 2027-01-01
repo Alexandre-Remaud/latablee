@@ -159,7 +159,7 @@ export default function CollectionDetail() {
         )}
         {isOwner && (
           <label className="absolute inset-0 flex items-center justify-center bg-black/0 group-hover:bg-black/30 transition-all cursor-pointer">
-            <span className="text-white text-sm font-medium opacity-0 group-hover:opacity-100 transition-opacity">
+            <span className="text-[#fff] text-sm font-medium opacity-0 group-hover:opacity-100 transition-opacity">
               Changer l'image
             </span>
             <input

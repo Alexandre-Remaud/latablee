@@ -3,13 +3,10 @@ import { Link, useNavigate } from "@tanstack/react-router"
 import toast from "react-hot-toast"
 import { recipeService } from "@recipes/api"
 import { CATEGORIES } from "@recipes/constants/categories"
-import RecipeBadges from "@recipes/RecipeBadges"
-import ConfirmDialog from "@/components/ConfirmDialog"
 import type { Recipe } from "@recipes/contract"
+import RecipeFacts from "@recipes/RecipeFacts"
 import { Route } from "@/routes/recipes/index"
-import { useAuth } from "@/features/auth/hooks"
 import FavoriteButton from "@/features/favorites/FavoriteButton"
-import ReviewSummary from "@/features/reviews/ReviewSummary"
 import { usePopularTags } from "@/features/tags/hooks"
 
 const LIMIT = 21
@@ -31,8 +28,7 @@ export default function Recipes() {
   const [loading, setLoading] = useState(true)
   const [loadingMore, setLoadingMore] = useState(false)
   const [error, setError] = useState<string | null>(null)
-  const [deletingId, setDeletingId] = useState<string | null>(null)
-  const { user } = useAuth()
+  const [showTags, setShowTags] = useState(false)
 
   useEffect(() => {
     setLoading(true)
@@ -93,23 +89,6 @@ export default function Recipes() {
     })
   }
 
-  async function handleDelete() {
-    if (!deletingId) return
-
-    try {
-      await recipeService.deleteRecipe(deletingId)
-      setRecipes((prev) => prev.filter((r) => r._id !== deletingId))
-      setTotal((prev) => prev - 1)
-      toast.success("Recette supprimée")
-    } catch (err) {
-      toast.error(
-        err instanceof Error ? err.message : "Erreur lors de la suppression"
-      )
-    } finally {
-      setDeletingId(null)
-    }
-  }
-
   if (error) {
     return (
       <div className="max-w-5xl mx-auto text-center py-12 text-red-500">
@@ -147,50 +126,61 @@ export default function Recipes() {
 
   return (
     <div className="max-w-5xl mx-auto">
-      <div className="flex flex-wrap items-center gap-3 mb-6">
-        <h1 className="font-display text-2xl font-bold text-gray-800">
-          {getPageTitle(category, search)}
-        </h1>
-        <label className="ml-auto flex items-center gap-2 text-sm text-gray-600">
-          Trier par
-          <select
-            value={sort ?? ""}
-            onChange={(e) =>
-              navigate({
-                to: "/recipes",
-                search: (prev) => ({
-                  ...prev,
-                  sort: e.target.value === "rating" ? "rating" : undefined
-                })
+      <h1 className="font-display text-2xl font-bold text-gray-800 mb-4">
+        {getPageTitle(category, search)}
+      </h1>
+      <div className="filters">
+        <span className="count">
+          {total} recette{total > 1 ? "s" : ""}
+        </span>
+        <button
+          type="button"
+          aria-expanded={showTags}
+          onClick={() => setShowTags((s) => !s)}
+        >
+          Filtrer par tag
+          {selectedTags.length > 0 && <b>{selectedTags.length}</b>}
+        </button>
+        <select
+          aria-label="Trier par"
+          value={sort ?? ""}
+          onChange={(e) =>
+            navigate({
+              to: "/recipes",
+              search: (prev) => ({
+                ...prev,
+                sort: e.target.value === "rating" ? "rating" : undefined
               })
-            }
-            className="select-field w-auto"
-          >
-            <option value="">Plus récentes</option>
-            <option value="rating">Mieux notées</option>
-          </select>
-        </label>
+            })
+          }
+          className="select-field"
+        >
+          <option value="">Plus récentes</option>
+          <option value="rating">Mieux notées</option>
+        </select>
+        {(showTags || selectedTags.length > 0) && (
+          <div className="taglist">
+            {(showTags ? visibleTags : selectedTags).map((name) => (
+              <button
+                key={name}
+                type="button"
+                onClick={() => handleTagClick(name)}
+                aria-pressed={selectedTags.includes(name)}
+                className={`text-sm px-3 py-1 rounded-full border transition-colors ${
+                  selectedTags.includes(name)
+                    ? "bg-warm-600 text-white border-warm-600"
+                    : "bg-white text-gray-600 border-gray-200 hover:border-warm-400"
+                }`}
+              >
+                {name}
+                {selectedTags.includes(name) && (
+                  <span aria-hidden="true"> ×</span>
+                )}
+              </button>
+            ))}
+          </div>
+        )}
       </div>
-
-      {visibleTags.length > 0 && (
-        <div className="flex flex-wrap gap-2 mb-5">
-          {visibleTags.map((name) => (
-            <button
-              key={name}
-              type="button"
-              onClick={() => handleTagClick(name)}
-              aria-pressed={selectedTags.includes(name)}
-              className={`text-sm px-3 py-1 rounded-full border transition-colors ${
-                selectedTags.includes(name)
-                  ? "bg-warm-600 text-white border-warm-600"
-                  : "bg-white text-gray-600 border-gray-200 hover:border-warm-400"
-              }`}
-            >
-              {name}
-            </button>
-          ))}
-        </div>
-      )}
 
       {loading && (
         <p className="text-center py-12 text-gray-500">
@@ -214,7 +204,7 @@ export default function Recipes() {
               <div className="rcard-img relative aspect-4/3 bg-warm-100 overflow-hidden">
                 {recipe.imageThumbnailUrl ? (
                   <img
-                    src={recipe.imageThumbnailUrl}
+                    src={recipe.imageMediumUrl ?? recipe.imageThumbnailUrl}
                     alt={recipe.title}
                     className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                     loading="lazy"
@@ -247,16 +237,7 @@ export default function Recipes() {
                 <p className="text-sm text-gray-400 line-clamp-2 mb-3 leading-relaxed">
                   {recipe.description}
                 </p>
-                <div className="space-y-2.5">
-                  <RecipeBadges recipe={recipe} onTagClick={handleTagClick} />
-                  {(recipe.averageRating ?? 0) > 0 && (
-                    <ReviewSummary
-                      averageRating={recipe.averageRating ?? 0}
-                      ratingsCount={recipe.ratingsCount ?? 0}
-                      compact
-                    />
-                  )}
-                </div>
+                <RecipeFacts recipe={recipe} />
               </div>
             </Link>
 
@@ -267,32 +248,6 @@ export default function Recipes() {
                 initialCount={recipe.favoritesCount ?? 0}
               />
             </div>
-
-            {user && (user._id === recipe.userId || user.role === "admin") && (
-              <button
-                type="button"
-                onClick={() => setDeletingId(recipe._id)}
-                className="absolute top-2.5 left-2.5 flex items-center px-2 py-1 bg-white/90 rounded-full shadow-sm text-gray-400 hover:text-red-500 transition-colors"
-                aria-label={`Supprimer ${recipe.title}`}
-              >
-                <svg
-                  width="16"
-                  height="16"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                >
-                  <path d="M3 6h18" />
-                  <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6" />
-                  <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" />
-                  <line x1="10" x2="10" y1="11" y2="17" />
-                  <line x1="14" x2="14" y1="11" y2="17" />
-                </svg>
-              </button>
-            )}
           </li>
         ))}
       </ul>
@@ -308,15 +263,6 @@ export default function Recipes() {
             {loadingMore ? "Chargement..." : "Voir plus"}
           </button>
         </div>
-      )}
-
-      {deletingId && (
-        <ConfirmDialog
-          title="Supprimer la recette"
-          message="Cette action est irréversible. Voulez-vous vraiment supprimer cette recette ?"
-          onConfirm={handleDelete}
-          onCancel={() => setDeletingId(null)}
-        />
       )}
     </div>
   )
