@@ -87,7 +87,10 @@ export class AccountLinksService {
 
   /** Stays silent when there is nothing to confirm: only the owner should know. */
   async resendConfirmation(email: string): Promise<void> {
-    const user = await this.userModel.findOne({ email, emailVerified: false })
+    const user = await this.userModel.findOne({
+      email: { $eq: email },
+      emailVerified: false
+    })
     if (!user) return
     this.mail.claim(email)
     await this.sendConfirmation(user, email)
@@ -105,7 +108,7 @@ export class AccountLinksService {
 
   /** Stays silent when no account has this address. */
   async sendPasswordReset(email: string): Promise<void> {
-    const user = await this.userModel.findOne({ email })
+    const user = await this.userModel.findOne({ email: { $eq: email } })
     if (!user) return
     this.mail.claim(email)
     const token = await this.create(user, LinkPurpose.RESET_PASSWORD, email)
