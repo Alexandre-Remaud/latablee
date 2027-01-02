@@ -45,7 +45,7 @@ describe("Recipe photos", () => {
       id: "msg_1",
       type: "message",
       role: "assistant",
-      model: "claude-opus-5-6",
+      model: "claude-sonnet-5-6",
       content: [{ type: "text", text: JSON.stringify(content) }],
       stop_reason,
       usage: { input_tokens: 1, output_tokens: 1 }

@@ -17,7 +17,8 @@ export const MODELS = [
   "claude-haiku-5-5"
 ] as const
 type Model = (typeof MODELS)[number]
-const MODEL: Model = "claude-opus-5-6"
+// The cheapest one that read every quantity right on 10 recipes, half of them handwritten
+const MODEL: Model = "claude-sonnet-5-6"
 const TIMEOUT_MS = 150_000
 
 @Injectable()
