@@ -168,16 +168,44 @@ export default function RecipeDetail() {
                 recipe={{ ...recipe, cookTime: undefined }}
                 onTagClick={handleTagClick}
               />
-              {recipe.steps.length > 0 && (
-                <Link
-                  to="/recipes/$id/cook"
-                  params={{ id }}
-                  search={servings !== originalServings ? { servings } : {}}
-                  className="rd-cook inline-flex items-center gap-2 px-6 py-3 text-base font-medium text-white bg-warm-600 rounded-xl hover:bg-warm-700 transition-colors"
-                >
-                  Mode cuisine
-                </Link>
-              )}
+              <div className="rd-actions">
+                {recipe.steps.length > 0 && (
+                  <Link
+                    to="/recipes/$id/cook"
+                    params={{ id }}
+                    search={servings !== originalServings ? { servings } : {}}
+                    className="rd-cook inline-flex items-center gap-2 px-6 py-3 text-base font-medium text-white bg-warm-600 rounded-xl hover:bg-warm-700 transition-colors"
+                  >
+                    Mode cuisine
+                  </Link>
+                )}
+                <details className="more-menu">
+                  <summary className="select-field">Plus</summary>
+                  <div
+                    onClick={(e) =>
+                      ((
+                        e.currentTarget.parentElement as HTMLDetailsElement
+                      ).open = false)
+                    }
+                  >
+                    <PrintButtons sheet={sheet} />
+                    {(isOwner || isAdmin) && (
+                      <>
+                        <Link to="/recipes/$id/edit" params={{ id }}>
+                          Modifier la recette
+                        </Link>
+                        <button
+                          type="button"
+                          className="danger"
+                          onClick={() => setShowDeleteDialog(true)}
+                        >
+                          Supprimer la recette
+                        </button>
+                      </>
+                    )}
+                  </div>
+                </details>
+              </div>
             </div>
             {recipe.imageMediumUrl && (
               <div className="rd-photo">
@@ -195,58 +223,31 @@ export default function RecipeDetail() {
             )}
           </div>
         </div>
-        <div className="rd-tools">
-          {!recipe.isDraft && (
-            <>
-              <AddToListButton
-                recipe={{
-                  _id: recipe._id,
-                  title: recipe.title,
-                  servings: recipe.servings
-                }}
-                initialServings={servings}
-              />
-              <AddToCollectionButton
-                recipe={{ _id: recipe._id, title: recipe.title }}
-              />
-              <ShareButton
-                recipeId={recipe._id}
-                recipeTitle={recipe.title}
-                recipeDescription={recipe.description || ""}
-              />
-              <FavoriteButton
-                recipeId={recipe._id}
-                initialFavorited={recipe.isFavorited ?? false}
-                initialCount={recipe.favoritesCount ?? 0}
-              />
-            </>
-          )}
-          <details className="more-menu">
-            <summary className="select-field">Plus</summary>
-            <div
-              onClick={(e) =>
-                ((e.currentTarget.parentElement as HTMLDetailsElement).open =
-                  false)
-              }
-            >
-              <PrintButtons sheet={sheet} />
-              {(isOwner || isAdmin) && (
-                <>
-                  <Link to="/recipes/$id/edit" params={{ id }}>
-                    Modifier la recette
-                  </Link>
-                  <button
-                    type="button"
-                    className="danger"
-                    onClick={() => setShowDeleteDialog(true)}
-                  >
-                    Supprimer la recette
-                  </button>
-                </>
-              )}
-            </div>
-          </details>
-        </div>
+        {!recipe.isDraft && (
+          <div className="rd-tools">
+            <AddToListButton
+              recipe={{
+                _id: recipe._id,
+                title: recipe.title,
+                servings: recipe.servings
+              }}
+              initialServings={servings}
+            />
+            <AddToCollectionButton
+              recipe={{ _id: recipe._id, title: recipe.title }}
+            />
+            <ShareButton
+              recipeId={recipe._id}
+              recipeTitle={recipe.title}
+              recipeDescription={recipe.description || ""}
+            />
+            <FavoriteButton
+              recipeId={recipe._id}
+              initialFavorited={recipe.isFavorited ?? false}
+              initialCount={recipe.favoritesCount ?? 0}
+            />
+          </div>
+        )}
         <div className="rd-body">
           <section className="rd-ing">
             <h2 className="font-display text-lg font-semibold text-gray-800 mb-3">

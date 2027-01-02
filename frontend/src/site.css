@@ -327,6 +327,12 @@ main > .s-cats {
   min-height: 56px;
   font-size: 1.125rem;
   font-weight: 700;
+}
+.rd-actions {
+  align-self: stretch;
+  display: flex;
+  align-items: center;
+  gap: 12px;
   margin-top: 4px;
 }
 .rd-photo {
@@ -1124,11 +1130,12 @@ select option {
 }
 .more-menu {
   position: relative;
-  margin-left: auto;
 }
 .more-menu summary {
   display: flex;
   align-items: center;
+  min-height: 56px;
+  border-radius: var(--radius-xl);
   list-style: none;
 }
 .more-menu summary::-webkit-details-marker {
@@ -1138,7 +1145,7 @@ select option {
   position: absolute;
   z-index: 30;
   right: 0;
-  top: 50px;
+  top: 62px;
   width: 220px;
   display: grid;
   padding: 8px;
@@ -1183,11 +1190,7 @@ select option {
     flex: 1;
   }
   .more-menu {
-    margin-left: 0;
-  }
-  .more-menu > div {
-    right: auto;
-    left: 0;
+    margin-left: auto;
   }
 }
 .rcard p.facts {
