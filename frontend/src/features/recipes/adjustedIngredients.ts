@@ -14,7 +14,13 @@ export type AdjustedIngredient = {
   alternatives: { unit: string; amount: string }[]
 }
 
-type Adjustments = {
+export type StepAmount = {
+  name: string
+  // Null for an ingredient without a quantity, like a little oil
+  amount: string | null
+}
+
+export type Adjustments = {
   servings: number
   originalServings: number
   // Unit chosen by the reader, by ingredient index
@@ -37,4 +43,35 @@ export function adjustIngredients(
 
     return { name, ...chosen, alternatives }
   })
+}
+
+export function adjustStepIngredients(
+  step: Recipe["steps"][number],
+  ingredients: Recipe["ingredients"],
+  { chosenUnits = {}, ...adjustments }: Adjustments
+): StepAmount[] {
+  return (step.ingredients ?? []).flatMap<StepAmount>(
+    ({ ingredient, quantity }) => {
+      const source = ingredients[ingredient]
+      if (!source) return []
+      const [{ name, unit, amount }] = adjustIngredients(
+        [{ ...source, quantity }],
+        {
+          ...adjustments,
+          chosenUnits: { 0: chosenUnits[ingredient] }
+        }
+      )
+      if (quantity <= 0) return [{ name, amount: null }]
+      // « 6 Pommes » says it all
+      return [
+        {
+          name,
+          amount:
+            unit === "pcs"
+              ? amount.replace(getUnitLabel(unit), "").trim()
+              : amount
+        }
+      ]
+    }
+  )
 }

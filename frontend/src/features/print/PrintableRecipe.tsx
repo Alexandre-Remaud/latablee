@@ -31,6 +31,9 @@ export default function PrintableRecipe({ sheet }: { sheet: RecipeSheet }) {
       <ol className="list-decimal pl-6 space-y-3">
         {sheet.steps.map((step, i) => (
           <li key={i} className="break-inside-avoid">
+            {step.ingredients && (
+              <p className="text-[10pt] font-medium">{step.ingredients}</p>
+            )}
             <p>{step.instruction}</p>
             {step.details && <p className="text-[10pt]">{step.details}</p>}
             {step.note && <p className="text-[10pt] italic">{step.note}</p>}

@@ -1,3 +1,10 @@
+export type StepIngredient = {
+  /** Its position in the ingredients of the recipe, which give its name and unit. */
+  ingredient: number
+  /** For this step alone: the recipe has the total. */
+  quantity: number
+}
+
 export type Recipe = {
   _id: string
   title: string
@@ -15,6 +22,7 @@ export type Recipe = {
     temperature?: number
     temperatureUnit?: "C" | "F"
     note?: string
+    ingredients?: StepIngredient[]
   }[]
   imageUrl?: string
   imageThumbnailUrl?: string
@@ -57,6 +65,7 @@ export type CreateRecipeContract = {
     temperature?: number
     temperatureUnit?: "C" | "F"
     note?: string
+    ingredients?: StepIngredient[]
   }[]
   imageUrl?: string
   imageThumbnailUrl?: string

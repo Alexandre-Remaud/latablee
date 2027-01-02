@@ -3,11 +3,15 @@ import { Link, useParams, useNavigate } from "@tanstack/react-router"
 import toast from "react-hot-toast"
 import { recipeService } from "@recipes/api"
 import { DEFAULT_SERVINGS } from "@recipes/quantity"
-import { adjustIngredients } from "@recipes/adjustedIngredients"
+import {
+  adjustIngredients,
+  adjustStepIngredients
+} from "@recipes/adjustedIngredients"
 import IngredientList from "@recipes/IngredientList"
 import ServingsSelector from "@recipes/ServingsSelector"
 import DraftBanner from "@recipes/DraftBanner"
 import RecipeAuthor from "@recipes/RecipeAuthor"
+import StepAmounts from "@recipes/StepAmounts"
 import RecipeBadges from "@recipes/RecipeBadges"
 import ConfirmDialog from "@/components/ConfirmDialog"
 import type { Recipe } from "@recipes/contract"
@@ -89,12 +93,9 @@ export default function RecipeDetail() {
 
   const originalServings = recipe.servings ?? DEFAULT_SERVINGS
   const servings = chosenServings ?? originalServings
-  const ingredients = adjustIngredients(recipe.ingredients, {
-    servings,
-    originalServings,
-    chosenUnits
-  })
-  const sheet = toRecipeSheet(recipe, ingredients, servings)
+  const adjustments = { servings, originalServings, chosenUnits }
+  const ingredients = adjustIngredients(recipe.ingredients, adjustments)
+  const sheet = toRecipeSheet(recipe, adjustments)
   const sortedSteps = [...recipe.steps].sort((a, b) => a.order - b.order)
 
   return (
@@ -281,6 +282,13 @@ export default function RecipeDetail() {
                         {step.order}
                       </span>
                       <div className="min-w-0">
+                        <StepAmounts
+                          amounts={adjustStepIngredients(
+                            step,
+                            recipe.ingredients,
+                            adjustments
+                          )}
+                        />
                         <p className="text-sm text-gray-700">
                           {step.instruction}
                         </p>

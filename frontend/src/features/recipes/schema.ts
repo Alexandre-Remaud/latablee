@@ -7,6 +7,13 @@ const ingredientSchema = z.object({
   unit: z.string().min(1, "L'unité est requise")
 })
 
+const stepIngredientSchema = z.object({
+  ingredientId: z.string(),
+  quantity: z
+    .number("Indiquez la quantité pour cette étape")
+    .min(0, "La quantité doit être positive")
+})
+
 const stepSchema = z.object({
   id: z.string(),
   order: z.number(),
@@ -18,7 +25,8 @@ const stepSchema = z.object({
     .min(0, "La température doit être positive")
     .optional(),
   temperatureUnit: z.enum(["C", "F"]).optional(),
-  note: z.string().optional()
+  note: z.string().optional(),
+  ingredients: z.array(stepIngredientSchema).optional()
 })
 
 const imageSchema = z
@@ -58,4 +66,5 @@ export const recipeFormSchema = z.object({
   tags: z.array(z.string().min(2).max(30)).max(10).optional().default([])
 })
 
+export type StepIngredientData = z.input<typeof stepIngredientSchema>
 export type RecipeFormData = z.input<typeof recipeFormSchema>

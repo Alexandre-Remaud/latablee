@@ -1,6 +1,7 @@
 import type { Control, UseFormRegister, FieldErrors } from "react-hook-form"
-import type { RecipeFormData } from "@recipes/schema"
+import type { RecipeFormData, StepIngredientData } from "@recipes/schema"
 import { useWatch } from "react-hook-form"
+import StepIngredients from "@recipes/StepIngredients"
 
 type StepFieldProps = {
   index: number
@@ -8,6 +9,7 @@ type StepFieldProps = {
   control: Control<RecipeFormData>
   register: UseFormRegister<RecipeFormData>
   errors: FieldErrors<RecipeFormData>
+  onIngredientsChange: (links: StepIngredientData[]) => void
   onDelete: () => void
   canDelete: boolean
 }
@@ -18,6 +20,7 @@ export default function StepField({
   control,
   register,
   errors,
+  onIngredientsChange,
   onDelete,
   canDelete
 }: StepFieldProps) {
@@ -68,6 +71,13 @@ export default function StepField({
             <p className="error-message">{fieldErrors.instruction.message}</p>
           )}
         </div>
+
+        <StepIngredients
+          index={index}
+          control={control}
+          errors={errors}
+          onChange={onIngredientsChange}
+        />
 
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
           <div>

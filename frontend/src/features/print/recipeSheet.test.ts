@@ -1,6 +1,5 @@
 import { describe, it, expect } from "vitest"
 import { toRecipeSheet } from "./recipeSheet"
-import { adjustIngredients } from "@recipes/adjustedIngredients"
 import type { Recipe } from "@recipes/contract"
 
 const recipe: Recipe = {
@@ -9,7 +8,13 @@ const recipe: Recipe = {
   description: "Bonne",
   ingredients: [{ name: "Pommes", quantity: 4, unit: "pcs" }],
   steps: [
-    { order: 2, instruction: "Cuire", duration: 30, temperature: 180 },
+    {
+      order: 2,
+      instruction: "Cuire",
+      duration: 30,
+      temperature: 180,
+      ingredients: [{ ingredient: 0, quantity: 3 }]
+    },
     { order: 1, instruction: "Éplucher" }
   ],
   prepTime: 20,
@@ -20,11 +25,7 @@ const recipe: Recipe = {
 
 describe("toRecipeSheet", () => {
   it("should use the adjusted servings and sort the steps", () => {
-    const ingredients = adjustIngredients(recipe.ingredients, {
-      servings: 8,
-      originalServings: 4
-    })
-    const sheet = toRecipeSheet(recipe, ingredients, 8)
+    const sheet = toRecipeSheet(recipe, { servings: 8, originalServings: 4 })
 
     expect(sheet.ingredients).toEqual(["8 pièce(s) — Pommes"])
     expect(sheet.facts).toEqual([
@@ -34,8 +35,18 @@ describe("toRecipeSheet", () => {
       "Difficulté : facile"
     ])
     expect(sheet.steps).toEqual([
-      { instruction: "Éplucher", details: "", note: undefined },
-      { instruction: "Cuire", details: "30 min · 180°C", note: undefined }
+      {
+        instruction: "Éplucher",
+        ingredients: "",
+        details: "",
+        note: undefined
+      },
+      {
+        instruction: "Cuire",
+        ingredients: "6 Pommes",
+        details: "30 min · 180°C",
+        note: undefined
+      }
     ])
   })
 })

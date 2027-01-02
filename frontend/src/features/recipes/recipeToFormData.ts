@@ -8,6 +8,13 @@ const orEmptyRow = <T>(rows: T[], createRow: () => T) =>
   rows.length ? rows : [createRow()]
 
 export function recipeToFormData(recipe: Recipe): RecipeFormData {
+  const ingredients = recipe.ingredients.map((ing) => ({
+    id: crypto.randomUUID(),
+    name: ing.name,
+    quantity: ing.quantity,
+    unit: ing.unit
+  }))
+
   return {
     title: recipe.title,
     description: recipe.description ?? "",
@@ -24,12 +31,7 @@ export function recipeToFormData(recipe: Recipe): RecipeFormData {
     prepTime: recipe.prepTime ?? 0,
     difficulty: recipe.difficulty ?? "easy",
     ingredients: orEmptyRow<RecipeFormData["ingredients"][number]>(
-      recipe.ingredients.map((ing) => ({
-        id: crypto.randomUUID(),
-        name: ing.name,
-        quantity: ing.quantity,
-        unit: ing.unit
-      })),
+      ingredients,
       createIngredient
     ),
     steps: orEmptyRow<RecipeFormData["steps"][number]>(
@@ -41,7 +43,15 @@ export function recipeToFormData(recipe: Recipe): RecipeFormData {
         ...(step.durationUnit && { durationUnit: step.durationUnit }),
         ...(step.temperature != null && { temperature: step.temperature }),
         ...(step.temperatureUnit && { temperatureUnit: step.temperatureUnit }),
-        ...(step.note && { note: step.note })
+        ...(step.note && { note: step.note }),
+        ...(step.ingredients?.length && {
+          ingredients: step.ingredients
+            .filter(({ ingredient }) => ingredients[ingredient])
+            .map(({ ingredient, quantity }) => ({
+              ingredientId: ingredients[ingredient].id,
+              quantity
+            }))
+        })
       })),
       createStep
     ),

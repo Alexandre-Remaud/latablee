@@ -1,4 +1,9 @@
-import type { Control, UseFormRegister, FieldErrors } from "react-hook-form"
+import {
+  useWatch,
+  type Control,
+  type UseFormRegister,
+  type FieldErrors
+} from "react-hook-form"
 import type { RecipeFormData } from "@recipes/schema"
 import { INGREDIENT_UNITS } from "@recipes/constants/ingredientUnits"
 
@@ -13,12 +18,18 @@ type IngredientFieldProps = {
 
 export default function IngredientField({
   index,
+  control,
   register,
   errors,
   onDelete,
   canDelete
 }: IngredientFieldProps) {
   const fieldErrors = errors.ingredients?.[index]
+  const id = useWatch({ control, name: `ingredients.${index}.id` })
+  const steps = useWatch({ control, name: "steps" })
+  const isLinked = steps.some((step) =>
+    step.ingredients?.some(({ ingredientId }) => ingredientId === id)
+  )
   // Without the delete button, its column goes to the field beside it
   const nameSpan = canDelete ? "col-span-2" : "col-span-3"
   const unitSpan = canDelete ? "col-span-2 sm:col-span-1" : "col-span-2"
@@ -43,8 +54,10 @@ export default function IngredientField({
           {...register(`ingredients.${index}.quantity`, {
             valueAsNumber: true
           })}
-          className="input-field"
+          className="input-field read-only:opacity-60"
           type="number"
+          readOnly={isLinked}
+          title={isLinked ? "Somme des quantités des étapes" : undefined}
           step="0.1"
           min="0"
           placeholder="Qté"

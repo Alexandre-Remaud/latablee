@@ -8,7 +8,12 @@ const sheet: RecipeSheet = {
   facts: ["4 portions"],
   ingredients: ["1 kg — Bœuf", "75 cl — Vin rouge", "3 pièce(s) — Carottes"],
   steps: [
-    { instruction: "Faire revenir.", details: "10 min", note: "À feu vif" }
+    {
+      instruction: "Faire revenir.",
+      ingredients: "",
+      details: "10 min",
+      note: "À feu vif"
+    }
   ]
 }
 
@@ -35,6 +40,7 @@ describe("buildRecipePdf", () => {
   it("should add pages for a long recipe", () => {
     const steps = Array.from({ length: 40 }, () => ({
       instruction: "Mélanger longuement la préparation. ".repeat(6),
+      ingredients: "",
       details: ""
     }))
     expect(

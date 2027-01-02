@@ -66,6 +66,38 @@ describe("CookingSession", () => {
     expect(screen.queryByRole("button", { name: /Étape 1/ })).toBeNull()
   })
 
+  it("should show what each step uses, for the chosen servings", () => {
+    const [first, second] = recipe.steps
+    render(
+      <CookingSession
+        recipe={{
+          ...recipe,
+          ingredients: [
+            ...recipe.ingredients,
+            { name: "Huile", quantity: 0, unit: "tbsp" }
+          ],
+          steps: [
+            first,
+            {
+              ...second,
+              ingredients: [
+                { ingredient: 0, quantity: 3 },
+                { ingredient: 1, quantity: 0 }
+              ]
+            }
+          ]
+        }}
+        servings={8}
+      />
+    )
+    click("Commencer")
+    expect(screen.queryByRole("list")).toBeNull()
+    click("Suivant")
+    expect(
+      screen.getAllByRole("listitem").map((item) => item.textContent)
+    ).toEqual(["6Pommes", "Huile"])
+  })
+
   it("should not restart a paused timer when coming back to its step", () => {
     render(<CookingSession recipe={recipe} servings={4} />)
     click("Commencer")

@@ -78,7 +78,22 @@ export class RecipesService {
     }
   }
 
+  private assertStepIngredientsExist({
+    ingredients,
+    steps
+  }: Pick<CreateRecipeDto, "ingredients" | "steps">): void {
+    const isMissing = steps?.some((step) =>
+      step.ingredients?.some(({ ingredient }) => !ingredients?.[ingredient])
+    )
+    if (isMissing) {
+      throw new BadRequestException(
+        "Une étape utilise un ingrédient qui n'est pas dans la recette"
+      )
+    }
+  }
+
   async create(createRecipeDto: CreateRecipeDto, userId: string) {
+    this.assertStepIngredientsExist(createRecipeDto)
     if (!createRecipeDto.isDraft) this.assertComplete(createRecipeDto)
     return this.recipeModel.create({
       ...createRecipeDto,
@@ -186,6 +201,7 @@ export class RecipesService {
       )
     }
     Object.assign(recipe, sanitized)
+    this.assertStepIngredientsExist(recipe)
     if (!recipe.isDraft) this.assertComplete(recipe)
     if (wasDraft && !recipe.isDraft) {
       // The latest recipes come first: it is new to everyone else

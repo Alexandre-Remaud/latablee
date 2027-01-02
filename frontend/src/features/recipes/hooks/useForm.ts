@@ -12,6 +12,7 @@ import { toDraft } from "@recipes/mapper"
 import { ApiError, NetworkError } from "@/lib/api-client"
 import { photoToFormData } from "@/features/recipe-photos/photoToFormData"
 import type { PhotoRecipe } from "@/features/recipe-photos/contract"
+import { useStepIngredients } from "@recipes/hooks/useStepIngredients"
 import { recipeToFormData } from "@recipes/recipeToFormData"
 
 export function useRecipeForm(recipeId?: string) {
@@ -80,6 +81,19 @@ export function useRecipeForm(recipeId?: string) {
     control: form.control,
     name: "steps"
   })
+
+  const { setStepIngredients, unlinkIngredient } = useStepIngredients(form)
+
+  function removeIngredient(index: number) {
+    unlinkIngredient(form.getValues(`ingredients.${index}.id`))
+    ingredients.remove(index)
+  }
+
+  function removeStep(index: number) {
+    // Its quantities leave the totals
+    setStepIngredients(index, [])
+    steps.remove(index)
+  }
 
   async function save(data: RecipeFormData, asDraft: boolean) {
     setIsSaving(true)
@@ -151,6 +165,9 @@ export function useRecipeForm(recipeId?: string) {
     isEditMode,
     addIngredient: () => ingredients.append(createIngredient()),
     addStep: () => steps.append(createStep(steps.fields.length + 1)),
+    removeIngredient,
+    removeStep,
+    setStepIngredients,
     fillFromPhoto
   }
 }

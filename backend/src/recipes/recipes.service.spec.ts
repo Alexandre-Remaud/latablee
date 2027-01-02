@@ -151,6 +151,34 @@ describe("RecipesService", () => {
     })
   })
 
+  it("should refuse a step that uses an ingredient the recipe lacks", async () => {
+    const steps = [
+      {
+        order: 1,
+        instruction: "Éplucher",
+        ingredients: [{ ingredient: 1, quantity: 2 }]
+      }
+    ]
+    await expect(
+      service.create({ ...mockRecipe, steps }, VALID_ID)
+    ).rejects.toThrow("n'est pas dans la recette")
+    expect(mockRecipeModel.create).not.toHaveBeenCalled()
+
+    // Removing an ingredient alone would leave the steps without it
+    const save = jest.fn()
+    mockRecipeModel.findById.mockReturnValue({
+      exec: jest.fn().mockResolvedValue({
+        ...mockRecipe,
+        steps: [{ ...steps[0], ingredients: [{ ingredient: 0, quantity: 4 }] }],
+        save
+      })
+    })
+    await expect(service.update(VALID_ID, { ingredients: [] })).rejects.toThrow(
+      "n'est pas dans la recette"
+    )
+    expect(save).not.toHaveBeenCalled()
+  })
+
   describe("findAll", () => {
     it("sorts by date, or by rating on request, in a stable order", async () => {
       mockRecipeModel.find.mockReturnValue(mockFind([]))
