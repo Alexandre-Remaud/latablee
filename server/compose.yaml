@@ -10,7 +10,7 @@ x-tools: &tools
   <<: *restrictions
   # Compose cannot write the scripts below in a read-only container
   read_only: false
-  image: mongo:8.0
+  image: mongo:8.3
   user: 1000:1000
   # Else mongosh prints a warning, as it cannot write its settings
   environment:
@@ -62,7 +62,7 @@ services:
   # Only reachable by the services of this file
   mongo:
     <<: *restrictions
-    image: mongo:8.0
+    image: mongo:8.3
     user: mongodb
     command: [--quiet, --wiredTigerCacheSizeGB, '0.25', --bind_ip_all]
     restart: unless-stopped
