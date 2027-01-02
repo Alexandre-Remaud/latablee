@@ -19,7 +19,7 @@ Interface step-by-step optimisée pour une utilisation en cuisine sur tablette o
 - Le mode cuisine affiche une seule étape à la fois en plein écran.
 - Chaque étape affiche : numéro, instruction, durée (si présente), température (si présente), note (si présente).
 - Les ingrédients nécessaires pour l'étape en cours sont affichés en dessous (tous les ingrédients, dans un panneau latéral, avec les portions choisies sur la page de la recette).
-- Le timer se lance automatiquement si l'étape a une durée, ou manuellement via un bouton.
+- Si l'étape a une durée, son timer est prêt mais ne se lance que via un bouton.
 - Le timer émet une alerte sonore et visuelle à la fin du décompte.
 - Plusieurs timers peuvent tourner simultanément (si on passe à l'étape suivante pendant qu'un timer tourne).
 - L'écran reste allumé via l'API Wake Lock (si supportée par le navigateur).
@@ -53,7 +53,7 @@ Aucun nouvel endpoint.
   - Swipe gauche/droite sur mobile
   - Barre de progression en haut
 - **Timer** :
-  - Se lance si l'étape a une durée
+  - Affiché si l'étape a une durée, lancé par « Démarrer »
   - Affichage gros format (ex: "05:30")
   - Boutons : démarrer, pause, reset
   - Alerte sonore + vibration à la fin
@@ -76,7 +76,7 @@ Aucun nouvel endpoint.
 - [x] Le mode cuisine s'ouvre en plein écran depuis la page détail.
 - [x] Une seule étape est affichée à la fois en gros caractères.
 - [x] La navigation entre étapes fonctionne par boutons et par swipe.
-- [x] Le timer se lance automatiquement pour les étapes avec durée.
+- [x] Le timer des étapes avec durée se lance à la main.
 - [x] Le timer émet une alerte sonore à la fin.
 - [x] Plusieurs timers peuvent tourner simultanément.
 - [x] L'écran ne se met pas en veille pendant le mode cuisine.

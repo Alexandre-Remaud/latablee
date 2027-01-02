@@ -19,6 +19,8 @@ export default function StepTimer({
   onReset
 }: Props) {
   const done = isDone(timer)
+  const isUntouched =
+    timer.endsAt === null && timer.remainingMs === timer.durationMs
 
   return (
     <div
@@ -47,9 +49,11 @@ export default function StepTimer({
             {timer.endsAt === null ? "Démarrer" : "Pause"}
           </button>
         )}
-        <button type="button" onClick={onReset} className={BUTTON_CLASS}>
-          Remettre à zéro
-        </button>
+        {!isUntouched && (
+          <button type="button" onClick={onReset} className={BUTTON_CLASS}>
+            Remettre à zéro
+          </button>
+        )}
       </div>
     </div>
   )

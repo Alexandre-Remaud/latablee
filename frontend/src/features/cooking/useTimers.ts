@@ -49,17 +49,14 @@ export function useTimers() {
   return {
     timers,
     now,
-    // Starts the timer the first time a step is opened, never again after that
-    startOnce(step: number, durationMs: number) {
+    start(step: number, durationMs: number) {
       const current = Date.now()
       setNow(current)
-      setTimers((prev) =>
-        prev[step] || durationMs <= 0
-          ? prev
-          : { ...prev, [step]: startTimer(createTimer(durationMs), current) }
-      )
+      setTimers((prev) => ({
+        ...prev,
+        [step]: startTimer(prev[step] ?? createTimer(durationMs), current)
+      }))
     },
-    start: (step: number) => update(step, startTimer),
     pause: (step: number) => update(step, pauseTimer),
     reset: (step: number) =>
       update(step, (timer) => createTimer(timer.durationMs))

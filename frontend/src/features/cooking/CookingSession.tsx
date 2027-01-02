@@ -6,6 +6,7 @@ import { DEFAULT_SERVINGS } from "@recipes/quantity"
 import { unlockAlarm } from "./alarm"
 import StepTimer from "./StepTimer"
 import {
+  createTimer,
   formatRemaining,
   getRemaining,
   getStepDurationMs,
@@ -44,7 +45,7 @@ export default function CookingSession({ recipe, servings }: Props) {
   const [showIngredients, setShowIngredients] = useState(false)
   const [isDark, setIsDark] = useState(false)
   const [touchStart, setTouchStart] = useState<{ x: number; y: number }>()
-  const { timers, now, startOnce, start, pause, reset } = useTimers()
+  const { timers, now, start, pause, reset } = useTimers()
   const isScreenKeptOn = useWakeLock()
 
   const step = steps[index]
@@ -60,7 +61,6 @@ export default function CookingSession({ recipe, servings }: Props) {
   function goTo(next: number) {
     if (next < INTRO || next > steps.length) return
     setIndex(next)
-    if (steps[next]) startOnce(next, getStepDurationMs(steps[next]))
   }
 
   function begin() {
@@ -122,6 +122,7 @@ export default function CookingSession({ recipe, servings }: Props) {
   }
 
   function renderStep(): ReactNode {
+    const durationMs = getStepDurationMs(step)
     return (
       <div className="my-auto space-y-6 max-w-4xl mx-auto w-full">
         <p className="text-xl font-medium opacity-70">
@@ -136,11 +137,11 @@ export default function CookingSession({ recipe, servings }: Props) {
           {step.instruction}
         </p>
         {step.note && <p className="text-xl italic opacity-80">{step.note}</p>}
-        {timers[index] && (
+        {durationMs > 0 && (
           <StepTimer
-            timer={timers[index]}
+            timer={timers[index] ?? createTimer(durationMs)}
             now={now}
-            onStart={() => start(index)}
+            onStart={() => start(index, durationMs)}
             onPause={() => pause(index)}
             onReset={() => reset(index)}
           />
