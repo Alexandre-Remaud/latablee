@@ -1,5 +1,17 @@
 /* Plein écran : les composants du site. Les couleurs et les polices sont dans index.css. */
 
+/* On large screens, the content stops at 1600px and the photos at 1920px */
+:root {
+  --gutter: max(24px, 3.5vw, calc(50vw - 800px));
+  --photo-gutter: max(0px, calc(50vw - 960px));
+  /* The sides of <main> in Layout.tsx */
+  --main-padding: 1rem;
+}
+@media (min-width: 640px) {
+  :root {
+    --main-padding: 1.5rem;
+  }
+}
 body {
   background: var(--ground);
 }
@@ -11,10 +23,19 @@ h2,
 h3 {
   text-wrap: balance;
 }
+/* Not 50vw, which counts the scrollbar and shifts the content */
 .bleed {
-  margin-inline: calc(50% - 50vw);
-  margin-top: -2rem;
+  margin-inline: calc(-1 * var(--main-padding));
   margin-bottom: 2.5rem;
+}
+.max-w-5xl > .bleed {
+  margin-inline: calc(
+    -1 * (var(--main-padding) + max(0px, var(--gutter) - 24px))
+  );
+}
+/* Up to the header, unless something comes first, such as the draft banner */
+.bleed:first-child {
+  margin-top: -2rem;
 }
 /* The only focus style of the site. A second one on a component would show two frames. */
 :focus-visible {
@@ -379,6 +400,10 @@ main > .s-cats {
   font-size: 1.1875rem;
   line-height: 1.5;
 }
+/* Short enough lines to read while cooking */
+.rd-steps p {
+  max-width: 44rem;
+}
 .rd-steps .text-xs {
   font-size: 0.9375rem;
 }
@@ -618,7 +643,7 @@ h2,
 }
 .s-row {
   max-width: none;
-  padding: 12px max(24px, 3.5vw);
+  padding: 12px var(--gutter);
 }
 .s-logo {
   font-size: 1.625rem;
@@ -649,7 +674,7 @@ h2,
 }
 .s-cats > div {
   max-width: none;
-  padding-inline: max(24px, 3.5vw);
+  padding-inline: var(--gutter);
   gap: 4px;
 }
 .s-cats a {
@@ -679,7 +704,7 @@ h2,
 }
 .max-w-5xl {
   max-width: none;
-  padding-inline: max(0px, calc(3.5vw - 24px));
+  padding-inline: max(0px, calc(var(--gutter) - 24px));
 }
 .rcard-fav {
   background: #121110b8;
@@ -701,15 +726,15 @@ h2,
 }
 .bill > img {
   position: absolute;
-  inset: 0;
-  width: 100%;
+  inset: 0 var(--photo-gutter);
+  width: calc(100% - 2 * var(--photo-gutter));
   height: 100%;
   object-fit: cover;
 }
 .bill::before {
   content: "";
   position: absolute;
-  inset: 0;
+  inset: 0 var(--photo-gutter);
   z-index: 1;
   background:
     linear-gradient(0deg, #121110 2%, #121110cc 24%, transparent 62%),
@@ -718,8 +743,8 @@ h2,
 .bill > div {
   position: relative;
   z-index: 2;
-  padding: 0 max(24px, 3.5vw) 64px;
-  max-width: 860px;
+  padding: 0 var(--gutter) 64px;
+  max-width: calc(760px + 2 * var(--gutter));
   color: #fff;
 }
 .bill h1 {
@@ -759,6 +784,17 @@ h2,
 .bill nav .go:hover {
   background: #fff;
 }
+/* Cut at the sides on large screens, the photo fades into the ground */
+.bill > img,
+.rd-photo {
+  mask-image: linear-gradient(
+    90deg,
+    transparent,
+    #000 min(200px, var(--photo-gutter)),
+    #000 calc(100% - min(200px, var(--photo-gutter))),
+    transparent
+  );
+}
 .rows {
   grid-template-columns: minmax(0, 1fr);
   display: grid;
@@ -769,7 +805,7 @@ h2,
   display: flex;
   align-items: center;
   gap: 18px;
-  padding: 0 max(24px, 3.5vw) 14px;
+  padding: 0 var(--gutter) 14px;
 }
 .row h2 {
   font-size: 1.5rem;
@@ -802,8 +838,8 @@ h2,
   display: flex;
   gap: 14px;
   overflow-x: auto;
-  padding-inline: max(24px, 3.5vw);
-  scroll-padding-inline: max(24px, 3.5vw);
+  padding-inline: var(--gutter);
+  scroll-padding-inline: var(--gutter);
   scroll-snap-type: x proximity;
 }
 .row li {
@@ -814,6 +850,19 @@ h2,
 }
 .row[data-tall] li {
   width: clamp(180px, 17vw, 250px);
+}
+@media (min-width: 1280px) {
+  .rd-body {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  }
+}
+/* The cards scroll within the content, with room for their focus frame */
+@media (min-width: 1921px) {
+  .row ul {
+    margin-inline: calc(var(--gutter) - 8px);
+    padding-inline: 8px;
+    scroll-padding-inline: 8px;
+  }
 }
 .pic {
   aspect-ratio: 16/10;
@@ -907,7 +956,7 @@ li:hover .pic img {
 }
 .rd-photo {
   position: absolute;
-  inset: 0;
+  inset: 0 var(--photo-gutter);
 }
 .rd-photo::after {
   content: "";
@@ -920,8 +969,8 @@ li:hover .pic img {
 .rd-head {
   position: relative;
   z-index: 2;
-  padding: 110px max(24px, 3.5vw) 40px;
-  max-width: 900px;
+  padding: 110px var(--gutter) 40px;
+  max-width: calc(800px + 2 * var(--gutter));
   color: #fff;
 }
 .rd-head h1 {
@@ -1015,7 +1064,7 @@ select option {
   }
 }
 .s-foot > div {
-  padding-inline: max(24px, 2vw);
+  padding-inline: var(--gutter);
 }
 /* Organisation : une seule barre de filtres, une seule barre d'actions */
 .filters {
