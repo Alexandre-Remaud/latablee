@@ -35,6 +35,7 @@ describe("CookingSession", () => {
   it("should keep several timers running and ring when one ends", () => {
     render(<CookingSession recipe={recipe} servings={4} />)
     click("Commencer")
+    click("Démarrer")
     expect(screen.getByRole("timer")).toHaveTextContent("01:00")
 
     act(() => vi.advanceTimersByTime(20_000))
@@ -42,6 +43,7 @@ describe("CookingSession", () => {
 
     click("Suivant")
     expect(screen.getByText("Éplucher")).toBeInTheDocument()
+    click("Démarrer")
     expect(screen.getByRole("timer")).toHaveTextContent("01:30")
     expect(
       screen.getByRole("button", { name: /Étape 1 · 00:40/ })
@@ -55,14 +57,25 @@ describe("CookingSession", () => {
     expect(screen.getByRole("alert")).toHaveTextContent("C'est prêt !")
   })
 
+  it("should only start a timer when asked", () => {
+    render(<CookingSession recipe={recipe} servings={4} />)
+    click("Commencer")
+    act(() => vi.advanceTimersByTime(5_000))
+    expect(screen.getByRole("timer")).toHaveTextContent("01:00")
+    click("Suivant")
+    expect(screen.queryByRole("button", { name: /Étape 1/ })).toBeNull()
+  })
+
   it("should not restart a paused timer when coming back to its step", () => {
     render(<CookingSession recipe={recipe} servings={4} />)
     click("Commencer")
+    click("Démarrer")
+    act(() => vi.advanceTimersByTime(20_000))
     click("Pause")
     click("Suivant")
     click("Précédent")
     act(() => vi.advanceTimersByTime(5_000))
-    expect(screen.getByRole("timer")).toHaveTextContent("01:00")
+    expect(screen.getByRole("timer")).toHaveTextContent("00:40")
   })
 
   it("should show the ingredients for the chosen servings and reach the end", () => {
