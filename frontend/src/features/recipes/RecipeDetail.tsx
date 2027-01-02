@@ -180,7 +180,16 @@ export default function RecipeDetail() {
             </div>
             {recipe.imageMediumUrl && (
               <div className="rd-photo">
-                <img src={recipe.imageMediumUrl} alt={recipe.title} />
+                <picture>
+                  {/* The medium photo is blurry across a large screen */}
+                  {recipe.imageUrl && (
+                    <source
+                      media="(min-width: 900px)"
+                      srcSet={recipe.imageUrl}
+                    />
+                  )}
+                  <img src={recipe.imageMediumUrl} alt={recipe.title} />
+                </picture>
               </div>
             )}
           </div>

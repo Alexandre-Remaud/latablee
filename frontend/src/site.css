@@ -4,6 +4,13 @@
 :root {
   --gutter: max(24px, 3.5vw, calc(50vw - 800px));
   --photo-gutter: max(0px, calc(50vw - 960px));
+  /* The sides of <main> in Layout.tsx */
+  --main-padding: 1rem;
+}
+@media (min-width: 640px) {
+  :root {
+    --main-padding: 1.5rem;
+  }
 }
 body {
   background: var(--ground);
@@ -16,10 +23,19 @@ h2,
 h3 {
   text-wrap: balance;
 }
+/* Not 50vw, which counts the scrollbar and shifts the content */
 .bleed {
-  margin-inline: calc(50% - 50vw);
-  margin-top: -2rem;
+  margin-inline: calc(-1 * var(--main-padding));
   margin-bottom: 2.5rem;
+}
+.max-w-5xl > .bleed {
+  margin-inline: calc(
+    -1 * (var(--main-padding) + max(0px, var(--gutter) - 24px))
+  );
+}
+/* Up to the header, unless something comes first, such as the draft banner */
+.bleed:first-child {
+  margin-top: -2rem;
 }
 /* The only focus style of the site. A second one on a component would show two frames. */
 :focus-visible {
@@ -383,6 +399,10 @@ main > .s-cats {
 .rd-steps p {
   font-size: 1.1875rem;
   line-height: 1.5;
+}
+/* Short enough lines to read while cooking */
+.rd-steps p {
+  max-width: 44rem;
 }
 .rd-steps .text-xs {
   font-size: 0.9375rem;
@@ -830,6 +850,11 @@ h2,
 }
 .row[data-tall] li {
   width: clamp(180px, 17vw, 250px);
+}
+@media (min-width: 1280px) {
+  .rd-body {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  }
 }
 /* The cards scroll within the content, with room for their focus frame */
 @media (min-width: 1921px) {
