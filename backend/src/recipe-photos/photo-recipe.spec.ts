@@ -13,7 +13,8 @@ const recipe: PhotoRecipe = {
       instruction: "Cuire.",
       durationMinutes: 35,
       temperatureCelsius: 180,
-      note: null
+      note: null,
+      ingredients: [{ position: 1, quantity: 250 }]
     }
   ],
   tags: ["Goûter", "goûter", "x"],
@@ -35,7 +36,8 @@ describe("toFormValues", () => {
           duration: 35,
           durationUnit: "min",
           temperature: 180,
-          temperatureUnit: "C"
+          temperatureUnit: "C",
+          ingredients: [{ ingredient: 0, quantity: 250 }]
         }
       ],
       tags: ["goûter"],
@@ -62,6 +64,37 @@ describe("toFormValues", () => {
     expect(values?.ingredients).toEqual([
       { name: "Sel", quantity: 0, unit: "pinch" }
     ])
+  })
+
+  it("should not link an ingredient whose steps do not make the total", () => {
+    const [step] = recipe.steps
+    const values = toFormValues({
+      ...recipe,
+      ingredients: [
+        { name: " ", quantity: 1, unit: "g" },
+        { name: "Sucre", quantity: 150, unit: "g" },
+        { name: "Beurre", quantity: 75, unit: "g" }
+      ],
+      steps: [
+        { ...step, ingredients: [{ position: 2, quantity: 125 }] },
+        {
+          ...step,
+          ingredients: [
+            { position: 3, quantity: 75 },
+            { position: 9, quantity: 1 }
+          ]
+        }
+      ]
+    })
+
+    expect(values?.steps.map(({ ingredients }) => ingredients)).toEqual([
+      [],
+      [{ ingredient: 1, quantity: 75 }]
+    ])
+    expect(values?.toCheck).toContainEqual(
+      expect.stringContaining("« Sucre » : les quantités des étapes")
+    )
+    expect(values?.toCheck.join()).toContain("(étape 1 : 125)")
   })
 
   it("should give nothing for a photo without a recipe", () => {

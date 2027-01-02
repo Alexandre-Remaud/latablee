@@ -8,11 +8,21 @@ export function toDraft(formData: RecipeFormData): RecipeFormData {
     ingredients: formData.ingredients
       .filter((i) => i.name.trim())
       .map((i) => ({ ...i, quantity: i.quantity || 0 })),
-    steps: formData.steps.filter((s) => s.instruction.trim())
+    steps: formData.steps
+      .filter((s) => s.instruction.trim())
+      .map((s) => ({
+        ...s,
+        ingredients: s.ingredients?.map((i) => ({
+          ...i,
+          quantity: i.quantity || 0
+        }))
+      }))
   }
 }
 
 function toCreateRecipePayload(formData: RecipeFormData): CreateRecipeContract {
+  const ingredientIds = formData.ingredients.map(({ id }) => id)
+
   return {
     title: formData.title.trim(),
     description: formData.description.trim(),
@@ -33,7 +43,15 @@ function toCreateRecipePayload(formData: RecipeFormData): CreateRecipeContract {
       ...(s.temperature != undefined && { temperature: s.temperature }),
       ...(s.temperatureUnit &&
         s.temperature != undefined && { temperatureUnit: s.temperatureUnit }),
-      ...(s.note?.trim() && { note: s.note.trim() })
+      ...(s.note?.trim() && { note: s.note.trim() }),
+      ...(s.ingredients?.length && {
+        ingredients: s.ingredients
+          .map(({ ingredientId, quantity }) => ({
+            ingredient: ingredientIds.indexOf(ingredientId),
+            quantity
+          }))
+          .filter(({ ingredient }) => ingredient >= 0)
+      })
     })),
 
     ...(formData.image && {

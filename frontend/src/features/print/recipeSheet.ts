@@ -1,5 +1,9 @@
 import { DIFFICULTY_LABELS } from "@recipes/constants/labels"
-import type { AdjustedIngredient } from "@recipes/adjustedIngredients"
+import {
+  adjustIngredients,
+  adjustStepIngredients,
+  type Adjustments
+} from "@recipes/adjustedIngredients"
 import type { Recipe } from "@recipes/contract"
 
 type Step = Recipe["steps"][number]
@@ -10,7 +14,12 @@ export type RecipeSheet = {
   imageUrl?: string
   facts: string[]
   ingredients: string[]
-  steps: { instruction: string; details: string; note?: string }[]
+  steps: {
+    instruction: string
+    ingredients: string
+    details: string
+    note?: string
+  }[]
 }
 
 function getStepDetails({
@@ -30,9 +39,9 @@ function getStepDetails({
 // Content shared by the printed page and the PDF
 export function toRecipeSheet(
   recipe: Recipe,
-  ingredients: AdjustedIngredient[],
-  servings: number
+  adjustments: Adjustments
 ): RecipeSheet {
+  const { servings } = adjustments
   const facts = [
     recipe.prepTime ? `Préparation : ${recipe.prepTime} min` : null,
     recipe.cookTime ? `Cuisson : ${recipe.cookTime} min` : null,
@@ -47,11 +56,20 @@ export function toRecipeSheet(
     description: recipe.description,
     imageUrl: recipe.imageMediumUrl ?? recipe.imageUrl,
     facts: facts.filter((fact) => fact !== null),
-    ingredients: ingredients.map(({ amount, name }) => `${amount} — ${name}`),
+    ingredients: adjustIngredients(recipe.ingredients, adjustments).map(
+      ({ amount, name }) => `${amount} — ${name}`
+    ),
     steps: [...recipe.steps]
       .sort((a, b) => a.order - b.order)
       .map((step) => ({
         instruction: step.instruction,
+        ingredients: adjustStepIngredients(
+          step,
+          recipe.ingredients,
+          adjustments
+        )
+          .map(({ name, amount }) => (amount ? `${amount} ${name}` : name))
+          .join(" · "),
         details: getStepDetails(step),
         note: step.note
       }))

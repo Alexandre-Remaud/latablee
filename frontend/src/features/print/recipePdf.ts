@@ -127,9 +127,11 @@ export function buildRecipePdf(sheet: RecipeSheet, image?: PdfImage) {
     const indent = 9
     const width = CONTENT_WIDTH - indent
     const note: TextStyle = { ...DETAIL, weight: "italic" }
-    const blocks: [string[], TextStyle][] = [
-      [wrap(step.instruction, BODY, width), BODY]
-    ]
+    const amounts: TextStyle = { ...DETAIL, weight: "bold" }
+    const blocks: [string[], TextStyle][] = []
+    if (step.ingredients)
+      blocks.push([wrap(step.ingredients, amounts, width), amounts])
+    blocks.push([wrap(step.instruction, BODY, width), BODY])
     if (step.details) blocks.push([wrap(step.details, DETAIL, width), DETAIL])
     if (step.note) blocks.push([wrap(step.note, note, width), note])
 

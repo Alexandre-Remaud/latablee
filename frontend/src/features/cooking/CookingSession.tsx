@@ -1,7 +1,10 @@
 import { useEffect, useState, type ReactNode, type TouchEvent } from "react"
 import { Link } from "@tanstack/react-router"
 import type { Recipe } from "@recipes/contract"
-import { adjustIngredients } from "@recipes/adjustedIngredients"
+import {
+  adjustIngredients,
+  adjustStepIngredients
+} from "@recipes/adjustedIngredients"
 import { DEFAULT_SERVINGS } from "@recipes/quantity"
 import { unlockAlarm } from "./alarm"
 import StepTimer from "./StepTimer"
@@ -37,10 +40,11 @@ function enterFullscreen() {
 
 export default function CookingSession({ recipe, servings }: Props) {
   const steps = [...recipe.steps].sort((a, b) => a.order - b.order)
-  const ingredients = adjustIngredients(recipe.ingredients, {
+  const adjustments = {
     servings,
     originalServings: recipe.servings ?? DEFAULT_SERVINGS
-  })
+  }
+  const ingredients = adjustIngredients(recipe.ingredients, adjustments)
   const [index, setIndex] = useState(INTRO)
   const [showIngredients, setShowIngredients] = useState(false)
   const [isDark, setIsDark] = useState(false)
@@ -123,14 +127,37 @@ export default function CookingSession({ recipe, servings }: Props) {
 
   function renderStep(): ReactNode {
     const durationMs = getStepDurationMs(step)
+    const amounts = adjustStepIngredients(step, recipe.ingredients, adjustments)
     return (
-      <div className="my-auto space-y-6 max-w-4xl mx-auto w-full">
+      <div className="my-auto space-y-4 sm:space-y-6 max-w-4xl mx-auto w-full">
         <p className="text-xl font-medium opacity-70">
           Étape {index + 1}/{steps.length}
           {step.temperature
             ? ` · ${step.temperature}°${step.temperatureUnit ?? "C"}`
             : ""}
         </p>
+        {amounts.length > 0 && (
+          <ul
+            aria-label="Ingrédients de l'étape"
+            className="grid grid-cols-2 sm:grid-cols-[repeat(auto-fill,minmax(11rem,1fr))] gap-2 sm:gap-3"
+          >
+            {amounts.map(({ name, amount }, i) => (
+              <li
+                key={i}
+                className="rounded-2xl bg-current/10 px-4 py-2.5 sm:py-3 leading-tight"
+              >
+                {amount && (
+                  <span className="block text-xl sm:text-3xl font-semibold">
+                    {amount}
+                  </span>
+                )}
+                <span className="block text-base sm:text-lg leading-tight break-words opacity-80">
+                  {name}
+                </span>
+              </li>
+            ))}
+          </ul>
+        )}
         <p
           className={`${getInstructionSize(step.instruction)} font-medium leading-snug`}
         >

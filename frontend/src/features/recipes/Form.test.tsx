@@ -77,6 +77,62 @@ describe("Recipe form", () => {
     expect(button("Publier la recette")).toBeNull()
   })
 
+  it("adds up what the steps use", async () => {
+    vi.mocked(recipeService.getRecipe).mockResolvedValue({
+      _id: "r1",
+      userId: "me",
+      title: "Crumble",
+      description: "Aux pommes",
+      ingredients: [
+        { name: "Sucre", quantity: 125, unit: "g" },
+        { name: "Beurre", quantity: 75, unit: "g" }
+      ],
+      steps: [
+        { order: 1, instruction: "Cuire les pommes" },
+        { order: 2, instruction: "Mélanger" }
+      ]
+    })
+    vi.mocked(recipeService.updateRecipe).mockResolvedValue({} as never)
+    render(<Form recipeId="r1" />)
+    const save = "Enregistrer les modifications"
+    await screen.findByRole("button", { name: save })
+    const total = screen.getByLabelText("Quantité de l'ingrédient 1")
+
+    fireEvent.click(button("Ajouter Sucre à l'étape 1")!)
+    expect(
+      screen.getByLabelText("Quantité de Sucre pour l'étape 1")
+    ).toHaveValue(125)
+    fireEvent.click(button("Ajouter Sucre à l'étape 2")!)
+    fireEvent.click(button(save)!)
+    await screen.findByText("Indiquez la quantité pour cette étape")
+
+    fireEvent.change(
+      screen.getByLabelText("Quantité de Sucre pour l'étape 2"),
+      {
+        target: { value: "25" }
+      }
+    )
+    expect(total).toHaveValue(150)
+    expect(total).toHaveAttribute("readonly")
+    fireEvent.click(button("Ajouter Beurre à l'étape 2")!)
+
+    // The quantities of a deleted step leave the total, the other links follow
+    fireEvent.click(button("Supprimer l'étape 1")!)
+    expect(total).toHaveValue(25)
+    fireEvent.click(button("Supprimer l'ingrédient 1")!)
+    fireEvent.click(button(save)!)
+
+    await waitFor(() => expect(recipeService.updateRecipe).toHaveBeenCalled())
+    const data = vi.mocked(recipeService.updateRecipe).mock.calls[0][1]
+    expect(data.ingredients).toMatchObject([{ name: "Beurre", quantity: 75 }])
+    expect(data.steps).toMatchObject([
+      {
+        instruction: "Mélanger",
+        ingredients: [{ ingredientId: data.ingredients[0].id, quantity: 75 }]
+      }
+    ])
+  })
+
   describe("with a photo", () => {
     const photos = [new File(["x"], "page.jpg", { type: "image/jpeg" })]
     const choosePhoto = async () =>

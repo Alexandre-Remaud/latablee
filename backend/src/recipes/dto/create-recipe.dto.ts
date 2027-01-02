@@ -3,6 +3,7 @@ import {
   IsArray,
   IsBoolean,
   IsOptional,
+  IsInt,
   IsNumber,
   IsEnum,
   IsNotEmpty,
@@ -15,6 +16,16 @@ import {
   MinLength
 } from "class-validator"
 import { Type } from "class-transformer"
+
+class StepIngredientDto {
+  @IsInt()
+  @Min(0)
+  ingredient: number
+
+  @IsNumber()
+  @Min(0)
+  quantity: number
+}
 
 class StepDto {
   @IsNumber()
@@ -48,6 +59,13 @@ class StepDto {
   @IsString()
   @MaxLength(500)
   note?: string
+
+  @IsOptional()
+  @IsArray()
+  @ValidateNested({ each: true })
+  @Type(() => StepIngredientDto)
+  @ArrayMaxSize(100)
+  ingredients?: StepIngredientDto[]
 }
 
 class IngredientDto {

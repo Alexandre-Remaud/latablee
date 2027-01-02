@@ -88,6 +88,42 @@ describe("toCreateRecipePayload", () => {
   })
 })
 
+describe("step ingredients", () => {
+  const linked: RecipeFormData = {
+    ...baseFormData,
+    steps: [
+      {
+        id: "step-1",
+        order: 1,
+        instruction: "Garnir",
+        ingredients: [
+          { ingredientId: "ing-2", quantity: 1 },
+          { ingredientId: "deleted", quantity: 1 }
+        ]
+      }
+    ]
+  }
+
+  it("should point to the position of the ingredient", () => {
+    expect(toCreateRecipePayload(linked).steps[0].ingredients).toEqual([
+      { ingredient: 1, quantity: 1 }
+    ])
+  })
+
+  it("should follow an ingredient when a draft drops the row above", () => {
+    const draft = toDraft({
+      ...linked,
+      ingredients: [
+        { ...linked.ingredients[0], name: "" },
+        linked.ingredients[1]
+      ]
+    })
+    expect(toCreateRecipePayload(draft).steps[0].ingredients).toEqual([
+      { ingredient: 0, quantity: 1 }
+    ])
+  })
+})
+
 describe("toDraft", () => {
   it("leaves out the empty rows, and accepts a missing quantity", () => {
     const draft = toDraft({

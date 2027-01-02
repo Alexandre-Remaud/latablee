@@ -4,6 +4,17 @@ import { HydratedDocument, Types } from "mongoose"
 export type RecipeDocument = HydratedDocument<Recipe>
 
 @Schema({ _id: false })
+class StepIngredient {
+  // Its position in the ingredients of the recipe, which give its name and its unit
+  @Prop({ required: true })
+  ingredient: number
+
+  // For this step alone: the recipe has the total
+  @Prop({ required: true })
+  quantity: number
+}
+
+@Schema({ _id: false })
 class Step {
   @Prop({ required: true })
   order: number
@@ -25,6 +36,10 @@ class Step {
 
   @Prop()
   note?: string
+
+  // The recipes older than this link have none
+  @Prop({ type: [StepIngredient], default: undefined })
+  ingredients?: StepIngredient[]
 }
 
 @Schema({ _id: false })

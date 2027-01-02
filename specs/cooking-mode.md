@@ -18,7 +18,7 @@ Interface step-by-step optimisée pour une utilisation en cuisine sur tablette o
 
 - Le mode cuisine affiche une seule étape à la fois en plein écran.
 - Chaque étape affiche : numéro, instruction, durée (si présente), température (si présente), note (si présente).
-- Les ingrédients nécessaires pour l'étape en cours sont affichés en dessous (tous les ingrédients, dans un panneau latéral, avec les portions choisies sur la page de la recette).
+- Les ingrédients liés à l'étape sont affichés au-dessus de l'instruction, avec leurs quantités pour cette étape et pour les portions choisies. Tous les ingrédients restent dans un panneau latéral. Sans lien (anciennes recettes), seul le panneau les montre.
 - Si l'étape a une durée, son timer est prêt mais ne se lance que via un bouton.
 - Le timer émet une alerte sonore et visuelle à la fin du décompte.
 - Plusieurs timers peuvent tourner simultanément (si on passe à l'étape suivante pendant qu'un timer tourne).
@@ -27,7 +27,7 @@ Interface step-by-step optimisée pour une utilisation en cuisine sur tablette o
 
 ## Modèles de données
 
-Aucun nouveau modèle. Utilise les données existantes des étapes de la recette.
+Aucun nouveau modèle. Les liens sont dans `steps[].ingredients` de la recette : `{ ingredient, quantity }`, où `ingredient` est la position dans `ingredients`. Le formulaire fait du total d'un ingrédient lié la somme de ses étapes.
 
 ## Endpoints API
 

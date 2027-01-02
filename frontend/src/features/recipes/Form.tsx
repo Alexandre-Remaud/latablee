@@ -26,6 +26,9 @@ export default function Form({ recipeId }: FormProps) {
     isEditMode,
     addIngredient,
     addStep,
+    removeIngredient,
+    removeStep,
+    setStepIngredients,
     fillFromPhoto
   } = useRecipeForm(recipeId)
   const {
@@ -235,7 +238,7 @@ export default function Form({ recipeId }: FormProps) {
                 control={control}
                 register={register}
                 errors={errors}
-                onDelete={() => ingredients.remove(index)}
+                onDelete={() => removeIngredient(index)}
                 canDelete={ingredients.fields.length > 1}
               />
             ))}
@@ -265,6 +268,10 @@ export default function Form({ recipeId }: FormProps) {
           <h3 className="text-lg font-semibold text-gray-800 mb-6">
             Étapes de préparation
           </h3>
+          <p className="text-sm text-gray-500 -mt-4 mb-6">
+            Touchez les ingrédients utilisés à chaque étape : le mode cuisine
+            affichera leurs quantités, et la liste plus haut en fera le total.
+          </p>
 
           {errors.steps && (
             <p className="error-message mb-4">{errors.steps.message}</p>
@@ -279,7 +286,10 @@ export default function Form({ recipeId }: FormProps) {
                 control={control}
                 register={register}
                 errors={errors}
-                onDelete={() => steps.remove(index)}
+                onIngredientsChange={(links) =>
+                  setStepIngredients(index, links)
+                }
+                onDelete={() => removeStep(index)}
                 canDelete={steps.fields.length > 1}
               />
             ))}
